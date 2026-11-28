@@ -66,7 +66,8 @@ export default async function FilmSeriesRoute({ params }: { params: Params }) {
   if (!s) notFound();
   // One address per series and language: a merged code or another name moves to it.
   const own = collectionHref({ code: s.code, name: s.name });
-  if (decodeURIComponent(ref) !== own.slice("/collection/".length)) permanentRedirect(localizedPath(locale, own));
+  // The address goes out encoded: a name in Cyrillic can't stand in a Location header as it is.
+  if (decodeURIComponent(ref) !== own.slice("/collection/".length)) permanentRedirect(encodeURI(localizedPath(locale, own)));
   const t = await getTranslations();
   const parts = t("filmSeries.parts", { count: s.parts.length });
   const years = s.years.from && s.years.to && s.years.from !== s.years.to ? t("filmSeries.years", { from: s.years.from, to: s.years.to }) : s.years.from ? String(s.years.from) : null;

@@ -12,6 +12,8 @@ const RELATION_WORDS = new Set(["sequel", "prequel", "spin_off", "side_story", "
 
 /** Fewer cards than this aren't a shelf of their own: they lead "More like this" instead. */
 const SHELF_MIN = 3;
+/** A film series keeps its shelf — the way to its page — from two other parts: a trilogy has one. */
+const SERIES_MIN = 2;
 
 /**
  * "More like this" on the title page (shelves, not grids):
@@ -45,7 +47,7 @@ export function RelatedShelves({
   const linked = new Set([...inSeries, ...relations.map((r) => r.id)]);
   const related = allRelated.filter((r) => !linked.has(r.id));
   const relatedOther = allOther.filter((r) => !linked.has(r.id));
-  const ownCollection = parts.length >= SHELF_MIN;
+  const ownCollection = parts.length >= SERIES_MIN;
   const ownRelations = relations.length >= SHELF_MIN;
   const ownOther = relatedOther.length >= SHELF_MIN;
   const like = [...(ownCollection ? [] : parts), ...(ownRelations ? [] : relations), ...related, ...(ownOther ? [] : relatedOther)];

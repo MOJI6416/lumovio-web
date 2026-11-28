@@ -69,7 +69,8 @@ export default async function CompanyRoute({ params }: { params: Params }) {
   const c = await companyOf(ref);
   if (!c) notFound();
   const own = companyHref(c);
-  if (decodeURIComponent(ref) !== own.slice("/company/".length)) permanentRedirect(localizedPath(locale, own));
+  // The address goes out encoded: a name in Cyrillic can't stand in a Location header as it is.
+  if (decodeURIComponent(ref) !== own.slice("/company/".length)) permanentRedirect(encodeURI(localizedPath(locale, own)));
   const t = await getTranslations("company");
   const [movies, series] = await Promise.all([firstPage(c.code, "movie"), firstPage(c.code, "tv")]);
   // The kind it has more of first: a network's series, a studio's films.
