@@ -392,12 +392,14 @@
   }
   /* A menu's items show where the pointer or the arrows are with their highlight (a veil of the text's colour), with
    * no ring — the ring of a desktop menu read as the TV mode's. On a TV the ring stays. Nor the stage's dark halo: a
-   * menu opened over art is its own glass panel, and the halo drew a thick black frame round the row. */
-  [role="menu"] :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):focus-visible {
+   * menu opened over art is its own glass panel, and the halo drew a thick black frame round the row. A select's list
+   * is the same: its option takes the focus as the arrows or the pointer move, and opened over art the halo drew a thick
+   * black frame round it. */
+  :is([role="menu"] :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]), [role="listbox"] [role="option"]):focus-visible {
     outline: none;
     box-shadow: none;
   }
-  :root[data-tv="1"] [role="menu"] :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):focus-visible {
+  :root[data-tv="1"] :is([role="menu"] :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]), [role="listbox"] [role="option"]):focus-visible {
     outline: var(--focus-width) solid var(--focus);
   }
   button,
