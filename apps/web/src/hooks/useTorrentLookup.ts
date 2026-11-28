@@ -9,6 +9,7 @@ import { detectCapabilities, onUhdSmooth, uhdDecodesNow, uhdSmoothNow } from "@/
 import { namesNumbering, reportNumbering } from "@/lib/media/numbering-evidence";
 import { copyFileTracks, type RankedRelease, type ReleasePrefs, rankReleases, sameTitleResults, torrentQuery } from "@/lib/media/releases";
 import { lineSpeed, subscribeLine } from "@/lib/media/line-speed";
+import { ownResults, withOwn } from "@/lib/media/own-releases";
 import { filesVersion, subscribeFiles, withSharedFiles } from "@/lib/media/shared-files";
 import { torrServerFor } from "@/lib/media/torrent-source";
 import { failingTrackers as failingTrackers_, noFailingTrackers, subscribeTrackers } from "@/lib/media/tracker-adds";
@@ -84,9 +85,9 @@ export function sharedFilesOf(results: SearchAnswer["results"], d: Parameters<ty
 }
 
 /**
- * One search of the profile's own TorrServer indexers for a title, from this device (Lumovio's
- * servers never search, store or relay torrents). Results stay in memory for 30 minutes; ranking
- * follows the profile's preferences, or `quality` for this viewing, without searching again.
+ * A title's releases: Lumovio's own release database at once, then one search of the profile's own TorrServer
+ * indexers from this device, merged in when it answers. Results stay in memory for 30 minutes; ranking follows the
+ * profile's preferences, or `quality` for this viewing, without searching again.
  */
 /**
  * A series' `season` and `episode` are the ones the viewing is for: a release whose name holds only other seasons (or
@@ -126,12 +127,24 @@ export function useTorrentLookup(d: TitleSummary, source: SourceState | null, en
     retry: false,
     // A refresh that comes back empty keeps the results already found (failing indexers answer so too).
     queryFn: async ({ signal }): Promise<LookupResult> => {
-      const found = await (await torrServerFor(source!.id)).search(torrentQuery(d), signal);
-      // What the names say about the seasons, for numbering the series as releases do.
-      if (d.kind === "tv") reportNumbering(d.id, "names", namesNumbering(found.results, d));
-      // What the shared cache knows of these files, before the first ranking: the card doesn't change a moment later.
-      await sharedFilesOf(found.results, d, signal);
-      return keepThroughEmpty(qc.getQueryData<LookupResult>(key), { ...found, at: Date.now() });
+      const searching = (await torrServerFor(source!.id)).search(torrentQuery(d), signal);
+      const own = await ownResults(d.id, signal);
+      const searched = async (found: Awaited<typeof searching>): Promise<LookupResult> => {
+        // What the names say about the seasons, for numbering the series as releases do.
+        if (d.kind === "tv") reportNumbering(d.id, "names", namesNumbering(found.results, d));
+        const results = withOwn(found.results, own);
+        // What the shared cache knows of these files, before the first ranking: the card doesn't change a moment later.
+        await sharedFilesOf(results, d, signal);
+        return keepThroughEmpty(qc.getQueryData<LookupResult>(key), { ...found, results, at: Date.now() });
+      };
+      if (own.length === 0) return searched(await searching);
+      // The database's releases are the answer now; the account's search adds what it finds when it answers.
+      void searching
+        .then(searched)
+        .then((next) => qc.setQueryData<LookupResult>(key, next))
+        .catch(() => undefined); // ui-lint-ignore swallowed-error: the database's releases stay shown when the account's search fails
+      await sharedFilesOf(own, d, signal);
+      return keepThroughEmpty(qc.getQueryData<LookupResult>(key), { results: own, skipped: 0, at: Date.now() });
     },
     select,
   });

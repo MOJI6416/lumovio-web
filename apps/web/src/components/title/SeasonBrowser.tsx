@@ -15,7 +15,9 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Spoiler } from "@/components/ui/Spoiler";
 import { Select } from "@/components/ui/Select";
 import { toast } from "@/components/ui/Toast";
+import { YourVoiceTag } from "@/components/sources/your-voice";
 import { useTitleAvailability } from "@/hooks/useAvailability";
+import { useEpisodeVoices } from "@/hooks/useTitleVoices";
 import { useLibraryState, useSetLibraryState } from "@/hooks/useLibraryState";
 import { useShownZone } from "@/hooks/useShownZone";
 import { useSpoilerPrefs } from "@/hooks/useSpoilers";
@@ -90,6 +92,8 @@ export function SeasonBrowser({ title: d }: { title: TitleCore }) {
   useEffect(() => () => chooseSeason(d.id, null), [d.id]);
 
   const seasonQ = useQuery({ ...seasonQuery(d.tmdbId, season, locale), enabled: season !== null });
+  // The episodes Lumovio's release database has in a studio of the profile's: "Your voice-over · LostFilm" on them.
+  const voices = useEpisodeVoices(d.id, hydrated && signedIn);
   const asked = useQueryClient().getQueryState(seasonQuery(d.tmdbId, season, locale).queryKey)?.dataUpdateCount ?? 0;
   const { data } = seasonQ;
   const watchedSet = new Set(state?.watchedEpisodes ?? []);
@@ -286,6 +290,7 @@ export function SeasonBrowser({ title: d }: { title: TitleCore }) {
                 aired={aired(e)}
                 zone={zone}
                 watched={watchedSet.has(key({ season: e.seasonNumber, episode: e.episodeNumber }))}
+                voice={aired(e) ? (voices.get(key({ season: e.seasonNumber, episode: e.episodeNumber })) ?? null) : null}
                 progress={state?.progress && !state.progress.completed && state.progress.season === e.seasonNumber && state.progress.episode === e.episodeNumber ? state.progress.fraction : null}
                 canPlay={canPlay}
                 signedIn={signedIn}
@@ -370,6 +375,7 @@ function EpisodeRow({
   aired,
   zone,
   watched,
+  voice,
   progress,
   canPlay,
   signedIn,
@@ -386,6 +392,8 @@ function EpisodeRow({
   /** The zone a coming episode's time is said in (the profile's country's). */
   zone: { zone: string; named: boolean } | null;
   watched: boolean;
+  /** The profile's studio the episode is in (Lumovio's release database), if any. */
+  voice: string | null;
   progress: number | null;
   canPlay: boolean;
   signedIn: boolean;
@@ -447,6 +455,11 @@ function EpisodeRow({
           </div>
           {signedIn && aired && <IconButton icon={CircleCheck} label={tk("watched")} pressed={watched} variant="ghost" size="md" className="-me-1 -mt-1" onClick={() => onToggle(!watched)} />}
         </div>
+        {voice && (
+          <div className="mt-1.5">
+            <YourVoiceTag studio={voice} />
+          </div>
+        )}
         {overview &&
           (spoilers.overview === null ? (
             <div className="mt-1">{overview}</div>

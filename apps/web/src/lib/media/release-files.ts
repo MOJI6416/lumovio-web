@@ -6,12 +6,12 @@ export { filesVersion, sharedFileOf, subscribeFiles, withSharedFiles } from "./s
 import type { FileProbe, TsSearchResult } from "./torrserver";
 
 /*
- * Releases' files as some account's TorrServer read them, kept by Lumovio for every account: the audio tracks a name
- * like "6x MVO" doesn't name, the subtitles, the picture. The files are read by the account's own TorrServer — the player
- * when it prepares a file, or a read ahead (`read-ahead`) — never by Lumovio's servers. A release reaches them only as
- * SHA-256 digests of its info hash and of its name, with the size it was found with: never the hash, the name, a
- * link or a tracker. A search result has no hash; it is looked up by its name and size. What the cache told this tab is
- * kept in `shared-files`.
+ * Releases' files as a TorrServer read them, kept by Lumovio for every account: the audio tracks a name like "6x MVO"
+ * doesn't name, the subtitles, the picture. The files are read by an account's own TorrServer — the player when it
+ * prepares a file, or a read ahead (`read-ahead`) — and by Lumovio's own service for the releases it keeps. This tab asks
+ * about a release only by SHA-256 digests of its info hash and of its name, with the size it was found with: never the
+ * hash, the name, a link or a tracker. A search result has no hash; it is looked up by its name and size. What the cache
+ * told this tab is kept in `shared-files`.
  */
 
 /** Raised when the way a file is read changes what a read says: a newer reader's read replaces an older one's. */

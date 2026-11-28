@@ -485,7 +485,7 @@
     "tsWatch": "Ver",
     "tsSearchManually": "Buscar por tu cuenta",
     "tsVoices": "Versiones de audio de este título",
-    "tsNote": "Elegido según los idiomas de audio y los estudios del perfil; este dispositivo busca a través de tu TorrServer y los seeders son los datos de los trackers.",
+    "tsNote": "Elegido según los idiomas de audio y los estudios del perfil; las publicaciones vienen de la base de datos de Lumovio y de la búsqueda de este dispositivo a través de tu TorrServer, y los seeders son los datos de los trackers.",
     "tsNoteLocale": "El perfil no tiene idiomas de audio, así que se usa el idioma de la interfaz.",
     "tsSettings": "Configurarlos",
     "tsSeeders": "{count, plural, one {# seeder} many {# de seeders} other {# seeders}}",

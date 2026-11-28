@@ -75,3 +75,47 @@ export interface ReleaseFileFacts {
 export interface ReleaseFilesFound {
   files: (ReleaseFileFacts | null)[];
 }
+
+/**
+ * A title's release from Lumovio's own release database: a tracker's topic as the tracker last listed it, with its
+ * torrent's info hash and a magnet of public trackers a TorrServer can add without a search. `seeders` — the highest
+ * the tracker or the trackers' scrape counted; `state` — the swarm's life as last checked (`unknown` before a check).
+ */
+export interface OwnRelease {
+  tracker: string;
+  /** The topic's page on the tracker. */
+  url: string | null;
+  name: string;
+  size: number | null;
+  seeders: number | null;
+  peers: number | null;
+  state: "unknown" | "live" | "weak";
+  hash: string;
+  magnet: string;
+  published: string | null;
+  checkedAt: string | null;
+}
+
+export interface OwnReleases {
+  releases: OwnRelease[];
+  /** When the title was last searched for on the trackers (null: only the trackers' latest releases found it). */
+  searchedAt: string | null;
+}
+
+/** One translation of a title, as its releases have it: language, studio (null — none named) and kind of translation. */
+export interface TitleVoice {
+  language: string;
+  studio: string | null;
+  voice: string | null;
+  /** The best picture height a release of it has. */
+  resolution: number | null;
+  /** Releases with it, and how many of them are alive. */
+  releases: number;
+  live: number;
+}
+
+/** A title's translations: a film's (and a series' undated releases') under `title`, a series' by season and episode. */
+export interface TitleVoices {
+  title: TitleVoice[];
+  episodes: { season: number; episode: number; voices: TitleVoice[] }[];
+}

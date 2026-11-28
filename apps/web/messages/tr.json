@@ -485,7 +485,7 @@
     "tsWatch": "İzle",
     "tsSearchManually": "Elle ara",
     "tsVoices": "Bu içeriğin ses sürümleri",
-    "tsNote": "Profilin ses dillerine ve stüdyolarına göre seçildi; bu cihaz TorrServer sunucunuz üzerinden arar, seeder sayıları tracker’lardan gelir.",
+    "tsNote": "Profilin ses dillerine ve stüdyolarına göre seçildi; sürümler Lumovio’nun kendi veritabanından ve bu cihazın TorrServer sunucunuz üzerinden yaptığı aramadan gelir, seeder sayıları tracker’lardan gelir.",
     "tsNoteLocale": "Profilde ses dili ayarlı değil, bu yüzden arayüz dili kullanılıyor.",
     "tsSettings": "Ayarla",
     "tsSeeders": "{count, plural, one {# seeder} other {# seeder}}",

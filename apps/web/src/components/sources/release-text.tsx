@@ -5,8 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge, Tag } from "@/components/ui/Badge";
 import { formatDate, formatSize } from "@/lib/format";
 import { QualityLine, qualityMarks } from "./QualityBadges";
-import { hasStudioMark, StudioMark } from "./StudioMark";
-import { studioWord } from "@/lib/media/dubbing";
+import { studioShown, YourVoiceTag } from "./your-voice";
 import {
   audioMatch,
   type HdrFormat,
@@ -185,22 +184,7 @@ export function VersionLine({ resolution, range }: { resolution: ReleaseInfo["re
   return <QualityLine marks={marks} words={words} fallback={t("tsNoResolution")} />;
 }
 
-/** A studio of the profile as it is shown: the profile's "Dubbing" (`DUBBING`) in the interface language. `t`: "title". */
-export const studioShown = (t: ReturnType<typeof useTranslations>, studio: string) => {
-  const word = t("voice_dub");
-  return studioWord(studio, word.charAt(0).toUpperCase() + word.slice(1));
-};
-
-/** "Your voice-over · LostFilm": the profile's studio, with its mark at the start. */
-export function YourVoiceTag({ studio }: { studio: string }) {
-  const t = useTranslations("title");
-  return (
-    <Tag className={hasStudioMark(studio) ? "ps-1" : undefined}>
-      <StudioMark studio={studio} className="-me-0.5 size-4" />
-      {t("tsYourVoice", { studio: studioShown(t, studio) })}
-    </Tag>
-  );
-}
+export { studioShown, YourVoiceTag };
 
 /** The label that says what a release's audio has to do with the profile: its studio, or only its language. */
 export function AudioMatchBadge({ x }: { x: RankedRelease }) {

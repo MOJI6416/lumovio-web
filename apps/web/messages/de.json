@@ -485,7 +485,7 @@
     "tsWatch": "Ansehen",
     "tsSearchManually": "Selbst suchen",
     "tsVoices": "Tonfassungen dieses Titels",
-    "tsNote": "Ausgewählt nach den Audiosprachen und Studios des Profils; dieses Gerät sucht über deinen TorrServer, die Seeder-Zahlen stammen von den Trackern.",
+    "tsNote": "Ausgewählt nach den Audiosprachen und Studios des Profils; die Releases stammen aus Lumovios eigener Datenbank und der Suche dieses Geräts über deinen TorrServer, die Seeder-Zahlen von den Trackern.",
     "tsNoteLocale": "Im Profil sind keine Audiosprachen festgelegt, daher gilt die Sprache der Oberfläche.",
     "tsSettings": "Festlegen",
     "tsSeeders": "{count, plural, one {# Seeder} other {# Seeder}}",

@@ -9,6 +9,7 @@ import { useReleaseText } from "@/components/sources/release-text";
 import { type LookupResult, lookupKey, sharedFilesOf, useReleasePrefs } from "@/hooks/useTorrentLookup";
 import { namesNumbering, reportNumbering } from "@/lib/media/numbering-evidence";
 import { ANY, type Edition, pickRelease } from "@/lib/media/release-pick";
+import { ownResults, withOwn } from "@/lib/media/own-releases";
 import { type RankedRelease, rankReleases, torrentQuery, type VoiceOption, voiceKeys, voiceWish, wishNameTrack } from "@/lib/media/releases";
 import { lineSpeed, subscribeLine } from "@/lib/media/line-speed";
 import { filesVersion, sharedFileOf, subscribeFiles, withSharedFiles } from "@/lib/media/release-files";
@@ -183,9 +184,15 @@ export function useTorrentFinder({ details: d, season, episode, connections, def
     setStatus({ kind: "searching" });
     setShown(PAGE);
     try {
-      const r = await (await torrServerFor(connId)).search(q, ctrl.signal);
+      const searching = (await torrServerFor(connId)).search(q, ctrl.signal);
+      // The title's own query lists Lumovio's own releases of it at once, while the account's search runs.
+      const own = q === defaultQuery ? await ownResults(d.id, ctrl.signal) : [];
       if (run.current !== ctrl) return;
-      if (d.kind === "tv") reportNumbering(d.id, "names", namesNumbering(r.results, d));
+      if (own.length && !found) setFound({ results: own, skipped: 0, at: Date.now(), query: q });
+      const searched = await searching;
+      if (run.current !== ctrl) return;
+      const r = { ...searched, results: withOwn(searched.results, own) };
+      if (d.kind === "tv") reportNumbering(d.id, "names", namesNumbering(searched.results, d));
       // What every account's reads know of these files, before the list is shown (as on the title page).
       await sharedFilesOf(r.results, d, ctrl.signal);
       if (run.current !== ctrl) return;
