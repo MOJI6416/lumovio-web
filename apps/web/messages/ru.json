@@ -2795,7 +2795,16 @@
     "detailsLoading": "Подробности загружаются",
     "detailsNotLoaded": "Подробности пока не загрузились",
     "blockedGuestTitle": "Только для взрослых профилей",
-    "blockedGuestText": "Чтобы открыть эту страницу, войдите во взрослый профиль."
+    "blockedGuestText": "Чтобы открыть эту страницу, войдите во взрослый профиль.",
+    "changes": "Что менялось",
+    "changeName": "Название: «{old}» → «{new}»",
+    "changeRelease": "Дата выхода: {old} → {new}",
+    "changePremiere": "Премьера: {old} → {new}",
+    "changeStatus": "Статус: {old} → {new}",
+    "changeSeason": "Добавлен {season} сезон",
+    "changeSeasonDated": "Добавлен {season} сезон · премьера {date}",
+    "changeSeasonDate": "Премьера {season} сезона: {old} → {new}",
+    "changePoster": "Новый постер"
   },
   "personPage": {
     "noCreditsKids": "Работ, доступных в детском профиле, нет",
@@ -2838,7 +2847,9 @@
     "job_CameraOperator": "Оператор камеры",
     "job_Idea": "Идея",
     "colleagues": "Часто работает с",
-    "sharedWorks": "{count, plural, one {# общая работа} few {# общие работы} many {# общих работ} other {# общей работы}}"
+    "sharedWorks": "{count, plural, one {# общая работа} few {# общие работы} many {# общих работ} other {# общей работы}}",
+    "seenIn": "Из вашей истории",
+    "seenMore": "и ещё {count}"
   },
   "spoilers": {
     "show": "Показать",

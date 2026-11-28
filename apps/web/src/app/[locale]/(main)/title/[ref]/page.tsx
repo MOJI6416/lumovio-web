@@ -9,6 +9,7 @@ import { MaturityBlocked } from "@/components/title/MaturityBlocked";
 import { OpenedSignal } from "@/components/title/OpenedSignal";
 import { Availability, PeopleRows, RatingsSection, RelatedShelves, SeasonBrowser, Soundtrack, VideoShelf } from "@/components/title/parts";
 import { SectionArrival } from "@/components/title/SectionArrival";
+import { TitleChanges } from "@/components/title/TitleChanges";
 import { TitleFacts } from "@/components/title/TitleFacts";
 import { TitleHero } from "@/components/title/TitleHero";
 import { TitleUnavailable } from "@/components/title/TitleUnavailable";
@@ -175,6 +176,7 @@ export default async function TitlePage({ params, searchParams }: { params: Para
         <div className="page-x">
           <Soundtrack kind={d.kind} tmdbId={d.tmdbId} searchQuery={`${d.originalTitle ?? d.title} soundtrack`} />
         </div>
+        <TitleChanges details={d} locale={locale} />
       </div>
     </article>
   );

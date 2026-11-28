@@ -2438,7 +2438,16 @@
     "detailsLoading": "Caricamento dei dettagli",
     "detailsNotLoaded": "I dettagli non sono ancora stati caricati",
     "blockedGuestTitle": "Solo per profili adulti",
-    "blockedGuestText": "Accedi con un profilo adulto per aprire questa pagina."
+    "blockedGuestText": "Accedi con un profilo adulto per aprire questa pagina.",
+    "changes": "Cosa è cambiato",
+    "changeName": "Titolo: «{old}» → «{new}»",
+    "changeRelease": "Data di uscita: {old} → {new}",
+    "changePremiere": "Prima: {old} → {new}",
+    "changeStatus": "Stato: {old} → {new}",
+    "changeSeason": "Aggiunta la stagione {season}",
+    "changeSeasonDated": "Aggiunta la stagione {season} · prima {date}",
+    "changeSeasonDate": "Prima della stagione {season}: {old} → {new}",
+    "changePoster": "Nuova locandina"
   },
   "personPage": {
     "noCreditsKids": "Nessun titolo disponibile in un profilo bambini",
@@ -2481,7 +2490,9 @@
     "job_CameraOperator": "Operatore di ripresa",
     "job_Idea": "Idea",
     "colleagues": "Lavora spesso con",
-    "sharedWorks": "{count, plural, one {# titolo in comune} many {# titoli in comune} other {# titoli in comune}}"
+    "sharedWorks": "{count, plural, one {# titolo in comune} many {# titoli in comune} other {# titoli in comune}}",
+    "seenIn": "Dalla tua cronologia",
+    "seenMore": "e altri {count}"
   },
   "spoilers": {
     "show": "Mostra",

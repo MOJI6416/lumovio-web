@@ -185,6 +185,19 @@ export interface ExternalIds {
   wikidata: string | null;
 }
 
+/**
+ * One change of a title, as its page lists them: its name or poster in the page's language, its release or premiere
+ * date, its status (TMDB's words), a new season (`new` — its first date) or a season's premiere moved. Dates are
+ * YYYY-MM-DD; a poster is its image address.
+ */
+export interface TitleChange {
+  what: "name" | "first_date" | "status" | "season" | "season_date" | "poster";
+  season: number | null;
+  old: string | null;
+  new: string | null;
+  at: string;
+}
+
 export interface TitleDetails extends TitleSummary {
   tagline: string | null;
   runtime: number | null;
@@ -193,6 +206,8 @@ export interface TitleDetails extends TitleSummary {
   countries: string[];
   spokenLanguages: string[];
   certification: string | null;
+  /** What changed of the title lately, the newest first (absent when nothing has). */
+  changes?: TitleChange[];
   /** The country whose label `certification` is, when it isn't the requested region's (none rated it there). */
   certificationCountry?: string | null;
   homepage: string | null;
@@ -492,6 +507,8 @@ export interface PersonDetails extends PersonSummary {
   gender?: "female" | "male" | null;
   /** The person on other sites, in the order the page lists them. */
   links?: { site: PersonSite; url: string }[];
+  /** A profile's answer: the person's titles it has watched, the last first (up to three), and how many there are. */
+  seenIn?: { titles: { code: string; name: string }[]; total: number };
   credits: (TitleSummary & {
     role: string | null;
     /** How the person took part (any of): a character, themselves (talk shows, documentaries), a crew job. */

@@ -2795,7 +2795,16 @@
     "detailsLoading": "Loading the details",
     "detailsNotLoaded": "The details haven't loaded yet",
     "blockedGuestTitle": "Adult profiles only",
-    "blockedGuestText": "Sign in with an adult profile to open this page."
+    "blockedGuestText": "Sign in with an adult profile to open this page.",
+    "changes": "What changed",
+    "changeName": "Title: “{old}” → “{new}”",
+    "changeRelease": "Release date: {old} → {new}",
+    "changePremiere": "Premiere: {old} → {new}",
+    "changeStatus": "Status: {old} → {new}",
+    "changeSeason": "Season {season} added",
+    "changeSeasonDated": "Season {season} added · premieres {date}",
+    "changeSeasonDate": "Season {season} premiere: {old} → {new}",
+    "changePoster": "New poster"
   },
   "personPage": {
     "noCreditsKids": "No titles available in a kids profile",
@@ -2838,7 +2847,9 @@
     "job_CameraOperator": "Camera operator",
     "job_Idea": "Idea",
     "colleagues": "Often works with",
-    "sharedWorks": "{count, plural, one {# title together} other {# titles together}}"
+    "sharedWorks": "{count, plural, one {# title together} other {# titles together}}",
+    "seenIn": "In your history",
+    "seenMore": "and {count} more"
   },
   "spoilers": {
     "show": "Show",

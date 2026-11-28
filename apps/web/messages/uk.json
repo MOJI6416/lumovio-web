@@ -2792,7 +2792,16 @@
     "detailsLoading": "Подробиці завантажуються",
     "detailsNotLoaded": "Подробиці поки не завантажилися",
     "blockedGuestTitle": "Лише для дорослих профілів",
-    "blockedGuestText": "Щоб відкрити цю сторінку, увійдіть у дорослий профіль."
+    "blockedGuestText": "Щоб відкрити цю сторінку, увійдіть у дорослий профіль.",
+    "changes": "Що змінювалося",
+    "changeName": "Назва: «{old}» → «{new}»",
+    "changeRelease": "Дата виходу: {old} → {new}",
+    "changePremiere": "Прем’єра: {old} → {new}",
+    "changeStatus": "Статус: {old} → {new}",
+    "changeSeason": "Додано {season} сезон",
+    "changeSeasonDated": "Додано {season} сезон · прем’єра {date}",
+    "changeSeasonDate": "Прем’єра {season} сезону: {old} → {new}",
+    "changePoster": "Новий постер"
   },
   "personPage": {
     "noCreditsKids": "Робіт, доступних у дитячому профілі, немає",
@@ -2835,7 +2844,9 @@
     "job_CameraOperator": "Оператор камери",
     "job_Idea": "Ідея",
     "colleagues": "Часто працює з",
-    "sharedWorks": "{count, plural, one {# спільна робота} few {# спільні роботи} many {# спільних робіт} other {# спільної роботи}}"
+    "sharedWorks": "{count, plural, one {# спільна робота} few {# спільні роботи} many {# спільних робіт} other {# спільної роботи}}",
+    "seenIn": "З вашої історії",
+    "seenMore": "і ще {count}"
   },
   "spoilers": {
     "show": "Показати",

@@ -18,6 +18,7 @@ import { ReportMistake } from "@/components/report/ReportMistake";
 import { PendingDetails } from "@/components/ui/PendingDetails";
 import { commonsFile, PhotoCredit, TextCredit } from "@/components/ui/SourceCredit";
 import { MaturityBlocked } from "@/components/title/MaturityBlocked";
+import { Link } from "@/i18n/navigation";
 import { ApiRequestError } from "@/lib/api";
 import { OG_IMAGE } from "@/lib/brand";
 import { formatDate, latinLang } from "@/lib/format";
@@ -27,7 +28,7 @@ import { personJsonLd } from "@/lib/json-ld";
 import { canonicalLocale, localizedPath, ogBase, seoAlternates } from "@/lib/seo";
 import { getMeState, serverApi } from "@/lib/server-api";
 import { parseCodeSlug, parseSlugId } from "@/lib/address-read";
-import { personHref } from "@/lib/slug";
+import { personHref, titleHref } from "@/lib/slug";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -205,6 +206,22 @@ export default async function PersonPage({ params }: { params: Params }) {
                   {p.placeOfBirth}
                 </span>
               )}
+            </p>
+          )}
+          {/* The person in the profile's own history: «In your history: Breaking Bad, Malcolm and 2 more». */}
+          {p.seenIn && (
+            <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-body-s text-text-2 md:text-body">
+              <span>{t("personPage.seenIn")}:</span>
+              {p.seenIn.titles.map((s, i, all) => (
+                // Each name its own target: 44 px tall on a phone, 32 from a tablet.
+                <span key={s.code} className="inline-flex items-center">
+                  <Link href={titleHref({ code: s.code, kind: "movie", tmdbId: 0, title: s.name })} className="inline-flex min-h-11 items-center font-semibold text-text-1 hover:underline md:min-h-8">
+                    {s.name}
+                  </Link>
+                  {i < all.length - 1 && ","}
+                </span>
+              ))}
+              {p.seenIn.total > p.seenIn.titles.length && <span>{t("personPage.seenMore", { count: p.seenIn.total - p.seenIn.titles.length })}</span>}
             </p>
           )}
           {!bio && <PersonMuteSlot id={p.id} name={p.name} />}

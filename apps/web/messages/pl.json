@@ -2438,7 +2438,16 @@
     "detailsLoading": "Wczytywanie szczegółów",
     "detailsNotLoaded": "Szczegóły jeszcze się nie wczytały",
     "blockedGuestTitle": "Tylko dla profili dorosłych",
-    "blockedGuestText": "Zaloguj się do profilu dorosłego, aby otworzyć tę stronę."
+    "blockedGuestText": "Zaloguj się do profilu dorosłego, aby otworzyć tę stronę.",
+    "changes": "Co się zmieniło",
+    "changeName": "Tytuł: „{old}” → „{new}”",
+    "changeRelease": "Data premiery: {old} → {new}",
+    "changePremiere": "Premiera: {old} → {new}",
+    "changeStatus": "Status: {old} → {new}",
+    "changeSeason": "Dodano sezon {season}",
+    "changeSeasonDated": "Dodano sezon {season} · premiera {date}",
+    "changeSeasonDate": "Premiera sezonu {season}: {old} → {new}",
+    "changePoster": "Nowy plakat"
   },
   "personPage": {
     "noCreditsKids": "Brak tytułów dostępnych w profilu dziecięcym",
@@ -2481,7 +2490,9 @@
     "job_CameraOperator": "Operator kamery",
     "job_Idea": "Pomysł",
     "colleagues": "Często współpracuje z",
-    "sharedWorks": "{count, plural, one {# wspólny tytuł} few {# wspólne tytuły} many {# wspólnych tytułów} other {# wspólnego tytułu}}"
+    "sharedWorks": "{count, plural, one {# wspólny tytuł} few {# wspólne tytuły} many {# wspólnych tytułów} other {# wspólnego tytułu}}",
+    "seenIn": "Z twojej historii",
+    "seenMore": "i jeszcze {count}"
   },
   "spoilers": {
     "show": "Pokaż",
