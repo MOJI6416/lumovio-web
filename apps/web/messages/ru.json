@@ -430,7 +430,9 @@
     "aiAnyOfList": "Любой из: {list}",
     "aiAnyType": "Любой тип",
     "aiAnyStatus": "Любой статус",
-    "aiKeywordsRelaxedShort": "добавлены тайтлы без ключевых слов"
+    "aiKeywordsRelaxedShort": "добавлены тайтлы без ключевых слов",
+    "pages": "Разделы",
+    "filmSeries": "Серия фильмов"
   },
   "title": {
     "play": "Смотреть",

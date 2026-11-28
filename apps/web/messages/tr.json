@@ -430,7 +430,9 @@
     "aiAnyOfList": "Herhangi biri: {list}",
     "aiAnyType": "Her biçim",
     "aiAnyStatus": "Her durum",
-    "aiKeywordsRelaxedShort": "anahtar kelimesi olmayan içerikler eklendi"
+    "aiKeywordsRelaxedShort": "anahtar kelimesi olmayan içerikler eklendi",
+    "pages": "Kategoriler",
+    "filmSeries": "Film serisi"
   },
   "title": {
     "play": "Oynat",

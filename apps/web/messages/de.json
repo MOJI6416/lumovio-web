@@ -430,7 +430,9 @@
     "aiAnyOfList": "Eines von: {list}",
     "aiAnyType": "Beliebiger Typ",
     "aiAnyStatus": "Beliebiger Status",
-    "aiKeywordsRelaxedShort": "ergänzt um Titel ohne die Schlagwörter"
+    "aiKeywordsRelaxedShort": "ergänzt um Titel ohne die Schlagwörter",
+    "pages": "Kategorien",
+    "filmSeries": "Filmreihe"
   },
   "title": {
     "play": "Abspielen",

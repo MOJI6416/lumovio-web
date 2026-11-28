@@ -430,7 +430,9 @@
     "aiAnyOfList": "L’un de : {list}",
     "aiAnyType": "Tout type",
     "aiAnyStatus": "Tout statut",
-    "aiKeywordsRelaxedShort": "titres sans les mots-clés ajoutés"
+    "aiKeywordsRelaxedShort": "titres sans les mots-clés ajoutés",
+    "pages": "Catégories",
+    "filmSeries": "Série de films"
   },
   "title": {
     "play": "Lecture",

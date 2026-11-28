@@ -430,7 +430,9 @@
     "aiAnyOfList": "Cualquiera de: {list}",
     "aiAnyType": "Cualquier tipo",
     "aiAnyStatus": "Cualquier estado",
-    "aiKeywordsRelaxedShort": "se añadieron títulos sin las palabras clave"
+    "aiKeywordsRelaxedShort": "se añadieron títulos sin las palabras clave",
+    "pages": "Categorías",
+    "filmSeries": "Serie de películas"
   },
   "title": {
     "play": "Reproducir",

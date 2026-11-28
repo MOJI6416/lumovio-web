@@ -1,6 +1,6 @@
 "use client";
 
-import type { PersonSummary, TitleSummary } from "@lumovio/contracts";
+import type { PersonSummary, SearchPage, TitleSummary } from "@lumovio/contracts";
 import { useLocale, useTranslations } from "next-intl";
 import type { MouseEvent, ReactNode } from "react";
 import { Artwork } from "@/components/media/Artwork";
@@ -12,9 +12,11 @@ import { Row } from "@/components/media/Row";
 import { cn } from "@/components/ui/cn";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Link } from "@/i18n/navigation";
-import { latinLang } from "@/lib/format";
+import { capitalize, latinLang } from "@/lib/format";
+import { collectionHref, companyHref, hubHref } from "@/lib/hub-href";
 import { tmdbImage } from "@/lib/images";
 import { personHref, titleHref } from "@/lib/slug";
+import { GenreTile } from "./GenreTile";
 import { departmentKey } from "./search-helpers";
 import type { BestMatch, GroupKey, SearchGroups } from "./search-model";
 
@@ -140,6 +142,35 @@ function BestTitle({ title, genres, heading }: { title: TitleSummary; genres: Re
         </span>
       </Link>
     </section>
+  );
+}
+
+/**
+ * The catalog's pages the query names — a section by a trait, a film series, a studio or a network — as tiles under the
+ * best match: what each opens above its name («Films · Horror», «Film series · Harry Potter», «Studio · Pixar»).
+ */
+export function PageGroup({ pages }: { pages: SearchPage[] }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const section = { movie: t("library.filterMovies"), tv: t("library.filterSeries"), anime: t("common.anime") };
+  const tiles = pages.map((p, i) => {
+    if (p.type === "hub") {
+      const h = p.hub;
+      const name = h.facet === "decade" ? t("hub.decade", { decade: String(Number.parseInt(h.value, 10)) }) : (h.name ?? h.value);
+      return { id: i, href: hubHref(h.section, h.facet, h.value), caption: section[h.section], name: capitalize(name, locale), art: h.backdropPath ?? null };
+    }
+    if (p.type === "collection") return { id: i, href: collectionHref(p), caption: t("search.filmSeries"), name: p.name, art: p.backdropPath };
+    const role = p.roles.length > 1 ? t("company.both") : p.roles[0] === "network" ? t("company.network") : t("company.studio");
+    return { id: i, href: companyHref(p), caption: role, name: p.name, art: p.backdropPath };
+  });
+  return (
+    <div className="-mx-(--gutter)">
+      <Row id="search-pages" kind="landscape" title={t("search.pages")}>
+        {tiles.map((x) => (
+          <GenreTile key={x.href} tile={x} />
+        ))}
+      </Row>
+    </div>
   );
 }
 

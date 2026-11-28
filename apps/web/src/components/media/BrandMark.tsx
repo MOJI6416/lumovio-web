@@ -4,7 +4,7 @@ import { clsx } from "clsx";
  * Logos of the services we credit or link to (trademarks of their owners, used only to name the
  * source). Files live in /public/brands: Wikimedia Commons text logos and icons (the Tomatometer's
  * tomato and splat, the Popcornmeter's full and spilled bucket), TMDB's official attribution logo,
- * TVmaze's site logo, Trakt's mark.
+ * TVmaze's site logo, Trakt's and Shikimori's marks.
  */
 export type Brand =
   | "imdb"
@@ -18,6 +18,7 @@ export type Brand =
   | "kinopoisk"
   | "myanimelist"
   | "trakt"
+  | "shikimori"
   | "wikidata";
 
 export const BRAND_NAMES: Record<Brand, string> = {
@@ -32,6 +33,7 @@ export const BRAND_NAMES: Record<Brand, string> = {
   kinopoisk: "Kinopoisk",
   myanimelist: "MyAnimeList",
   trakt: "Trakt",
+  shikimori: "Shikimori",
   wikidata: "Wikidata",
 };
 
@@ -50,6 +52,8 @@ const FILES: Partial<Record<Brand, { src: string; cls: string; wordmark: boolean
   wikidata: { src: "/brands/wikidata.svg", cls: "h-[0.9em]", wordmark: false },
   // Trakt's own mark, so its scores don't stand without a logo.
   trakt: { src: "/brands/trakt.svg", cls: "h-[1.1em]", wordmark: false },
+  // Shikimori's own mark, white on the grey of its site's header.
+  shikimori: { src: "/brands/shikimori.svg", cls: "h-[1.15em] rounded-xs", wordmark: false },
 };
 
 /** Logo sized to the surrounding text. `rotten` switches the Tomatometer to its splat and the Popcornmeter to its spilled bucket. */

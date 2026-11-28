@@ -392,7 +392,8 @@ export type RatingSource =
   | "myanimelist"
   | "anilist"
   | "tvmaze"
-  | "kinopoisk";
+  | "kinopoisk"
+  | "shikimori";
 
 export interface ExternalRating {
   source: RatingSource;
@@ -411,7 +412,7 @@ export interface ExternalRating {
   url: string | null;
 }
 
-export type RatingProvider = "imdb" | "mdblist" | "omdb" | "wikidata" | "tvmaze" | "anilist" | "kinopoisk" | "trakt";
+export type RatingProvider = "imdb" | "mdblist" | "omdb" | "wikidata" | "tvmaze" | "anilist" | "kinopoisk" | "trakt" | "shikimori";
 
 export type ExternalLinkSource =
   | "imdb"
@@ -421,6 +422,7 @@ export type ExternalLinkSource =
   | "kinopoisk"
   | "myanimelist"
   | "anilist"
+  | "shikimori"
   | "tvmaze"
   | "wikidata";
 
@@ -444,7 +446,7 @@ export interface TitleExternal {
 export type ScoreConfidence = "low" | "medium" | "high";
 /** Methodology version: changing weights, `m`, thresholds or formulas makes a new one (the Credits page names it). */
 export const LUMOVIO_SCORE_VERSION = 3;
-export type ScoreSource = Exclude<RatingSource, "tvmaze" | "kinopoisk"> | "tmdb";
+export type ScoreSource = Exclude<RatingSource, "tvmaze" | "kinopoisk" | "shikimori"> | "tmdb";
 
 export interface CardScore {
   score: number;
@@ -569,10 +571,18 @@ export const SearchQuery = z.object({
 });
 export type SearchQuery = z.infer<typeof SearchQuery>;
 
+/** A page of the catalog a search names: a section narrowed by a trait, a film series, a studio or a network. */
+export type SearchPage =
+  | { type: "hub"; hub: HubLink }
+  | { type: "collection"; code: string; name: string; parts: number; backdropPath: string | null }
+  | { type: "company"; code: string; name: string; roles: ("production" | "network")[]; backdropPath: string | null };
+
 export interface CatalogSearch {
   titles: Paged<TitleSummary>;
   /** People, only in a search without `kind` (and never for a profile with an age limit). */
   people: PersonSummary[];
+  /** Pages the query names (page 1 without `kind`, never for a profile with an age limit), the best first. */
+  pages?: SearchPage[];
   /** Page 1 of an adult's search without `kind`: how many films and how many series TMDB finds (the type chips). */
   counts?: { movie: number; tv: number };
   /** A profile with an age limit: results of the pages read were left out for it. */

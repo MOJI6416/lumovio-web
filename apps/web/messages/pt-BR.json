@@ -430,7 +430,9 @@
     "aiAnyOfList": "Qualquer um de: {list}",
     "aiAnyType": "Qualquer tipo",
     "aiAnyStatus": "Qualquer status",
-    "aiKeywordsRelaxedShort": "títulos sem as palavras-chave adicionados"
+    "aiKeywordsRelaxedShort": "títulos sem as palavras-chave adicionados",
+    "pages": "Categorias",
+    "filmSeries": "Série de filmes"
   },
   "title": {
     "play": "Assistir",

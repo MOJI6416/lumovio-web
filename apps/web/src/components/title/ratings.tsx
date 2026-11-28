@@ -21,6 +21,7 @@ export const CREDIT_NAMES: Record<RatingProvider, string> = {
   anilist: "AniList",
   kinopoisk: "Kinopoisk",
   trakt: "Trakt",
+  shikimori: "Shikimori",
 };
 
 export function useTitleExternal(kind: MediaKind, tmdbId: number) {
@@ -69,7 +70,7 @@ export const heroScore = (score: TitleScore | null | undefined) => (score && sco
 export const ratingGroup = (source: RatingItem["source"]): "critics" | "audience" => (source === "rotten_tomatoes" || source === "metacritic" ? "critics" : "audience");
 
 /** The scale a source scores on, written after its number ("/10"); null for a per cent, which says it by itself. */
-const SCALE: Partial<Record<RatingItem["source"], 5 | 10 | 100>> = { imdb: 10, tmdb: 10, tvmaze: 10, myanimelist: 10, kinopoisk: 10, letterboxd: 5, metacritic: 100 };
+const SCALE: Partial<Record<RatingItem["source"], 5 | 10 | 100>> = { imdb: 10, tmdb: 10, tvmaze: 10, myanimelist: 10, kinopoisk: 10, shikimori: 10, letterboxd: 5, metacritic: 100 };
 export const ratingScale = (source: RatingItem["source"]) => SCALE[source] ?? null;
 
 /** A whole per cent in the locale's way: "83%" in en, "83 %" in fr and de, "%83" in tr. */

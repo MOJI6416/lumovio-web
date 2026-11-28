@@ -19,7 +19,7 @@ import { Progress } from "@/components/ui/Progress";
 import { api } from "@/lib/api";
 import { AI_MAX, AI_MIN, AiPanel, useAiSearch } from "./AiSearch";
 import { recentSearches } from "./recent-searches";
-import { BestMatchBlock, PeopleGrid, ResultGrid, ResultGroups, ResultsSkeleton } from "./SearchResults";
+import { BestMatchBlock, PageGroup, PeopleGrid, ResultGrid, ResultGroups, ResultsSkeleton } from "./SearchResults";
 import { SearchField } from "./SearchField";
 import { SearchStart } from "./SearchStart";
 import { layoutFix, otherLayout } from "./search-helpers";
@@ -143,7 +143,7 @@ export function SearchView({
 
   const data = lead.data;
   const groups = useMemo(() => (data ? groupResults(data) : null), [data]);
-  const empty = Boolean(data && isEmpty(data) && !lead.isPlaceholderData);
+  const empty = Boolean(data && isEmpty(data, true) && !lead.isPlaceholderData);
   const counts = data?.counts;
   const typedPages = typed.data?.pages ?? [];
   const typedTitles = titlesOf(typedPages);
@@ -387,6 +387,7 @@ export function SearchView({
                 </div>
               )}
               {groups.best && <BestMatchBlock best={groups.best} genres={genres} />}
+              {data?.pages && data.pages.length > 0 && <PageGroup pages={data.pages} />}
               <ResultGroups groups={groups} more={more} onScope={openScope} scopeHref={scopeHref} />
             </>
           )}

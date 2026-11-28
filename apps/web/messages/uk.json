@@ -430,7 +430,9 @@
     "aiAnyOfList": "Будь-який із: {list}",
     "aiAnyType": "Будь-який тип",
     "aiAnyStatus": "Будь-який статус",
-    "aiKeywordsRelaxedShort": "додано тайтли без ключових слів"
+    "aiKeywordsRelaxedShort": "додано тайтли без ключових слів",
+    "pages": "Розділи",
+    "filmSeries": "Серія фільмів"
   },
   "title": {
     "play": "Дивитися",

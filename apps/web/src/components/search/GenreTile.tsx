@@ -6,7 +6,8 @@ import type { GenreTile as Tile } from "./search-model";
 /**
  * A genre tile of a search without a query (as Apple TV's Browse): a 16:9 picture of
  * a popular film of the genre, its name on the foot on the stage's scrim; it opens the catalog's films of that genre.
- * Without a picture — --surface-2 with the name. Rises and takes the ring like a card.
+ * Without a picture — --surface-2 with the name. A search's page tile says above the name what it opens. Rises and
+ * takes the ring like a card.
  */
 export function GenreTile({ tile }: { tile: Tile }) {
   const src = tmdbImage(tile.art, "w780");
@@ -20,7 +21,10 @@ export function GenreTile({ tile }: { tile: Tile }) {
       >
         {src && <img src={src} alt="" loading="lazy" decoding="async" className="size-full object-cover" />}
         <span aria-hidden className="absolute inset-0 bg-linear-to-t from-stage/90 via-stage/30 to-transparent" />
-        <span className="absolute inset-x-3 bottom-2.5 truncate text-title text-text-1 md:inset-x-4 md:bottom-3">{tile.name}</span>
+        <span className="absolute inset-x-3 bottom-2.5 md:inset-x-4 md:bottom-3">
+          {tile.caption && <span className="block truncate text-caption text-text-2">{tile.caption}</span>}
+          <span className="block truncate text-title text-text-1">{tile.name}</span>
+        </span>
       </span>
     </Link>
   );

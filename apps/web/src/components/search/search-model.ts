@@ -56,8 +56,9 @@ export function groupResults(r: Pick<CatalogSearch, "titles" | "people" | "peopl
   return { best, movie, tv, people, order };
 }
 
-/** Nothing of the answer at all. */
-export const isEmpty = (r: Pick<CatalogSearch, "titles" | "people">) => r.titles.results.length === 0 && r.people.length === 0;
+/** Nothing of the answer at all; with `pages` — where the catalog's pages it names are shown too. */
+export const isEmpty = (r: Pick<CatalogSearch, "titles" | "people" | "pages">, pages = false) =>
+  r.titles.results.length === 0 && r.people.length === 0 && (!pages || !r.pages?.length);
 
 /**
  * A query that reads as a description rather than a name — three words or more, and no title is named like it
@@ -78,6 +79,8 @@ export interface GenreTile {
   href: string;
   /** A backdrop of a popular film of the genre (TMDB path), or none. */
   art: string | null;
+  /** What kind of page it opens, above the name («Films», «Film series», «Studio»). */
+  caption?: string;
 }
 
 /**

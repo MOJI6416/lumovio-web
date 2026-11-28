@@ -430,7 +430,9 @@
     "aiAnyOfList": "Any of: {list}",
     "aiAnyType": "Any type",
     "aiAnyStatus": "Any status",
-    "aiKeywordsRelaxedShort": "titles without the keywords added"
+    "aiKeywordsRelaxedShort": "titles without the keywords added",
+    "pages": "Categories",
+    "filmSeries": "Film series"
   },
   "title": {
     "play": "Play",

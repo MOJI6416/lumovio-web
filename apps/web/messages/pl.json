@@ -430,7 +430,9 @@
     "aiAnyOfList": "Dowolne z: {list}",
     "aiAnyType": "Dowolny rodzaj",
     "aiAnyStatus": "Dowolny status",
-    "aiKeywordsRelaxedShort": "dodano tytuły bez słów kluczowych"
+    "aiKeywordsRelaxedShort": "dodano tytuły bez słów kluczowych",
+    "pages": "Kategorie",
+    "filmSeries": "Seria filmów"
   },
   "title": {
     "play": "Odtwórz",
