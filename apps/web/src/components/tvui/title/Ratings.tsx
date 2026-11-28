@@ -1,7 +1,7 @@
 "use client";
 
 import type { MediaKind } from "@lumovio/contracts";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ScoreMark } from "@/components/media/ScoreBadge";
 import {
   heroItems,
@@ -27,9 +27,10 @@ export function Ratings({
   tmdbVotes: number | null;
 }) {
   const ts = useTranslations("score");
+  const locale = useLocale();
   const q = useTitleExternal(kind, tmdbId);
   const value = useRatingValue();
-  const items = heroItems(ratingItems(q.data, kind, tmdbId, tmdbRating, tmdbVotes));
+  const items = heroItems(ratingItems(q.data, kind, tmdbId, tmdbRating, tmdbVotes), locale);
   // As on cards and the site's hero: a low-confidence Lumovio Score only in Details.
   const score = heroScore(q.data?.score);
   if (q.isPending) return <div aria-hidden className="h-8" />;

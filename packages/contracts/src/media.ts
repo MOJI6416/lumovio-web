@@ -231,6 +231,8 @@ export interface TitleDetails extends TitleSummary {
   tvdb?: boolean;
   /** The title's traits with the catalog's own keys, and whether each has a page worth linking (`hub`, `page`). */
   traits?: TitleTraits;
+  /** Titles linked to it — a sequel, a prequel, a spin-off, a side story, another version — and how (`relation`). */
+  relations?: (TitleSummary & { relation: string })[];
 }
 
 /** The catalog's section a title belongs to: its trait pages are that section's. */
@@ -365,7 +367,8 @@ export type RatingSource =
   | "trakt"
   | "myanimelist"
   | "anilist"
-  | "tvmaze";
+  | "tvmaze"
+  | "kinopoisk";
 
 export interface ExternalRating {
   source: RatingSource;
@@ -384,7 +387,7 @@ export interface ExternalRating {
   url: string | null;
 }
 
-export type RatingProvider = "imdb" | "mdblist" | "omdb" | "wikidata" | "tvmaze" | "anilist";
+export type RatingProvider = "imdb" | "mdblist" | "omdb" | "wikidata" | "tvmaze" | "anilist" | "kinopoisk" | "trakt";
 
 export type ExternalLinkSource =
   | "imdb"
@@ -417,7 +420,7 @@ export interface TitleExternal {
 export type ScoreConfidence = "low" | "medium" | "high";
 /** Methodology version: changing weights, `m`, thresholds or formulas makes a new one (the Credits page names it). */
 export const LUMOVIO_SCORE_VERSION = 3;
-export type ScoreSource = Exclude<RatingSource, "tvmaze"> | "tmdb";
+export type ScoreSource = Exclude<RatingSource, "tvmaze" | "kinopoisk"> | "tmdb";
 
 export interface CardScore {
   score: number;
@@ -501,6 +504,8 @@ export interface PersonDetails extends PersonSummary {
   biographyCredit?: TextCredit | null;
   /** The photo when it is Wikimedia Commons' (`profilePath` is then null): shown only with its author and licence. */
   photo?: CommonsPhoto | null;
+  /** People with three or more titles in common with this one (key credits), most shared first. */
+  colleagues?: (PersonSummary & { shared: number })[];
 }
 
 /** "More by …" on a title page's More like this: the film's director or the series' creator and their other titles. */

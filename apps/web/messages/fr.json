@@ -573,7 +573,17 @@
     "moreByCreator": "Autres œuvres de {name}",
     "moreByDirectorNote": "D’autres films et séries de cette réalisation, les plus connus d’abord",
     "moreByCreatorNote": "D’autres séries et films que cette personne a créés ou réalisés, les plus connus d’abord",
-    "studios": "Studios"
+    "studios": "Studios",
+    "linked": "Liés",
+    "relation": {
+      "sequel": "Suite",
+      "prequel": "Préquelle",
+      "spin_off": "Spin-off",
+      "side_story": "Histoire parallèle",
+      "alternative": "Version alternative",
+      "summary": "Résumé",
+      "parent": "Histoire principale"
+    }
   },
   "person": {
     "knownFor": "Principaux titres",
@@ -2463,7 +2473,9 @@
     "job_Book": "Livre",
     "job_OriginalStory": "Histoire originale",
     "job_CameraOperator": "Cadrage",
-    "job_Idea": "Idée"
+    "job_Idea": "Idée",
+    "colleagues": "Travaille souvent avec",
+    "sharedWorks": "{count, plural, one {# titre en commun} many {# titres en commun} other {# titres en commun}}"
   },
   "spoilers": {
     "show": "Afficher",

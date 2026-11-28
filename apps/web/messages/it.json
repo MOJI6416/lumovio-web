@@ -573,7 +573,17 @@
     "moreByCreator": "Altro di {name}",
     "moreByDirectorNote": "Altri film e serie di questa regia, prima i più noti",
     "moreByCreatorNote": "Altre serie e film che questa persona ha creato o diretto, prima i più noti",
-    "studios": "Studi"
+    "studios": "Studi",
+    "linked": "Correlati",
+    "relation": {
+      "sequel": "Sequel",
+      "prequel": "Prequel",
+      "spin_off": "Spin-off",
+      "side_story": "Storia parallela",
+      "alternative": "Versione alternativa",
+      "summary": "Riassunto",
+      "parent": "Storia principale"
+    }
   },
   "person": {
     "knownFor": "Noto per",
@@ -2463,7 +2473,9 @@
     "job_Book": "Libro",
     "job_OriginalStory": "Soggetto originale",
     "job_CameraOperator": "Operatore di ripresa",
-    "job_Idea": "Idea"
+    "job_Idea": "Idea",
+    "colleagues": "Lavora spesso con",
+    "sharedWorks": "{count, plural, one {# titolo in comune} many {# titoli in comune} other {# titoli in comune}}"
   },
   "spoilers": {
     "show": "Mostra",

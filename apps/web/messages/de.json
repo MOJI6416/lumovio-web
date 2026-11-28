@@ -573,7 +573,17 @@
     "moreByCreator": "Mehr von {name}",
     "moreByDirectorNote": "Weitere Filme und Serien dieser Regie, die bekanntesten zuerst",
     "moreByCreatorNote": "Weitere Serien und Filme, die diese Person geschaffen oder inszeniert hat, die bekanntesten zuerst",
-    "studios": "Studios"
+    "studios": "Studios",
+    "linked": "Verwandte Titel",
+    "relation": {
+      "sequel": "Fortsetzung",
+      "prequel": "Vorgeschichte",
+      "spin_off": "Spin-off",
+      "side_story": "Nebengeschichte",
+      "alternative": "Alternative Fassung",
+      "summary": "Zusammenfassung",
+      "parent": "Hauptgeschichte"
+    }
   },
   "person": {
     "knownFor": "Bekannt für",
@@ -2463,7 +2473,9 @@
     "job_Book": "Buchvorlage",
     "job_OriginalStory": "Originalgeschichte",
     "job_CameraOperator": "Kameraführung",
-    "job_Idea": "Idee"
+    "job_Idea": "Idee",
+    "colleagues": "Arbeitet oft mit",
+    "sharedWorks": "{count, plural, one {# gemeinsamer Titel} other {# gemeinsame Titel}}"
   },
   "spoilers": {
     "show": "Anzeigen",

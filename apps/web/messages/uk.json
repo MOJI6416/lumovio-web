@@ -573,7 +573,17 @@
     "moreByCreator": "Ще в автора: {name}",
     "moreByDirectorNote": "Інші фільми й серіали цього режисера, спершу найвідоміші",
     "moreByCreatorNote": "Інші серіали й фільми, які цей автор створив або зняв, спершу найвідоміші",
-    "studios": "Студії"
+    "studios": "Студії",
+    "linked": "Пов'язані",
+    "relation": {
+      "sequel": "Сиквел",
+      "prequel": "Приквел",
+      "spin_off": "Спін-оф",
+      "side_story": "Побічна історія",
+      "alternative": "Інша версія",
+      "summary": "Переказ",
+      "parent": "Основна історія"
+    }
   },
   "person": {
     "knownFor": "Відомі роботи",
@@ -2817,7 +2827,9 @@
     "job_Book": "Книга",
     "job_OriginalStory": "Оригінальна історія",
     "job_CameraOperator": "Оператор камери",
-    "job_Idea": "Ідея"
+    "job_Idea": "Ідея",
+    "colleagues": "Часто працює з",
+    "sharedWorks": "{count, plural, one {# спільна робота} few {# спільні роботи} many {# спільних робіт} other {# спільної роботи}}"
   },
   "spoilers": {
     "show": "Показати",

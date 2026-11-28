@@ -573,7 +573,17 @@
     "moreByCreator": "Więcej od: {name}",
     "moreByDirectorNote": "Inne filmy i seriale tej osoby jako reżysera, najpierw najbardziej znane",
     "moreByCreatorNote": "Inne seriale i filmy, które ta osoba stworzyła lub wyreżyserowała, najpierw najbardziej znane",
-    "studios": "Studia"
+    "studios": "Studia",
+    "linked": "Powiązane",
+    "relation": {
+      "sequel": "Kontynuacja",
+      "prequel": "Prequel",
+      "spin_off": "Spin-off",
+      "side_story": "Poboczna historia",
+      "alternative": "Wersja alternatywna",
+      "summary": "Streszczenie",
+      "parent": "Główna historia"
+    }
   },
   "person": {
     "knownFor": "Znane tytuły",
@@ -2463,7 +2473,9 @@
     "job_Book": "Książka",
     "job_OriginalStory": "Oryginalna historia",
     "job_CameraOperator": "Operator kamery",
-    "job_Idea": "Pomysł"
+    "job_Idea": "Pomysł",
+    "colleagues": "Często współpracuje z",
+    "sharedWorks": "{count, plural, one {# wspólny tytuł} few {# wspólne tytuły} many {# wspólnych tytułów} other {# wspólnego tytułu}}"
   },
   "spoilers": {
     "show": "Pokaż",

@@ -7,6 +7,9 @@ import { Row } from "@/components/media/Row";
 import { withNameLang } from "@/components/media/recommendation-copy";
 import { collectionHref } from "@/lib/hub-href";
 
+/** How titles are linked, each said under the card of the linked one. */
+const RELATION_WORDS = new Set(["sequel", "prequel", "spin_off", "side_story", "alternative", "summary", "parent"]);
+
 /** Fewer cards than this aren't a shelf of their own: they lead "More like this" instead. */
 const SHELF_MIN = 3;
 
@@ -21,11 +24,14 @@ const SHELF_MIN = 3;
  */
 export function RelatedShelves({
   collection,
-  related,
-  relatedOther,
+  relations: allRelations = [],
+  related: allRelated,
+  relatedOther: allOther,
   moreBy,
 }: {
   collection: { name: string; code?: string; parts: TitleSummary[] } | null;
+  /** Linked titles (a sequel, a spin-off, another version) and how each is linked. */
+  relations?: (TitleSummary & { relation: string })[];
   related: TitleSummary[];
   relatedOther: TitleSummary[];
   moreBy?: MoreBy | null;
@@ -33,10 +39,18 @@ export function RelatedShelves({
   const t = useTranslations("title");
   const locale = useLocale();
   const parts = collection?.parts ?? [];
+  // Each title once: the series' parts first, then the linked titles, then what is like it.
+  const inSeries = new Set(parts.map((p) => p.id));
+  const relations = allRelations.filter((r) => !inSeries.has(r.id));
+  const linked = new Set([...inSeries, ...relations.map((r) => r.id)]);
+  const related = allRelated.filter((r) => !linked.has(r.id));
+  const relatedOther = allOther.filter((r) => !linked.has(r.id));
   const ownCollection = parts.length >= SHELF_MIN;
+  const ownRelations = relations.length >= SHELF_MIN;
   const ownOther = relatedOther.length >= SHELF_MIN;
-  const like = [...(ownCollection ? [] : parts), ...related, ...(ownOther ? [] : relatedOther)];
-  const above = new Set([...parts, ...related, ...relatedOther].map((p) => p.id));
+  const like = [...(ownCollection ? [] : parts), ...(ownRelations ? [] : relations), ...related, ...(ownOther ? [] : relatedOther)];
+  const above = new Set([...parts, ...relations, ...related, ...relatedOther].map((p) => p.id));
+  const relationWord = (r: string) => (RELATION_WORDS.has(r) ? t(`relation.${r}` as "relation.sequel") : null);
   const byPerson = moreBy ? moreBy.items.filter((p) => !above.has(p.id)) : [];
   return (
     <div className="flex flex-col gap-8 md:gap-12">
@@ -44,6 +58,13 @@ export function RelatedShelves({
         <Row id="collection" title={t("collection", { name: collection.name })} href={collection.code ? collectionHref({ code: collection.code, name: collection.name }) : null}>
           {parts.map((p) => (
             <PosterCard key={p.id} title={p} />
+          ))}
+        </Row>
+      )}
+      {ownRelations && (
+        <Row id="linked" title={t("linked")}>
+          {relations.map((p) => (
+            <PosterCard key={p.id} title={p} subtitle={relationWord(p.relation) ?? undefined} />
           ))}
         </Row>
       )}

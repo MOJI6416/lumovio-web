@@ -573,7 +573,17 @@
     "moreByCreator": "{name} imzalı daha fazlası",
     "moreByDirectorNote": "Bu yönetmenin diğer film ve dizileri, en bilinenler önce",
     "moreByCreatorNote": "Bu kişinin yarattığı ya da yönettiği diğer dizi ve filmler, en bilinenler önce",
-    "studios": "Stüdyolar"
+    "studios": "Stüdyolar",
+    "linked": "İlgili",
+    "relation": {
+      "sequel": "Devam",
+      "prequel": "Öncesi",
+      "spin_off": "Yan yapım",
+      "side_story": "Yan hikâye",
+      "alternative": "Alternatif sürüm",
+      "summary": "Özet",
+      "parent": "Ana hikâye"
+    }
   },
   "person": {
     "knownFor": "Bilinen işleri",
@@ -2463,7 +2473,9 @@
     "job_Book": "Kitap",
     "job_OriginalStory": "Özgün hikâye",
     "job_CameraOperator": "Kamera operatörü",
-    "job_Idea": "Fikir"
+    "job_Idea": "Fikir",
+    "colleagues": "Sık çalıştığı kişiler",
+    "sharedWorks": "{count, plural, one {# ortak yapım} other {# ortak yapım}}"
   },
   "spoilers": {
     "show": "Göster",

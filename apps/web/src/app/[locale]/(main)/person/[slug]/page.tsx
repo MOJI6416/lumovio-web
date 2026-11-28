@@ -7,6 +7,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
 import { Artwork } from "@/components/media/Artwork";
 import { BRAND_NAMES } from "@/components/media/BrandMark";
+import { PersonCard } from "@/components/media/PersonCard";
 import { PosterCard } from "@/components/media/PosterCard";
 import { Row } from "@/components/media/Row";
 import { Bio } from "@/components/person/Bio";
@@ -233,6 +234,14 @@ export default async function PersonPage({ params }: { params: Params }) {
       <div className="mx-auto w-full max-w-media">
         <Filmography credits={rows} main={main} gender={gender} />
       </div>
+      {/* People with three or more titles in common: from one person to the others they make films with. */}
+      {(p.colleagues?.length ?? 0) >= 3 && (
+        <Row title={t("personPage.colleagues")} id="colleagues" kind="person">
+          {p.colleagues!.map((c) => (
+            <PersonCard key={c.code ?? c.id} person={c} subtitle={t("personPage.sharedWorks", { count: c.shared })} />
+          ))}
+        </Row>
+      )}
       {links.length > 0 && (
         <section aria-labelledby="elsewhere-h" className="page-x mx-auto w-full max-w-media">
           <h2 id="elsewhere-h" className="text-h2 text-text-1">

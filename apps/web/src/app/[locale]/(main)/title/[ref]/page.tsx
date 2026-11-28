@@ -161,7 +161,7 @@ export default async function TitlePage({ params, searchParams }: { params: Para
         )}
         {anyRelated && (
           <div id="related" className={SECTION}>
-            <RelatedShelves collection={collection} related={related} relatedOther={relatedOther} moreBy={moreBy} />
+            <RelatedShelves collection={collection} relations={d.relations} related={related} relatedOther={relatedOther} moreBy={moreBy} />
           </div>
         )}
         {(d.cast.length > 0 || d.crew.length > 0 || d.creators.length > 0) && (

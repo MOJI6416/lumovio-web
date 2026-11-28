@@ -2,7 +2,7 @@
 
 import type { MediaKind } from "@lumovio/contracts";
 import { ChevronRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ScoreMark } from "@/components/media/ScoreBadge";
 import { RatingChip } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -23,6 +23,7 @@ function toRatings() {
  */
 export function HeroRatings({ kind, tmdbId, tmdbRating, tmdbVotes }: { kind: MediaKind; tmdbId: number; tmdbRating: number | null; tmdbVotes: number | null }) {
   const t = useTranslations("titlePage");
+  const locale = useLocale();
   const ts = useTranslations("score");
   const tr = useTranslations("ratings");
   const pathname = usePathname();
@@ -31,7 +32,7 @@ export function HeroRatings({ kind, tmdbId, tmdbRating, tmdbVotes }: { kind: Med
   const items = ratingItems(q.data, kind, tmdbId, tmdbRating, tmdbVotes);
   const score = heroScore(q.data?.score);
   // A title rated only by Letterboxd or Trakt still gets its line, with the first source it has.
-  const chips = heroItems(items);
+  const chips = heroItems(items, locale);
   if (chips.length === 0 && items[0]) chips.push(items[0]);
 
   if (q.isPending)

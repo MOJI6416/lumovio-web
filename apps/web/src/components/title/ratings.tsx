@@ -19,6 +19,8 @@ export const CREDIT_NAMES: Record<RatingProvider, string> = {
   wikidata: "Wikidata",
   tvmaze: "TVmaze",
   anilist: "AniList",
+  kinopoisk: "Kinopoisk",
+  trakt: "Trakt",
 };
 
 export function useTitleExternal(kind: MediaKind, tmdbId: number) {
@@ -47,10 +49,16 @@ export function ratingItems(data: TitleExternal | undefined, kind: MediaKind, tm
   return items;
 }
 
-/** Up to three in the hero: IMDb (TMDB without it) and the critics' score; the Lumovio Score is separate. */
-export function heroItems(items: RatingItem[]): RatingItem[] {
+/**
+ * Up to three in the hero: IMDb (TMDB without it) and the critics' score; the Lumovio Score is separate. A Russian or
+ * Ukrainian page without the critics' score shows Kinopoisk's in their place.
+ */
+export function heroItems(items: RatingItem[], locale?: string): RatingItem[] {
   const audience = items.find((r) => r.source === "imdb") ?? items.find((r) => r.source === "tmdb");
-  const critics = items.find((r) => r.source === "rotten_tomatoes") ?? items.find((r) => r.source === "metacritic");
+  const critics =
+    items.find((r) => r.source === "rotten_tomatoes") ??
+    items.find((r) => r.source === "metacritic") ??
+    (locale === "ru" || locale === "uk" ? items.find((r) => r.source === "kinopoisk") : undefined);
   return [audience, critics].filter((r): r is RatingItem => Boolean(r));
 }
 
@@ -61,7 +69,7 @@ export const heroScore = (score: TitleScore | null | undefined) => (score && sco
 export const ratingGroup = (source: RatingItem["source"]): "critics" | "audience" => (source === "rotten_tomatoes" || source === "metacritic" ? "critics" : "audience");
 
 /** The scale a source scores on, written after its number ("/10"); null for a per cent, which says it by itself. */
-const SCALE: Partial<Record<RatingItem["source"], 5 | 10 | 100>> = { imdb: 10, tmdb: 10, tvmaze: 10, myanimelist: 10, letterboxd: 5, metacritic: 100 };
+const SCALE: Partial<Record<RatingItem["source"], 5 | 10 | 100>> = { imdb: 10, tmdb: 10, tvmaze: 10, myanimelist: 10, kinopoisk: 10, letterboxd: 5, metacritic: 100 };
 export const ratingScale = (source: RatingItem["source"]) => SCALE[source] ?? null;
 
 /** A whole per cent in the locale's way: "83%" in en, "83 %" in fr and de, "%83" in tr. */

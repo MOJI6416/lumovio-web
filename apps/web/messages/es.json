@@ -573,7 +573,17 @@
     "moreByCreator": "Más de {name}",
     "moreByDirectorNote": "Otras películas y series de esta dirección, las más conocidas primero",
     "moreByCreatorNote": "Otras series y películas que esta persona creó o dirigió, las más conocidas primero",
-    "studios": "Estudios"
+    "studios": "Estudios",
+    "linked": "Relacionados",
+    "relation": {
+      "sequel": "Secuela",
+      "prequel": "Precuela",
+      "spin_off": "Spin-off",
+      "side_story": "Historia paralela",
+      "alternative": "Versión alternativa",
+      "summary": "Resumen",
+      "parent": "Historia principal"
+    }
   },
   "person": {
     "knownFor": "Conocido por",
@@ -2463,7 +2473,9 @@
     "job_Book": "Libro",
     "job_OriginalStory": "Historia original",
     "job_CameraOperator": "Cámara",
-    "job_Idea": "Idea"
+    "job_Idea": "Idea",
+    "colleagues": "Trabaja a menudo con",
+    "sharedWorks": "{count, plural, one {# título en común} many {# títulos en común} other {# títulos en común}}"
   },
   "spoilers": {
     "show": "Mostrar",
