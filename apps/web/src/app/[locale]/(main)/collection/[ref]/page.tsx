@@ -11,7 +11,7 @@ import { ExpandableText } from "@/components/title/ExpandableText";
 import { parseCodeSlug } from "@/lib/address-read";
 import { collectionHref } from "@/lib/hub-href";
 import { breadcrumbJsonLd, collectionPageJsonLd } from "@/lib/json-ld";
-import { optional } from "@/lib/optional";
+import { ApiRequestError } from "@/lib/api";
 import { canonicalLocale, localizedPath, ogBase, seoAlternatesAmong } from "@/lib/seo";
 import { serverApi } from "@/lib/server-api";
 import { titleHref } from "@/lib/slug";
@@ -23,8 +23,19 @@ type Params = Promise<{ locale: string; ref: string }>;
 const seriesOf = cache(async (ref: string): Promise<FilmSeriesPage | null> => {
   const code = parseCodeSlug(ref);
   if (!code) return null;
-  return optional(serverApi<FilmSeriesPage>(`/api/catalog/collection/${code}`), null);
+  return pageOrNull(serverApi<FilmSeriesPage>(`/api/catalog/collection/${code}`));
 });
+
+/** The page's answer; null only when the API says there is no such page (404) — another failure is the page's error. */
+async function pageOrNull<T>(request: Promise<T>): Promise<T | null> {
+  try {
+    return await request;
+  } catch (e) {
+    if (e instanceof ApiRequestError && e.status === 404) return null;
+    throw e;
+  }
+}
+
 
 const pathIn = (s: FilmSeriesPage) => (l: string) => collectionHref({ code: s.code, name: s.names[l] ?? s.names.en ?? s.name });
 

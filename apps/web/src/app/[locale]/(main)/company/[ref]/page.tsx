@@ -9,6 +9,7 @@ import { regionName } from "@/lib/format";
 import { companyHref } from "@/lib/hub-href";
 import { tmdbImage } from "@/lib/images";
 import { breadcrumbJsonLd, companyJsonLd } from "@/lib/json-ld";
+import { ApiRequestError } from "@/lib/api";
 import { optional } from "@/lib/optional";
 import { canonicalLocale, localizedPath, pageSeo } from "@/lib/seo";
 import { serverApi } from "@/lib/server-api";
@@ -20,8 +21,19 @@ type Params = Promise<{ locale: string; ref: string }>;
 const companyOf = cache(async (ref: string): Promise<CompanyPage | null> => {
   const code = parseCodeSlug(ref);
   if (!code) return null;
-  return optional(serverApi<CompanyPage>(`/api/catalog/company/${code}`), null);
+  return pageOrNull(serverApi<CompanyPage>(`/api/catalog/company/${code}`));
 });
+
+/** The page's answer; null only when the API says there is no such page (404) — another failure is the page's error. */
+async function pageOrNull<T>(request: Promise<T>): Promise<T | null> {
+  try {
+    return await request;
+  } catch (e) {
+    if (e instanceof ApiRequestError && e.status === 404) return null;
+    throw e;
+  }
+}
+
 
 /** Its films' or series' first page, by popularity. */
 const firstPage = cache(async (code: string, kind: MediaKind) =>

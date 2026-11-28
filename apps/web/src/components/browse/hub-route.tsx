@@ -9,6 +9,7 @@ import { MOOD_NAME } from "@/lib/discover";
 import { hubHref, isHubFacet, sectionHref } from "@/lib/hub-href";
 import { genrePageName } from "@/lib/hub-titles";
 import { breadcrumbJsonLd, collectionPageJsonLd } from "@/lib/json-ld";
+import { ApiRequestError } from "@/lib/api";
 import { optional } from "@/lib/optional";
 import { canonicalLocale, localizedPath, pageSeo } from "@/lib/seo";
 import { getMe, serverApi } from "@/lib/server-api";
@@ -25,8 +26,19 @@ import { HubLanding } from "./HubLanding";
 /** The page's answer, asked once for the head and the body. */
 const hubOf = cache(async (section: HubSection, facet: string, value: string): Promise<HubPage | null> => {
   if (!isHubFacet(facet) || !/^[a-z0-9-]{2,40}$/.test(value)) return null;
-  return optional(serverApi<HubPage>(`/api/catalog/hub/${section}/${facet}/${value}`), null);
+  return pageOrNull(serverApi<HubPage>(`/api/catalog/hub/${section}/${facet}/${value}`));
 });
+
+/** The page's answer; null only when the API says there is no such page (404) — another failure is the page's error. */
+async function pageOrNull<T>(request: Promise<T>): Promise<T | null> {
+  try {
+    return await request;
+  } catch (e) {
+    if (e instanceof ApiRequestError && e.status === 404) return null;
+    throw e;
+  }
+}
+
 
 /** The trait's name for the heading: the catalog's (genre, theme, country) or the site's words (mood, decade, year). */
 async function nameOf(hub: HubPage["hub"]): Promise<string> {
