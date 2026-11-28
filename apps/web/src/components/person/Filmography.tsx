@@ -14,7 +14,7 @@ import { LoadMore } from "@/components/ui/LoadMore";
 import { Link } from "@/i18n/navigation";
 import { latinLang } from "@/lib/format";
 import { titleHref } from "@/lib/slug";
-import { byYear, character, countGroups, GROUPS, type Group, groupsOf, jobsIn, type RowCredit } from "./credits";
+import { byYear, character, countGroups, GROUPS, type Group, groupsOf, jobsIn, type RowCredit, seasonRanges } from "./credits";
 import { jobKey } from "./jobs";
 import { useJobText } from "./job-label";
 
@@ -142,7 +142,8 @@ function CreditRow({ credit: c, group }: { credit: RowCredit; group: Group }) {
   const ratingText = useRatingText();
   const role = useRole(c, group);
   const kind = c.isAnime ? tc("anime") : c.kind === "movie" ? tc("movie") : tc("series");
-  const facts = [kind, c.kind === "tv" && c.episodes ? tc("episodes", { count: c.episodes }) : null].filter(Boolean).join(" · ");
+  const seasons = c.kind === "tv" && c.seasons?.length ? tc("seasonList", { many: c.seasons.length > 1 ? "yes" : "no", list: seasonRanges(c.seasons) }) : null;
+  const facts = [kind, c.kind === "tv" && c.episodes ? tc("episodes", { count: c.episodes }) : null, seasons].filter(Boolean).join(" · ");
   const Mark = mark === "watched" ? CircleCheck : mark === "watchlist" ? BookmarkCheck : null;
   return (
     <li className="border-b border-line">
@@ -165,7 +166,7 @@ function CreditRow({ credit: c, group }: { credit: RowCredit; group: Group }) {
         <span aria-hidden className="w-10 overflow-hidden rounded-xs">
           <Poster path={c.posterPath} title="" kind={c.kind} sizes="40px" />
         </span>
-        {/* The name, the role there, then the rating, film or series and the episodes they are in. */}
+        {/* The name, the role there, then the rating, film or series, the episodes and the seasons they are in. */}
         <span aria-hidden className="min-w-0">
           <span className="line-clamp-2 text-title text-text-1 group-hover/row:underline" lang={latinLang(c.title, locale)}>
             {c.title}

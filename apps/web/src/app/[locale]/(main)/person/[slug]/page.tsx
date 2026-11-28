@@ -137,6 +137,7 @@ export default async function PersonPage({ params }: { params: Params }) {
     departments: c.departments,
     characters: c.characters,
     episodes: c.episodes,
+    seasons: c.seasons,
   }));
   // Under an actor's poster the character they played; under a director's the card's rating, year and type.
   const played = (c: PersonDetails["credits"][number]) => {

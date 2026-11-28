@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { age, byYear, type Credit, character, countGroups, groupsOf, knownFor, mainGroup } from "../src/components/person/credits";
+import { age, byYear, type Credit, character, countGroups, groupsOf, knownFor, mainGroup, seasonRanges } from "../src/components/person/credits";
 
 const credit = (id: string, x: Partial<Credit>): Credit => ({
   id,
@@ -95,5 +95,14 @@ describe("the rest of the page", () => {
     expect(character("Mitsuri Kanroji (voice)")).toEqual({ name: "Mitsuri Kanroji", voice: true });
     expect(character("The President (voice) (uncredited)")).toEqual({ name: "The President", voice: true });
     expect(character("Walter White")).toEqual({ name: "Walter White", voice: false });
+  });
+});
+
+describe("seasonRanges", () => {
+  it("joins seasons in a row into ranges", () => {
+    expect(seasonRanges([3])).toBe("3");
+    expect(seasonRanges([1, 2])).toBe("1–2");
+    expect(seasonRanges([1, 2, 3, 4, 5, 7])).toBe("1–5, 7");
+    expect(seasonRanges([2, 4, 6, 7, 8, 10])).toBe("2, 4, 6–8, 10");
   });
 });

@@ -523,6 +523,8 @@ export interface PersonDetails extends PersonSummary {
     characters?: string[];
     /** A series: how many of its episodes the person is in (TMDB's count, the largest of their roles in it). */
     episodes?: number | null;
+    /** A series: the seasons the person is in, in the order of their numbers (the series page's numbering). */
+    seasons?: number[] | null;
     /** A film's cast: the place in its billing, 0 first (TMDB's `order`), to tell a lead from a bit part. */
     billing?: number | null;
   })[];

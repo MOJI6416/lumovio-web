@@ -38,6 +38,7 @@
     "hoursMinutes": "{h} год {m} хв",
     "seasons": "{count, plural, one {# сезон} few {# сезони} many {# сезонів} other {# сезону}}",
     "episodes": "{count, plural, one {# серія} few {# серії} many {# серій} other {# серії}}",
+    "seasonList": "{many, select, yes {Сезони {list}} other {Сезон {list}}}",
     "titlesCount": "{count, plural, one {# тайтл} few {# тайтли} many {# тайтлів} other {# тайтлу}}",
     "movie": "Фільм",
     "series": "Серіал",

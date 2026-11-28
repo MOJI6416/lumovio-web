@@ -10,7 +10,7 @@ export type Credit = PersonDetails["credits"][number];
 /** What the filmography's rows need of a credit (the page sends no more to the browser: no overviews, no backdrops). */
 export type RowCredit = Pick<
   Credit,
-  "id" | "kind" | "tmdbId" | "code" | "title" | "year" | "releaseDate" | "posterPath" | "isAnime" | "imdbRating" | "tmdbRating" | "lumovioScore" | "role" | "as" | "jobs" | "departments" | "characters" | "episodes"
+  "id" | "kind" | "tmdbId" | "code" | "title" | "year" | "releaseDate" | "posterPath" | "isAnime" | "imdbRating" | "tmdbRating" | "lumovioScore" | "role" | "as" | "jobs" | "departments" | "characters" | "episodes" | "seasons"
 >;
 type Roles = Pick<Credit, "role" | "as" | "jobs" | "departments">;
 export type Group = "acting" | "directing" | "writing" | "production" | "crew" | "self";
@@ -107,4 +107,16 @@ export function character(raw: string): { name: string; voice: boolean } {
     .replace(/\s*\(uncredited\)/gi, "")
     .trim();
   return { name, voice };
+}
+
+/** Season numbers as ranges: [1, 2, 3, 5] → "1–3, 5". */
+export function seasonRanges(list: number[]): string {
+  const out: string[] = [];
+  for (let i = 0; i < list.length; ) {
+    let j = i;
+    while (j + 1 < list.length && list[j + 1] === list[j]! + 1) j++;
+    out.push(j > i ? `${list[i]}–${list[j]}` : `${list[i]}`);
+    i = j + 1;
+  }
+  return out.join(", ");
 }

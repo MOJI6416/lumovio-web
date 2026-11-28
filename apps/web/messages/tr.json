@@ -38,6 +38,7 @@
     "hoursMinutes": "{h} sa {m} dk",
     "seasons": "{count, plural, one {# sezon} other {# sezon}}",
     "episodes": "{count, plural, one {# bölüm} other {# bölüm}}",
+    "seasonList": "{many, select, yes {Sezonlar {list}} other {Sezon {list}}}",
     "titlesCount": "{count, plural, one {# içerik} other {# içerik}}",
     "movie": "Film",
     "series": "Dizi",

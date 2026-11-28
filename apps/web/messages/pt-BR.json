@@ -38,6 +38,7 @@
     "hoursMinutes": "{h} h {m} min",
     "seasons": "{count, plural, one {# temporada} many {# de temporadas} other {# temporadas}}",
     "episodes": "{count, plural, one {# episódio} many {# de episódios} other {# episódios}}",
+    "seasonList": "{many, select, yes {Temporadas {list}} other {Temporada {list}}}",
     "titlesCount": "{count, plural, one {# título} many {# de títulos} other {# títulos}}",
     "movie": "Filme",
     "series": "Série",
