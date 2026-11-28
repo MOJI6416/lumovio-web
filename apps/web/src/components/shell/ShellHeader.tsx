@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { wantsGrid } from "@/lib/discover";
+import { wantsGrid } from "@/lib/grid-params";
 import { Header } from "./Header";
 
 /** Pages that open on artwork: the home billboard, a title's hero, a catalog section's billboard (not its grid). */

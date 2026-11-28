@@ -274,7 +274,10 @@
     "lastEpisodeNumbered": "{season} сезон · {episode} серія вийшла {date}",
     "serversUnwatched": "Ще не дивилися на ваших серверах",
     "serversUnwatchedWhy": "Копії, які у вас уже є, спершу найвище оцінені",
-    "serversUnwatchedNote": "Тайтли з копією на ваших серверах, які ви ще не починали, за оцінкою Lumovio, інакше за рейтингом IMDb"
+    "serversUnwatchedNote": "Тайтли з копією на ваших серверах, які ви ще не починали, за оцінкою Lumovio, інакше за рейтингом IMDb",
+    "hubNew": "Новинки",
+    "hubBestImdb": "Найкраще за оцінкою IMDb",
+    "hubClassic": "Класика"
   },
   "home": {
     "heroPlay": "Дивитися",
@@ -352,7 +355,17 @@
     "resetShort": "Скинути",
     "imdbVotesMax": "{count, plural, one {До # оцінки IMDb} few {До # оцінок IMDb} many {До # оцінок IMDb} other {До # оцінки IMDb}}",
     "criticsHigher": "Критики від 80, глядачі на 20+ нижче",
-    "mood": "Настрій: {name}"
+    "mood": "Настрій: {name}",
+    "themes": "Теми",
+    "country": "Країна",
+    "themeGroup": {
+      "format": "Формат",
+      "source": "Першоджерело",
+      "theme": "Про що",
+      "tone": "Настрій",
+      "audience": "Аудиторія",
+      "occasion": "Привід"
+    }
   },
   "search": {
     "allResults": "Усі результати",
@@ -445,15 +458,15 @@
     "seasonMarked": "{count, plural, one {Позначено # серію} few {Позначено # серії} many {Позначено # серій} other {Позначено # серії}}",
     "seasonUnmarked": "{count, plural, one {Знято позначку з # серії} few {Знято позначку з # серій} many {Знято позначку з # серій} other {Знято позначку з # серії}}",
     "related": "Схоже",
-    "collection": "Частина колекції «{name}»",
+    "collection": "Серія «{name}»",
     "details": "Подробиці",
     "status": "Статус",
     "released": "Прем’єра",
     "firstAired": "Початок показу",
     "countries": "Країни",
     "languages": "Мови",
-    "networks": "Телеканали",
-    "keywords": "Ключові слова",
+    "networks": "Канали",
+    "keywords": "Теми",
     "externalLinks": "На інших сайтах",
     "artLogo": "логотип",
     "artBackground": "фон",
@@ -559,7 +572,8 @@
     "moreByDirector": "Ще в режисера: {name}",
     "moreByCreator": "Ще в автора: {name}",
     "moreByDirectorNote": "Інші фільми й серіали цього режисера, спершу найвідоміші",
-    "moreByCreatorNote": "Інші серіали й фільми, які цей автор створив або зняв, спершу найвідоміші"
+    "moreByCreatorNote": "Інші серіали й фільми, які цей автор створив або зняв, спершу найвідоміші",
+    "studios": "Студії"
   },
   "person": {
     "knownFor": "Відомі роботи",
@@ -3155,5 +3169,33 @@
     "tvdb": "Метадані — <link>TheTVDB</link>",
     "wikipedia": "Вікіпедія",
     "kinopoisk": "Кінопошук"
+  },
+  "hub": {
+    "genres": "Жанри",
+    "themes": "Теми",
+    "countries": "Країни",
+    "decades": "Десятиліття",
+    "years": "Роки",
+    "decade": "{decade}-ті",
+    "count": "{section, select, movie {{count, plural, one {# фільм} few {# фільми} many {# фільмів} other {# фільму}}} tv {{count, plural, one {# серіал} few {# серіали} many {# серіалів} other {# серіалу}}} other {{count, plural, one {# аніме} few {# аніме} many {# аніме} other {# аніме}}}}",
+    "pageTrait": "{section, select, movie {Фільми: {name}} tv {Серіали: {name}} other {Аніме: {name}}}",
+    "pageDecade": "{section, select, movie {Фільми {decade}-х} tv {Серіали {decade}-х} other {Аніме {decade}-х}}",
+    "pageYear": "{section, select, movie {Фільми {year} року} tv {Серіали {year} року} other {Аніме {year} року}}",
+    "description": "{titles}: {examples} та інші — з оцінками IMDb і Кінопошуку.",
+    "empty": "Тайтлів, доступних у дитячому профілі, немає",
+    "toHome": "На головну"
+  },
+  "filmSeries": {
+    "parts": "{count, plural, one {# фільм} few {# фільми} many {# фільмів} other {# фільму}}",
+    "years": "{from}–{to}",
+    "part": "{part} · {year}",
+    "empty": "Фільмів цієї серії, доступних у дитячому профілі, немає"
+  },
+  "company": {
+    "studio": "Студія",
+    "network": "Канал",
+    "both": "Студія і канал",
+    "films": "Фільми",
+    "series": "Серіали"
   }
 }

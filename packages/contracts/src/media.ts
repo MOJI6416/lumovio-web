@@ -32,8 +32,11 @@ export const EpisodeRef = z.object({
 export type EpisodeRef = z.infer<typeof EpisodeRef>;
 
 export interface Genre {
+  /** TMDB's genre id of the kind (0 for a genre TMDB doesn't have): older addresses and saved lists still name them. */
   id: number;
   name: string;
+  /** The catalog's own key ("horror", "science_fiction"): addresses, filters and the genre's page. */
+  key?: string;
 }
 
 export interface TitleSummary {
@@ -198,7 +201,7 @@ export interface TitleDetails extends TitleSummary {
   related: TitleSummary[];
   /** Recommendations of another form (live action for an anime, anime for a film…) with shared genres. */
   relatedOther: TitleSummary[];
-  collection: { id: number; name: string; parts: TitleSummary[] } | null;
+  collection: { id: number; name: string; parts: TitleSummary[]; code?: string } | null;
   seasons: SeasonSummary[];
   nextEpisode: EpisodeSummary | null;
   lastEpisode: EpisodeSummary | null;
@@ -226,6 +229,94 @@ export interface TitleDetails extends TitleSummary {
   taglineCredit?: TextCredit | null;
   /** TheTVDB's data is among the title's (names, overviews, episodes' dates and order): «Metadata provided by TheTVDB». */
   tvdb?: boolean;
+  /** The title's traits with the catalog's own keys, and whether each has a page worth linking (`hub`, `page`). */
+  traits?: TitleTraits;
+}
+
+/** The catalog's section a title belongs to: its trait pages are that section's. */
+export type HubSection = "movie" | "tv" | "anime";
+/** A trait a section page narrows by. */
+export type HubFacet = "genre" | "tag" | "mood" | "country" | "decade" | "year";
+
+export interface TitleTraits {
+  section: HubSection;
+  genres: { key: string; name: string; hub: boolean }[];
+  /** Own tags (format, source, theme, tone, occasion), at most eight. */
+  tags: { key: string; name: string; hub: boolean }[];
+  /** Countries of production (ISO 3166-1, upper case). */
+  countries: { code: string; hub: boolean }[];
+  /** Studios (`production`) and networks, with whether the company has a page. */
+  companies: { code: string; name: string; role: "production" | "network"; logoPath: string | null; page: boolean }[];
+}
+
+/**
+ * A section page narrowed by one trait. `name` is the trait's name in the page's language (null for a mood, a decade
+ * and a year: the site words them); `n` — the notable titles it holds (not for adults, with a poster, 1,000 IMDb votes
+ * or 100 TMDB votes); `index` — whether the page is worth a search engine's index.
+ */
+export interface HubLink {
+  section: HubSection;
+  facet: HubFacet;
+  value: string;
+  name: string | null;
+  n: number;
+  /** A backdrop for the trait's tile (genres). */
+  backdropPath?: string | null;
+  /** A theme's kind, for the themes' menu groups: format, source, theme, tone, audience, occasion. */
+  group?: string;
+}
+
+export interface HubInfo extends HubLink {
+  index: boolean;
+  /** The grid's kind (anime: series; its films have a shelf of their own). */
+  kind: MediaKind;
+  /** The neighbouring pages for the heading's menu: a genre's themes, a decade's years, a theme's or a country's genres. */
+  menu: HubLink[];
+}
+
+export interface HubPage extends CatalogPage {
+  hub: HubInfo;
+}
+
+/** A section's trait pages worth linking, by trait, most titles first. */
+export interface HubList {
+  genres: HubLink[];
+  tags: HubLink[];
+  moods: HubLink[];
+  countries: HubLink[];
+  decades: HubLink[];
+  years: HubLink[];
+}
+
+/** A film series (a collection of parts), its parts in the order they came out. */
+export interface FilmSeriesPage {
+  code: string;
+  name: string;
+  overview: string | null;
+  overviewCredit?: TextCredit | null;
+  posterPath: string | null;
+  backdropPath: string | null;
+  /** Parts in release order; `part` — its place among them (1, 2, …). */
+  parts: (TitleSummary & { part: number })[];
+  years: { from: number | null; to: number | null };
+  /** Worth an index in this language (two parts with posters, a name in the language). */
+  index: boolean;
+  /** The languages the series has a name in (its page's alternates). */
+  languages: string[];
+  /** Its name in each of those languages (each language's address). */
+  names: Record<string, string>;
+}
+
+/** A studio or a network: what it made or aired. */
+export interface CompanyPage {
+  code: string;
+  name: string;
+  country: string | null;
+  logoPath: string | null;
+  roles: ("production" | "network")[];
+  /** Its notable films and series. */
+  titles: { movie: number; tv: number };
+  index: boolean;
 }
 
 /** A text's source that its page names beside it, as the source's terms ask: the source and the text's page there. */
@@ -525,6 +616,11 @@ export const DiscoverQuery = z.object({
   episodesMax: z.coerce.number().int().min(1).optional(),
   /** Streaming services in the region, any of them: the catalog's own keys ("netflix") or TMDB's provider ids ("8"). */
   providers: z.string().optional(),
+  /** A studio's or a network's titles: the company's code. */
+  company: z
+    .string()
+    .regex(TITLE_CODE)
+    .optional(),
 });
 export type DiscoverQuery = z.infer<typeof DiscoverQuery>;
 

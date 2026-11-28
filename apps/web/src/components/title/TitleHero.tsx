@@ -58,7 +58,7 @@ export async function TitleHero({ details: d, core }: { details: TitleDetails; c
   // A finished series says its years ("2008–2013"): whether it has an end is part of deciding.
   const last = d.kind === "tv" && d.status && ENDED.has(d.status) ? Number(d.lastEpisode?.airDate?.slice(0, 4)) || null : null;
   const years = d.year && last && last > d.year ? `${d.year}–${last}` : d.year ? String(d.year) : null;
-  const genres = d.genres.filter((g) => !(d.isAnime && g.id === ANIMATION)).slice(0, 2);
+  const genres = d.genres.filter((g) => !(d.isAnime && (g.key === "animation" || g.id === ANIMATION))).slice(0, 2);
   const facts = [
     kind,
     years,

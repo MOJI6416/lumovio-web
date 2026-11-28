@@ -274,7 +274,10 @@
     "lastEpisodeNumbered": "S{season} · É{episode} sorti le {date}",
     "serversUnwatched": "Pas encore vus sur vos serveurs",
     "serversUnwatchedWhy": "Des copies que vous avez déjà, les mieux notées d’abord",
-    "serversUnwatchedNote": "Titres avec une copie sur vos serveurs que vous n’avez pas commencés, par Lumovio Score, sinon par la note IMDb"
+    "serversUnwatchedNote": "Titres avec une copie sur vos serveurs que vous n’avez pas commencés, par Lumovio Score, sinon par la note IMDb",
+    "hubNew": "Nouveautés",
+    "hubBestImdb": "Les mieux notés sur IMDb",
+    "hubClassic": "Classiques"
   },
   "home": {
     "heroPlay": "Regarder",
@@ -352,7 +355,17 @@
     "resetShort": "Réinitialiser",
     "imdbVotesMax": "{count, plural, one {Jusqu’à # vote IMDb} many {Jusqu’à # de votes IMDb} other {Jusqu’à # votes IMDb}}",
     "criticsHigher": "Critique 80+, public 20+ points plus bas",
-    "mood": "Humeur : {name}"
+    "mood": "Humeur : {name}",
+    "themes": "Thèmes",
+    "country": "Pays",
+    "themeGroup": {
+      "format": "Format",
+      "source": "Origine",
+      "theme": "Sujet",
+      "tone": "Ambiance",
+      "audience": "Public",
+      "occasion": "Occasion"
+    }
   },
   "search": {
     "allResults": "Tous les résultats",
@@ -445,7 +458,7 @@
     "seasonMarked": "{count, plural, one {# épisode marqué comme vu} many {# d’épisodes marqués comme vus} other {# épisodes marqués comme vus}}",
     "seasonUnmarked": "{count, plural, one {# épisode marqué comme non vu} many {# d’épisodes marqués comme non vus} other {# épisodes marqués comme non vus}}",
     "related": "Titres similaires",
-    "collection": "Fait partie de {name}",
+    "collection": "Série « {name} »",
     "details": "Détails",
     "status": "Statut",
     "released": "Sortie",
@@ -453,7 +466,7 @@
     "countries": "Pays",
     "languages": "Langues",
     "networks": "Chaînes",
-    "keywords": "Mots-clés",
+    "keywords": "Thèmes",
     "externalLinks": "Sur d’autres sites",
     "artLogo": "logo",
     "artBackground": "arrière-plan",
@@ -559,7 +572,8 @@
     "moreByDirector": "Autres réalisations de {name}",
     "moreByCreator": "Autres œuvres de {name}",
     "moreByDirectorNote": "D’autres films et séries de cette réalisation, les plus connus d’abord",
-    "moreByCreatorNote": "D’autres séries et films que cette personne a créés ou réalisés, les plus connus d’abord"
+    "moreByCreatorNote": "D’autres séries et films que cette personne a créés ou réalisés, les plus connus d’abord",
+    "studios": "Studios"
   },
   "person": {
     "knownFor": "Principaux titres",
@@ -2801,5 +2815,33 @@
     "tvdb": "Métadonnées fournies par <link>TheTVDB</link>",
     "wikipedia": "Wikipédia",
     "kinopoisk": "Kinopoisk"
+  },
+  "hub": {
+    "genres": "Genres",
+    "themes": "Thèmes",
+    "countries": "Pays",
+    "decades": "Décennies",
+    "years": "Années",
+    "decade": "Années {decade}",
+    "count": "{section, select, movie {{count, plural, one {# film} many {# films} other {# films}}} tv {{count, plural, one {# série} many {# séries} other {# séries}}} other {{count, plural, one {# anime} many {# animes} other {# animes}}}}",
+    "pageTrait": "{section, select, movie {Films : {name}} tv {Séries : {name}} other {Anime : {name}}}",
+    "pageDecade": "{section, select, movie {Films des années {decade}} tv {Séries des années {decade}} other {Anime des années {decade}}}",
+    "pageYear": "{section, select, movie {Films de {year}} tv {Séries de {year}} other {Anime de {year}}}",
+    "description": "{titles} : {examples} et d’autres, avec les notes IMDb et Rotten Tomatoes.",
+    "empty": "Aucun titre ici n’est disponible dans le profil enfant",
+    "toHome": "Aller à l’accueil"
+  },
+  "filmSeries": {
+    "parts": "{count, plural, one {# film} many {# films} other {# films}}",
+    "years": "{from}–{to}",
+    "part": "{part} · {year}",
+    "empty": "Aucun film de cette série n’est disponible dans le profil enfant"
+  },
+  "company": {
+    "studio": "Studio",
+    "network": "Chaîne",
+    "both": "Studio et chaîne",
+    "films": "Films",
+    "series": "Séries"
   }
 }

@@ -274,7 +274,10 @@
     "lastEpisodeNumbered": "{season} сезон · {episode} серия вышла {date}",
     "serversUnwatched": "Ещё не смотрели на ваших серверах",
     "serversUnwatchedWhy": "Копии, которые у вас уже есть, сначала самые высоко оценённые",
-    "serversUnwatchedNote": "Тайтлы с копией на ваших серверах, которые вы ещё не начинали, по оценке Lumovio, иначе по рейтингу IMDb"
+    "serversUnwatchedNote": "Тайтлы с копией на ваших серверах, которые вы ещё не начинали, по оценке Lumovio, иначе по рейтингу IMDb",
+    "hubNew": "Новинки",
+    "hubBestImdb": "Лучшее по оценке IMDb",
+    "hubClassic": "Классика"
   },
   "home": {
     "heroPlay": "Смотреть",
@@ -352,7 +355,17 @@
     "resetShort": "Сбросить",
     "imdbVotesMax": "{count, plural, one {До # оценки IMDb} few {До # оценок IMDb} many {До # оценок IMDb} other {До # оценки IMDb}}",
     "criticsHigher": "Критики от 80, зрители на 20+ ниже",
-    "mood": "Настроение: {name}"
+    "mood": "Настроение: {name}",
+    "themes": "Темы",
+    "country": "Страна",
+    "themeGroup": {
+      "format": "Формат",
+      "source": "Первоисточник",
+      "theme": "О чём",
+      "tone": "Настроение",
+      "audience": "Аудитория",
+      "occasion": "Повод"
+    }
   },
   "search": {
     "allResults": "Все результаты",
@@ -445,15 +458,15 @@
     "seasonMarked": "{count, plural, one {Отмечена # серия} few {Отмечены # серии} many {Отмечено # серий} other {Отмечено # серии}}",
     "seasonUnmarked": "{count, plural, one {Снята отметка с # серии} few {Снята отметка с # серий} many {Снята отметка с # серий} other {Снята отметка с # серии}}",
     "related": "Похожее",
-    "collection": "Часть коллекции «{name}»",
+    "collection": "Серия «{name}»",
     "details": "Подробности",
     "status": "Статус",
     "released": "Премьера",
     "firstAired": "Начало показа",
     "countries": "Страны",
     "languages": "Языки",
-    "networks": "Телеканалы",
-    "keywords": "Ключевые слова",
+    "networks": "Каналы",
+    "keywords": "Темы",
     "externalLinks": "На других сайтах",
     "artLogo": "логотип",
     "artBackground": "фон",
@@ -559,7 +572,8 @@
     "moreByDirector": "Ещё у режиссёра: {name}",
     "moreByCreator": "Ещё у автора: {name}",
     "moreByDirectorNote": "Другие фильмы и сериалы этого режиссёра, сначала самые известные",
-    "moreByCreatorNote": "Другие сериалы и фильмы, которые этот автор создал или снял, сначала самые известные"
+    "moreByCreatorNote": "Другие сериалы и фильмы, которые этот автор создал или снял, сначала самые известные",
+    "studios": "Студии"
   },
   "person": {
     "knownFor": "Известные работы",
@@ -3158,5 +3172,33 @@
     "tvdb": "Метаданные — <link>TheTVDB</link>",
     "wikipedia": "Википедия",
     "kinopoisk": "Кинопоиск"
+  },
+  "hub": {
+    "genres": "Жанры",
+    "themes": "Темы",
+    "countries": "Страны",
+    "decades": "Десятилетия",
+    "years": "Годы",
+    "decade": "{decade}-е",
+    "count": "{section, select, movie {{count, plural, one {# фильм} few {# фильма} many {# фильмов} other {# фильма}}} tv {{count, plural, one {# сериал} few {# сериала} many {# сериалов} other {# сериала}}} other {{count, plural, one {# аниме} few {# аниме} many {# аниме} other {# аниме}}}}",
+    "pageTrait": "{section, select, movie {Фильмы: {name}} tv {Сериалы: {name}} other {Аниме: {name}}}",
+    "pageDecade": "{section, select, movie {Фильмы {decade}-х} tv {Сериалы {decade}-х} other {Аниме {decade}-х}}",
+    "pageYear": "{section, select, movie {Фильмы {year} года} tv {Сериалы {year} года} other {Аниме {year} года}}",
+    "description": "{titles}: {examples} и другие — с оценками IMDb и Кинопоиска.",
+    "empty": "Тайтлов, доступных в детском профиле, нет",
+    "toHome": "На главную"
+  },
+  "filmSeries": {
+    "parts": "{count, plural, one {# фильм} few {# фильма} many {# фильмов} other {# фильма}}",
+    "years": "{from}–{to}",
+    "part": "{part} · {year}",
+    "empty": "Фильмов этой серии, доступных в детском профиле, нет"
+  },
+  "company": {
+    "studio": "Студия",
+    "network": "Канал",
+    "both": "Студия и канал",
+    "films": "Фильмы",
+    "series": "Сериалы"
   }
 }

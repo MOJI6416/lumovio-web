@@ -274,7 +274,10 @@
     "lastEpisodeNumbered": "T{season} · E{episode} emitido: {date}",
     "serversUnwatched": "Aún sin ver en tus servidores",
     "serversUnwatchedWhy": "Copias que ya tienes, las mejor valoradas primero",
-    "serversUnwatchedNote": "Títulos con una copia en tus servidores que aún no has empezado, por Lumovio Score o, si no, por la puntuación de IMDb"
+    "serversUnwatchedNote": "Títulos con una copia en tus servidores que aún no has empezado, por Lumovio Score o, si no, por la puntuación de IMDb",
+    "hubNew": "Novedades",
+    "hubBestImdb": "Mejor valoradas en IMDb",
+    "hubClassic": "Clásicos"
   },
   "home": {
     "heroPlay": "Ver",
@@ -352,7 +355,17 @@
     "resetShort": "Restablecer",
     "imdbVotesMax": "{count, plural, one {Hasta # voto en IMDb} many {Hasta # de votos en IMDb} other {Hasta # votos en IMDb}}",
     "criticsHigher": "Crítica 80+, público 20+ puntos por debajo",
-    "mood": "Estado de ánimo: {name}"
+    "mood": "Estado de ánimo: {name}",
+    "themes": "Temas",
+    "country": "País",
+    "themeGroup": {
+      "format": "Formato",
+      "source": "Origen",
+      "theme": "De qué trata",
+      "tone": "Ambiente",
+      "audience": "Público",
+      "occasion": "Ocasión"
+    }
   },
   "search": {
     "allResults": "Todos los resultados",
@@ -445,7 +458,7 @@
     "seasonMarked": "{count, plural, one {# episodio marcado como visto} many {# de episodios marcados como vistos} other {# episodios marcados como vistos}}",
     "seasonUnmarked": "{count, plural, one {# episodio marcado como no visto} many {# de episodios marcados como no vistos} other {# episodios marcados como no vistos}}",
     "related": "Más títulos similares",
-    "collection": "Parte de {name}",
+    "collection": "Serie «{name}»",
     "details": "Detalles",
     "status": "Estado",
     "released": "Estreno",
@@ -453,7 +466,7 @@
     "countries": "Países",
     "languages": "Idiomas",
     "networks": "Cadenas",
-    "keywords": "Palabras clave",
+    "keywords": "Temas",
     "externalLinks": "En otros sitios",
     "artLogo": "logotipo",
     "artBackground": "fondo",
@@ -559,7 +572,8 @@
     "moreByDirector": "Más dirigido por {name}",
     "moreByCreator": "Más de {name}",
     "moreByDirectorNote": "Otras películas y series de esta dirección, las más conocidas primero",
-    "moreByCreatorNote": "Otras series y películas que esta persona creó o dirigió, las más conocidas primero"
+    "moreByCreatorNote": "Otras series y películas que esta persona creó o dirigió, las más conocidas primero",
+    "studios": "Estudios"
   },
   "person": {
     "knownFor": "Conocido por",
@@ -2801,5 +2815,33 @@
     "tvdb": "Metadatos de <link>TheTVDB</link>",
     "wikipedia": "Wikipedia",
     "kinopoisk": "Kinopoisk"
+  },
+  "hub": {
+    "genres": "Géneros",
+    "themes": "Temas",
+    "countries": "Países",
+    "decades": "Décadas",
+    "years": "Años",
+    "decade": "Años {decade}",
+    "count": "{section, select, movie {{count, plural, one {# película} many {# películas} other {# películas}}} tv {{count, plural, one {# serie} many {# series} other {# series}}} other {{count, plural, one {# anime} many {# animes} other {# animes}}}}",
+    "pageTrait": "{section, select, movie {Películas: {name}} tv {Series: {name}} other {Anime: {name}}}",
+    "pageDecade": "{section, select, movie {Películas de los años {decade}} tv {Series de los años {decade}} other {Anime de los años {decade}}}",
+    "pageYear": "{section, select, movie {Películas de {year}} tv {Series de {year}} other {Anime de {year}}}",
+    "description": "{titles}: {examples} y más, con puntuaciones de IMDb y Rotten Tomatoes.",
+    "empty": "No hay títulos disponibles aquí para el perfil infantil",
+    "toHome": "Ir al inicio"
+  },
+  "filmSeries": {
+    "parts": "{count, plural, one {# película} many {# películas} other {# películas}}",
+    "years": "{from}–{to}",
+    "part": "{part} · {year}",
+    "empty": "No hay películas de esta serie disponibles para el perfil infantil"
+  },
+  "company": {
+    "studio": "Estudio",
+    "network": "Cadena",
+    "both": "Estudio y cadena",
+    "films": "Películas",
+    "series": "Series"
   }
 }

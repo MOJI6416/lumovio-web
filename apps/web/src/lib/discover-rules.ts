@@ -39,6 +39,8 @@ export function catalogHref(q: CatalogRulesQuery, editList?: string): string {
     ["yearTo", "yearTo"],
     ["ratingMin", "ratingMin"],
     ["language", "language"],
+    ["country", "country"],
+    ["keywords", "tags"],
     ["withoutGenres", "without"],
     ["votesMin", "votesMin"],
     ["votesMax", "votesMax"],

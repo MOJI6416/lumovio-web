@@ -1,4 +1,4 @@
-import type { CatalogPage, CatalogRow, Genre, MediaKind } from "@lumovio/contracts";
+import type { CatalogPage, CatalogRow, Genre, HubList, MediaKind } from "@lumovio/contracts";
 import { clsx } from "clsx";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Billboard } from "@/components/media/Billboard";
@@ -11,6 +11,7 @@ import { LinkTabPanel, LinkTabs } from "@/components/ui/Tabs";
 import { optional } from "@/lib/optional";
 import { getMe, serverApi } from "@/lib/server-api";
 import { showsAnime } from "@/lib/show-anime";
+import { SectionLinks } from "./SectionLinks";
 import { SectionNav } from "./SectionNav";
 
 /**
@@ -27,13 +28,17 @@ export async function SectionLanding({
   allLabel,
   base,
   genres,
+  hubs,
 }: {
   kind: MediaKind;
   anime: boolean;
   title: string;
   allLabel: string;
   base: string;
+  /** TMDB's genre list (the billboard names its cards' genres by it). */
   genres: Genre[];
+  /** The section's trait pages worth linking: the genres' menu and the rows at the foot. */
+  hubs: HubList | null;
 }) {
   const t = await getTranslations();
   const locale = await getLocale();
@@ -68,7 +73,7 @@ export async function SectionLanding({
               panelId="catalog-section"
               className="mb-3 md:hidden"
             />
-            <SectionNav title={title} base={base} genres={genres} allLabel={allLabel} />
+            <SectionNav title={title} base={base} genres={hubs?.genres ?? []} allLabel={allLabel} />
           </div>
         </div>
         {featured && <Billboard items={data.featured} genres={genres} under="section" />}
@@ -96,6 +101,7 @@ export async function SectionLanding({
             ))}
           </Row>
         ))}
+        <SectionLinks section={anime ? "anime" : kind} hubs={hubs} />
       </LinkTabPanel>
     </div>
   );

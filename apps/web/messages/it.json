@@ -274,7 +274,10 @@
     "lastEpisodeNumbered": "S{season} · E{episode} uscito: {date}",
     "serversUnwatched": "Non ancora visti sui tuoi server",
     "serversUnwatchedWhy": "Copie che hai già, prima le più votate",
-    "serversUnwatchedNote": "Titoli con una copia sui tuoi server che non hai ancora iniziato, per Lumovio Score, altrimenti per voto IMDb"
+    "serversUnwatchedNote": "Titoli con una copia sui tuoi server che non hai ancora iniziato, per Lumovio Score, altrimenti per voto IMDb",
+    "hubNew": "Novità",
+    "hubBestImdb": "I più votati su IMDb",
+    "hubClassic": "Classici"
   },
   "home": {
     "heroPlay": "Guarda",
@@ -352,7 +355,17 @@
     "resetShort": "Reimposta",
     "imdbVotesMax": "{count, plural, one {Fino a # voto IMDb} many {Fino a # di voti IMDb} other {Fino a # voti IMDb}}",
     "criticsHigher": "Critica 80+, pubblico 20+ punti sotto",
-    "mood": "Atmosfera: {name}"
+    "mood": "Atmosfera: {name}",
+    "themes": "Temi",
+    "country": "Paese",
+    "themeGroup": {
+      "format": "Formato",
+      "source": "Origine",
+      "theme": "Di cosa parla",
+      "tone": "Atmosfera",
+      "audience": "Pubblico",
+      "occasion": "Occasione"
+    }
   },
   "search": {
     "allResults": "Tutti i risultati",
@@ -445,7 +458,7 @@
     "seasonMarked": "{count, plural, one {# episodio segnato come visto} many {# di episodi segnati come visti} other {# episodi segnati come visti}}",
     "seasonUnmarked": "{count, plural, one {# episodio segnato come non visto} many {# di episodi segnati come non visti} other {# episodi segnati come non visti}}",
     "related": "Altri titoli simili",
-    "collection": "Fa parte di {name}",
+    "collection": "Serie «{name}»",
     "details": "Dettagli",
     "status": "Stato",
     "released": "Uscita",
@@ -453,7 +466,7 @@
     "countries": "Paesi",
     "languages": "Lingue",
     "networks": "Reti",
-    "keywords": "Parole chiave",
+    "keywords": "Temi",
     "externalLinks": "Su altri siti",
     "artLogo": "logo",
     "artBackground": "sfondo",
@@ -559,7 +572,8 @@
     "moreByDirector": "Altro diretto da {name}",
     "moreByCreator": "Altro di {name}",
     "moreByDirectorNote": "Altri film e serie di questa regia, prima i più noti",
-    "moreByCreatorNote": "Altre serie e film che questa persona ha creato o diretto, prima i più noti"
+    "moreByCreatorNote": "Altre serie e film che questa persona ha creato o diretto, prima i più noti",
+    "studios": "Studi"
   },
   "person": {
     "knownFor": "Noto per",
@@ -2801,5 +2815,33 @@
     "tvdb": "Metadati forniti da <link>TheTVDB</link>",
     "wikipedia": "Wikipedia",
     "kinopoisk": "Kinopoisk"
+  },
+  "hub": {
+    "genres": "Generi",
+    "themes": "Temi",
+    "countries": "Paesi",
+    "decades": "Decenni",
+    "years": "Anni",
+    "decade": "Anni {decade}",
+    "count": "{section, select, movie {{count, plural, one {# film} many {# film} other {# film}}} tv {{count, plural, one {# serie} many {# serie} other {# serie}}} other {{count, plural, one {# anime} many {# anime} other {# anime}}}}",
+    "pageTrait": "{section, select, movie {Film: {name}} tv {Serie: {name}} other {Anime: {name}}}",
+    "pageDecade": "{section, select, movie {Film degli anni {decade}} tv {Serie degli anni {decade}} other {Anime degli anni {decade}}}",
+    "pageYear": "{section, select, movie {Film del {year}} tv {Serie del {year}} other {Anime del {year}}}",
+    "description": "{titles}: {examples} e altri, con i voti di IMDb e Rotten Tomatoes.",
+    "empty": "Nessun titolo qui è disponibile nel profilo bambini",
+    "toHome": "Vai alla home"
+  },
+  "filmSeries": {
+    "parts": "{count, plural, one {# film} many {# film} other {# film}}",
+    "years": "{from}–{to}",
+    "part": "{part} · {year}",
+    "empty": "Nessun film di questa serie è disponibile nel profilo bambini"
+  },
+  "company": {
+    "studio": "Studio",
+    "network": "Rete",
+    "both": "Studio e rete",
+    "films": "Film",
+    "series": "Serie"
   }
 }

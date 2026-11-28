@@ -274,7 +274,10 @@
     "lastEpisodeNumbered": "S{season} · odc. {episode} wyszedł: {date}",
     "serversUnwatched": "Jeszcze nieobejrzane na twoich serwerach",
     "serversUnwatchedWhy": "Kopie, które już masz, najpierw najwyżej ocenione",
-    "serversUnwatchedNote": "Tytuły z kopią na twoich serwerach, których jeszcze nie zaczynasz, według Lumovio Score, a bez niej według oceny IMDb"
+    "serversUnwatchedNote": "Tytuły z kopią na twoich serwerach, których jeszcze nie zaczynasz, według Lumovio Score, a bez niej według oceny IMDb",
+    "hubNew": "Nowości",
+    "hubBestImdb": "Najwyżej oceniane w IMDb",
+    "hubClassic": "Klasyka"
   },
   "home": {
     "heroPlay": "Oglądaj",
@@ -352,7 +355,17 @@
     "resetShort": "Wyczyść",
     "imdbVotesMax": "{count, plural, one {Do # głosu IMDb} few {Do # głosów IMDb} many {Do # głosów IMDb} other {Do # głosu IMDb}}",
     "criticsHigher": "Krytycy 80+, widzowie 20+ punktów niżej",
-    "mood": "Nastrój: {name}"
+    "mood": "Nastrój: {name}",
+    "themes": "Tematy",
+    "country": "Kraj",
+    "themeGroup": {
+      "format": "Format",
+      "source": "Pierwowzór",
+      "theme": "O czym",
+      "tone": "Nastrój",
+      "audience": "Odbiorcy",
+      "occasion": "Okazja"
+    }
   },
   "search": {
     "allResults": "Wszystkie wyniki",
@@ -445,7 +458,7 @@
     "seasonMarked": "{count, plural, one {Oznaczono # odcinek jako obejrzany} few {Oznaczono # odcinki jako obejrzane} many {Oznaczono # odcinków jako obejrzane} other {Oznaczono # odcinka jako obejrzane}}",
     "seasonUnmarked": "{count, plural, one {Oznaczono # odcinek jako nieobejrzany} few {Oznaczono # odcinki jako nieobejrzane} many {Oznaczono # odcinków jako nieobejrzane} other {Oznaczono # odcinka jako nieobejrzane}}",
     "related": "Podobne",
-    "collection": "Część kolekcji {name}",
+    "collection": "Seria „{name}”",
     "details": "Szczegóły",
     "status": "Status",
     "released": "Premiera",
@@ -453,7 +466,7 @@
     "countries": "Kraje",
     "languages": "Języki",
     "networks": "Stacje",
-    "keywords": "Słowa kluczowe",
+    "keywords": "Tematy",
     "externalLinks": "W innych serwisach",
     "artLogo": "logo",
     "artBackground": "tło",
@@ -559,7 +572,8 @@
     "moreByDirector": "Więcej w reżyserii: {name}",
     "moreByCreator": "Więcej od: {name}",
     "moreByDirectorNote": "Inne filmy i seriale tej osoby jako reżysera, najpierw najbardziej znane",
-    "moreByCreatorNote": "Inne seriale i filmy, które ta osoba stworzyła lub wyreżyserowała, najpierw najbardziej znane"
+    "moreByCreatorNote": "Inne seriale i filmy, które ta osoba stworzyła lub wyreżyserowała, najpierw najbardziej znane",
+    "studios": "Studia"
   },
   "person": {
     "knownFor": "Znane tytuły",
@@ -2801,5 +2815,33 @@
     "tvdb": "Metadane z <link>TheTVDB</link>",
     "wikipedia": "Wikipedia",
     "kinopoisk": "Kinopoisk"
+  },
+  "hub": {
+    "genres": "Gatunki",
+    "themes": "Tematy",
+    "countries": "Kraje",
+    "decades": "Dekady",
+    "years": "Lata",
+    "decade": "Lata {decade}.",
+    "count": "{section, select, movie {{count, plural, one {# film} few {# filmy} many {# filmów} other {# filmu}}} tv {{count, plural, one {# serial} few {# seriale} many {# seriali} other {# serialu}}} other {{count, plural, one {# anime} few {# anime} many {# anime} other {# anime}}}}",
+    "pageTrait": "{section, select, movie {Filmy: {name}} tv {Seriale: {name}} other {Anime: {name}}}",
+    "pageDecade": "{section, select, movie {Filmy z lat {decade}.} tv {Seriale z lat {decade}.} other {Anime z lat {decade}.}}",
+    "pageYear": "{section, select, movie {Filmy z {year} roku} tv {Seriale z {year} roku} other {Anime z {year} roku}}",
+    "description": "{titles}: {examples} i inne – z ocenami IMDb i Rotten Tomatoes.",
+    "empty": "Brak tytułów dostępnych w profilu dziecka",
+    "toHome": "Na stronę główną"
+  },
+  "filmSeries": {
+    "parts": "{count, plural, one {# film} few {# filmy} many {# filmów} other {# filmu}}",
+    "years": "{from}–{to}",
+    "part": "{part} · {year}",
+    "empty": "Brak filmów z tej serii dostępnych w profilu dziecka"
+  },
+  "company": {
+    "studio": "Studio",
+    "network": "Stacja",
+    "both": "Studio i stacja",
+    "films": "Filmy",
+    "series": "Seriale"
   }
 }

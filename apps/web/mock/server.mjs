@@ -209,10 +209,13 @@ function catalogPage(c, q, rows) {
   };
 }
 
+/** A genre filter's value as the made-up titles' ids: a TMDB id as it is, the catalog's own key as its id of the kind. */
+const genreIdOf = (kind, v) => (/^[0-9]+$/.test(v) ? Number(v) : (GENRES[kind] ?? []).find((g) => g.key === v)?.id ?? -1);
+
 function discover(c, q) {
   const kind = q.get("kind") ?? "movie";
-  const genres = (q.get("genres") ?? "").split(",").filter(Boolean).map(Number);
-  const without = (q.get("withoutGenres") ?? "").split(",").filter(Boolean).map(Number);
+  const genres = (q.get("genres") ?? "").split(",").filter(Boolean).map((v) => genreIdOf(kind, v));
+  const without = (q.get("withoutGenres") ?? "").split(",").filter(Boolean).map((v) => genreIdOf(kind, v));
   const from = Number(q.get("yearFrom") ?? 0);
   const to = Number(q.get("yearTo") ?? 9999);
   const ratingMin = Number(q.get("ratingMin") ?? 0);
@@ -729,7 +732,7 @@ on("GET", "/api/v2/codes", async ({ q }) => {
   return { codes };
 });
 // The sitemap's lists: every made-up title and person in one file each.
-on("GET", "/api/v2/sitemap", async () => ({ titles: 1, people: 1 }));
+on("GET", "/api/v2/sitemap", async () => ({ titles: 1, people: 1, hubs: 1, collections: 0, companies: 0 }));
 on("GET", "/api/v2/sitemap/:list/:page", async ({ params }) => {
   if (params.page !== "1") return params.list === "titles" ? { titles: [] } : { people: [] };
   return params.list === "titles"
@@ -739,6 +742,28 @@ on("GET", "/api/v2/sitemap/:list/:page", async ({ params }) => {
 on("GET", "/api/catalog/genres/:kind", async ({ params }) => ({
   genres: GENRES[params.kind] ?? fail(400, "bad_request", "Unknown kind"),
 }));
+// A section's trait pages: its genres, each with a page (the mock has no themes, countries or decades).
+const hubGenres = (section) =>
+  (GENRES[section === "anime" ? "tv" : section] ?? [])
+    .filter((g, i, all) => all.findIndex((x) => x.key === g.key) === i)
+    .map((g) => ({ section, facet: "genre", value: g.key.replace(/_/g, "-"), name: g.name, n: 30, backdropPath: null }));
+on("GET", "/api/catalog/hubs/:section", async ({ params }) => ({ genres: hubGenres(params.section), tags: [], moods: [], countries: [], decades: [], years: [] }));
+on("GET", "/api/catalog/hub/:section/:facet/:value", async ({ c, q, params }) => {
+  const g = params.facet === "genre" ? hubGenres(params.section).find((x) => x.value === params.value) : null;
+  if (!g) fail(404, "not_found", "Page not found");
+  const kind = params.section === "movie" ? "movie" : "tv";
+  const id = genreIdOf(kind, params.value.replace(/-/g, "_"));
+  const items = visible(c).filter((t) => t.kind === kind && t.genreIds.includes(id) && (params.section !== "anime" || t.isAnime));
+  return {
+    ...catalogPage(c, q, [row("top", "rows.popular", [...items].sort((a, b) => b.tmdbVotes - a.tmdbVotes), null)].filter((r) => r.items.length > 0)),
+    hub: { ...g, index: true, kind, menu: [] },
+  };
+});
+on("GET", "/api/catalog/collection/:ref", async () => fail(404, "not_found", "Collection not found"));
+on("GET", "/api/catalog/company/:ref", async () => fail(404, "not_found", "Company not found"));
+on("GET", "/api/v2/sitemap/pages/:list/:page", async ({ params }) =>
+  params.list === "hubs" && params.page === "1" ? { hubs: hubGenres("movie").map((g) => `/browse/movie/genre/${g.value}`) } : { [params.list]: [] },
+);
 on("POST", "/api/catalog/resolve", async ({ body }) => ({
   resolved: Object.fromEntries((body.items ?? []).map((i) => [i.key, null])),
 }));

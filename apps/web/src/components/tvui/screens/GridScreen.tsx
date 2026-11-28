@@ -103,7 +103,9 @@ export function GridScreen({
     ...indexOption("metacritic", t("sortMetacritic")),
     { value: "title", label: t("sortTitle") },
   ];
-  const genre = state.genres[0] ? shown.find((g) => g.id === state.genres[0]) : undefined;
+  // A genre by the catalog's own key (the grid's address names genres by it; an older one's id reads as its key).
+  const genreKey = (g: Genre) => g.key ?? String(g.id);
+  const genre = state.genres[0] ? shown.find((g) => genreKey(g) === state.genres[0]) : undefined;
   const cap = (s: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
   const sortLabel = sortOptions.find((o) => o.value === state.sort)?.label ?? t("sortPopularity");
   const filtered = state.genres.length > 0 || state.sort !== "popularity" || (anime && kind === "movie");
@@ -231,9 +233,9 @@ export function GridScreen({
           title={t("genres")}
           options={[
             { value: "", label: t("any") },
-            ...shown.map((g) => ({ value: String(g.id), label: cap(g.name) })),
+            ...shown.map((g) => ({ value: genreKey(g), label: cap(g.name) })),
           ]}
-          value={state.genres[0] ? String(state.genres[0]) : ""}
+          value={state.genres[0] ?? ""}
           onPick={(v) => set("genres", v || null)}
           onClose={() => setPicking(null)}
         />

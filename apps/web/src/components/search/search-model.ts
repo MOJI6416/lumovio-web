@@ -81,7 +81,7 @@ export interface GenreTile {
 }
 
 /**
- * The genre tiles of a search without a query: each opens the catalog's films of that genre; its picture is a backdrop
+ * The genre tiles of a search without a query: each opens the genre's page of films; its picture is a backdrop
  * of the most popular title of the home page's shelves in that genre, a different one for each tile (films first).
  */
 export function genreTiles(rows: Pick<CatalogRow, "items">[], genres: Genre[], locale: string): GenreTile[] {
@@ -100,7 +100,9 @@ export function genreTiles(rows: Pick<CatalogRow, "items">[], genres: Genre[], l
     if (!g) return [];
     const t = pool.find((x) => x.genreIds.includes(id) && !used.has(x.id));
     if (t) used.add(t.id);
-    return [{ id, name: capitalize(g.name, locale), href: `/browse/movie?genres=${id}`, art: t?.backdropPath ?? null }];
+    // The genre's own page (its key); an answer without keys links the grid, which moves to the page.
+    const href = g.key ? `/browse/movie/genre/${g.key.replace(/_/g, "-")}` : `/browse/movie?genres=${id}`;
+    return [{ id, name: capitalize(g.name, locale), href, art: t?.backdropPath ?? null }];
   });
 }
 

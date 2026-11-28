@@ -274,7 +274,10 @@
     "lastEpisodeNumbered": "S{season} · B{episode} yayınlandı: {date}",
     "serversUnwatched": "Sunucularınızda henüz izlenmeyenler",
     "serversUnwatchedWhy": "Zaten sahip olduğunuz kopyalar, en yüksek puanlılar önce",
-    "serversUnwatchedNote": "Sunucularınızda kopyası olan ve henüz başlamadığınız yapımlar; Lumovio Score’a, yoksa IMDb puanına göre"
+    "serversUnwatchedNote": "Sunucularınızda kopyası olan ve henüz başlamadığınız yapımlar; Lumovio Score’a, yoksa IMDb puanına göre",
+    "hubNew": "Yeni çıkanlar",
+    "hubBestImdb": "IMDb'de en yüksek puanlılar",
+    "hubClassic": "Klasikler"
   },
   "home": {
     "heroPlay": "İzle",
@@ -352,7 +355,17 @@
     "resetShort": "Sıfırla",
     "imdbVotesMax": "{count, plural, one {En fazla # IMDb oyu} other {En fazla # IMDb oyu}}",
     "criticsHigher": "Eleştirmenler 80+, izleyiciler 20+ puan aşağıda",
-    "mood": "Ruh hâli: {name}"
+    "mood": "Ruh hâli: {name}",
+    "themes": "Temalar",
+    "country": "Ülke",
+    "themeGroup": {
+      "format": "Biçim",
+      "source": "Kaynak",
+      "theme": "Konu",
+      "tone": "Ruh hâli",
+      "audience": "Hedef kitle",
+      "occasion": "Vesile"
+    }
   },
   "search": {
     "allResults": "Tüm sonuçlar",
@@ -445,7 +458,7 @@
     "seasonMarked": "{count, plural, one {# bölüm izlendi olarak işaretlendi} other {# bölüm izlendi olarak işaretlendi}}",
     "seasonUnmarked": "{count, plural, one {# bölüm izlenmedi olarak işaretlendi} other {# bölüm izlenmedi olarak işaretlendi}}",
     "related": "Benzerleri",
-    "collection": "Koleksiyon: {name}",
+    "collection": "{name} serisi",
     "details": "Ayrıntılar",
     "status": "Durum",
     "released": "Çıkış tarihi",
@@ -453,7 +466,7 @@
     "countries": "Ülkeler",
     "languages": "Diller",
     "networks": "Kanallar",
-    "keywords": "Anahtar kelimeler",
+    "keywords": "Temalar",
     "externalLinks": "Diğer sitelerde",
     "artLogo": "logo",
     "artBackground": "arka plan",
@@ -559,7 +572,8 @@
     "moreByDirector": "{name} yönetmenliğinde daha fazlası",
     "moreByCreator": "{name} imzalı daha fazlası",
     "moreByDirectorNote": "Bu yönetmenin diğer film ve dizileri, en bilinenler önce",
-    "moreByCreatorNote": "Bu kişinin yarattığı ya da yönettiği diğer dizi ve filmler, en bilinenler önce"
+    "moreByCreatorNote": "Bu kişinin yarattığı ya da yönettiği diğer dizi ve filmler, en bilinenler önce",
+    "studios": "Stüdyolar"
   },
   "person": {
     "knownFor": "Bilinen işleri",
@@ -2801,5 +2815,33 @@
     "tvdb": "Meta veriler: <link>TheTVDB</link>",
     "wikipedia": "Vikipedi",
     "kinopoisk": "Kinopoisk"
+  },
+  "hub": {
+    "genres": "Türler",
+    "themes": "Temalar",
+    "countries": "Ülkeler",
+    "decades": "On yıllar",
+    "years": "Yıllar",
+    "decade": "{decade}'ler",
+    "count": "{section, select, movie {{count, plural, one {# film} other {# film}}} tv {{count, plural, one {# dizi} other {# dizi}}} other {{count, plural, one {# anime} other {# anime}}}}",
+    "pageTrait": "{section, select, movie {Filmler: {name}} tv {Diziler: {name}} other {Anime: {name}}}",
+    "pageDecade": "{section, select, movie {{decade}'lerin filmleri} tv {{decade}'lerin dizileri} other {{decade}'lerin animeleri}}",
+    "pageYear": "{section, select, movie {{year} filmleri} tv {{year} dizileri} other {{year} animeleri}}",
+    "description": "{titles}: {examples} ve daha fazlası; IMDb ve Rotten Tomatoes puanlarıyla.",
+    "empty": "Burada çocuk profilinde izlenebilecek bir yapım yok",
+    "toHome": "Ana sayfaya git"
+  },
+  "filmSeries": {
+    "parts": "{count, plural, one {# film} other {# film}}",
+    "years": "{from}–{to}",
+    "part": "{part} · {year}",
+    "empty": "Bu serinin çocuk profilinde izlenebilecek filmi yok"
+  },
+  "company": {
+    "studio": "Stüdyo",
+    "network": "Kanal",
+    "both": "Stüdyo ve kanal",
+    "films": "Filmler",
+    "series": "Diziler"
   }
 }

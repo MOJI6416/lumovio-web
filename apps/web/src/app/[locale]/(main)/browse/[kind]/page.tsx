@@ -1,5 +1,5 @@
-import type { Genre, Paged, TitleSummary } from "@lumovio/contracts";
-import { notFound } from "next/navigation";
+import type { Genre, HubList, Paged, TitleSummary } from "@lumovio/contracts";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { BrowseView } from "@/components/browse/BrowseView";
@@ -7,19 +7,26 @@ import { SectionLanding } from "@/components/browse/SectionLanding";
 import { shelfHeading } from "@/components/media/shelf-copy";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { redirect } from "@/i18n/navigation";
-import { browseState, discoverQuery, wantsGrid } from "@/lib/discover";
+import { browseState, discoverQuery, genreLinkOf, wantsGrid } from "@/lib/discover";
+import { hubHref } from "@/lib/hub-href";
 import { optional } from "@/lib/optional";
-import { pageSeo } from "@/lib/seo";
+import { localizedPath, pageSeo } from "@/lib/seo";
 import { serverApi } from "@/lib/server-api";
 
 type Params = Promise<{ locale: string; kind: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-export async function generateMetadata({ params }: { params: Params }) {
+const entriesOf = (sp: Record<string, string | string[] | undefined>) => Object.entries(sp).flatMap(([k, v]) => (typeof v === "string" ? [[k, v] as [string, string]] : []));
+
+export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { locale, kind } = await params;
+  const sp = await searchParams;
   const t = await getTranslations("browse");
-  // Filters in the address (?genre=…) are views of the section: the canonical is the section itself.
-  return { title: kind === "tv" ? t("titleSeries") : t("titleMovies"), ...(kind === "movie" || kind === "tv" ? pageSeo(locale, `/browse/${kind}`) : {}) };
+  const title = kind === "tv" ? t("titleSeries") : t("titleMovies");
+  if (kind !== "movie" && kind !== "tv") return { title };
+  // A grid with filters is a view of the section, not a page to find: what it lists, the trait pages list.
+  if (wantsGrid((k) => (typeof sp[k] === "string" ? (sp[k] as string) : null))) return { title, robots: { index: false, follow: true } };
+  return { title, ...pageSeo(locale, `/browse/${kind}`) };
 }
 
 export default async function BrowsePage({ params, searchParams }: { params: Params; searchParams: Search }) {
@@ -33,12 +40,19 @@ export default async function BrowsePage({ params, searchParams }: { params: Par
   // Anime has a section of its own: "?anime=1" (an old link, a typed address) opens its grid with the same filters,
   // as the home's "All" does, not this section's landing or a grid named "All series".
   if (get("anime") === "1") {
-    const next = new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (typeof v === "string" && k !== "anime" ? [[k, v]] : [])));
+    const next = new URLSearchParams(entriesOf(sp).filter(([k]) => k !== "anime"));
     if (kind === "movie") next.set("kind", "movie");
     if (!wantsGrid((k) => next.get(k))) next.set("view", "all");
     redirect({ href: `/anime?${next}`, locale });
   }
-  const { genres } = await serverApi<{ genres: Genre[] }>(`/api/catalog/genres/${kind}`).catch(() => ({ genres: [] as Genre[] }));
+  const [{ genres }, own, hubs] = await Promise.all([
+    serverApi<{ genres: Genre[] }>(`/api/catalog/genres/${kind}`).catch(() => ({ genres: [] as Genre[] })),
+    serverApi<{ genres: Genre[] }>(`/api/catalog/genres/${kind}?own=1`).catch(() => ({ genres: [] as Genre[] })),
+    optional(serverApi<HubList>(`/api/catalog/hubs/${kind}`), null),
+  ]);
+  // An older genre link (a title's genre, a menu, a search tile) opens the genre's own page, where it has one.
+  const linked = genreLinkOf(entriesOf(sp));
+  if (linked && hubs?.genres.some((g) => g.value === linked.replace(/_/g, "-"))) permanentRedirect(localizedPath(locale, hubHref(kind, "genre", linked)));
   const title = kind === "tv" ? t("titleSeries") : t("titleMovies");
 
   if (!wantsGrid(get)) {
@@ -50,6 +64,7 @@ export default async function BrowsePage({ params, searchParams }: { params: Par
         allLabel={kind === "tv" ? t("allSeries") : t("allMovies")}
         base={`/browse/${kind}`}
         genres={genres}
+        hubs={hubs}
       />
     );
   }
@@ -65,7 +80,7 @@ export default async function BrowsePage({ params, searchParams }: { params: Par
       <PageHeader back={{ href: `/browse/${kind}`, label: title }} title={shelf?.title ?? (kind === "tv" ? t("allSeries") : t("allMovies"))} />
       {shelf?.description && <p className="sr-only">{shelf.description}</p>}
       <Suspense>
-        <BrowseView kind={kind} genres={genres} initial={first ? { query, page: first } : undefined} />
+        <BrowseView kind={kind} genres={own.genres.length ? own.genres : genres} hubs={hubs} initial={first ? { query, page: first } : undefined} />
       </Suspense>
     </div>
   );

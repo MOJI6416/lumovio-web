@@ -5,13 +5,15 @@ import { useLocale, useTranslations } from "next-intl";
 import { PosterCard } from "@/components/media/PosterCard";
 import { Row } from "@/components/media/Row";
 import { withNameLang } from "@/components/media/recommendation-copy";
+import { collectionHref } from "@/lib/hub-href";
 
 /** Fewer cards than this aren't a shelf of their own: they lead "More like this" instead. */
 const SHELF_MIN = 3;
 
 /**
  * "More like this" on the title page (shelves, not grids):
- * the collection the title belongs to — named without TMDB's "(Collection)" and without the title itself — then what is
+ * the film series the title belongs to — named without TMDB's "(Collection)" and without the title itself, its heading
+ * leading to the series' page — then what is
  * like it in the same form, then in another form, then the director's (a series': its creator's) other titles. Each is a
  * shelf of PosterCards; one with fewer than three cards doesn't stand alone: the collection's parts lead "More like
  * this" (as on the TV), another form's follow it. A title shows once: "More by" leaves out what the shelves above show.
@@ -23,7 +25,7 @@ export function RelatedShelves({
   relatedOther,
   moreBy,
 }: {
-  collection: { name: string; parts: TitleSummary[] } | null;
+  collection: { name: string; code?: string; parts: TitleSummary[] } | null;
   related: TitleSummary[];
   relatedOther: TitleSummary[];
   moreBy?: MoreBy | null;
@@ -39,7 +41,7 @@ export function RelatedShelves({
   return (
     <div className="flex flex-col gap-8 md:gap-12">
       {collection && ownCollection && (
-        <Row id="collection" title={t("collection", { name: collection.name })}>
+        <Row id="collection" title={t("collection", { name: collection.name })} href={collection.code ? collectionHref({ code: collection.code, name: collection.name }) : null}>
           {parts.map((p) => (
             <PosterCard key={p.id} title={p} />
           ))}

@@ -39,8 +39,9 @@ export function useRuleWords(rules: ListRules, known?: Genre[]): string[] {
   const locale = useLocale();
   const q = rules.from === "catalog" ? rules.query : null;
   const genres = useQuery({
-    queryKey: ["catalog-genres", q?.kind],
-    queryFn: () => api<{ genres: Genre[] }>(`/api/catalog/genres/${q!.kind}`),
+    queryKey: ["catalog-genres-own", q?.kind],
+    // The catalog's own genres: a list's conditions name them by their keys (older lists — by TMDB's ids).
+    queryFn: () => api<{ genres: Genre[] }>(`/api/catalog/genres/${q!.kind}?own=1`),
     enabled: Boolean(q && (q.genres || q.withoutGenres)),
     staleTime: 24 * 3600_000,
   });
@@ -50,7 +51,7 @@ export function useRuleWords(rules: ListRules, known?: Genre[]): string[] {
     (ids ?? "")
       .split(",")
       .filter(Boolean)
-      .map((id) => (genres.data?.genres ?? known)?.find((g) => String(g.id) === id)?.name)
+      .map((id) => (genres.data?.genres ?? known)?.find((g) => g.key === id || (/^[0-9]+$/.test(id) && String(g.id) === id))?.name)
       .filter((n): n is string => Boolean(n));
   const personal = [rules.onServers && t("filterOnServers"), rules.unwatched && t("rulesUnwatched")];
 

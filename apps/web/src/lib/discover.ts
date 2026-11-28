@@ -16,14 +16,19 @@ export const MOOD_NAME: Record<Mood, "moodFeelGood" | "moodMindBending" | "moodE
 
 export interface BrowseState {
   sort: (typeof SORTS)[number];
-  genres: number[];
+  /** The catalog's own genre keys ("horror", "science_fiction"; "tv_movie" — the TV film format). */
+  genres: string[];
   yearFrom: string;
   yearTo: string;
   ratingMin: string;
   language: string;
   anime: boolean;
-  /** Excluded genre ids. */
-  without: number[];
+  /** Excluded genres (own keys). */
+  without: string[];
+  /** Own theme keys ("time_travel"), all of them. */
+  tags: string[];
+  /** A country of production (ISO 3166-1, upper case). */
+  country: string;
   /** Films: maximum runtime in minutes. */
   runtimeMax: string;
   /** Series: "scripted" (no news, talk, reality) or "mini". */
@@ -47,7 +52,50 @@ export interface BrowseState {
 /** TMDB keyword "tv special" (also excluded by the API's under-the-radar shelf). */
 const TV_SPECIAL_KEYWORD = 264598;
 
-const ids = (v: string | null | undefined) => v?.split(",").filter(Boolean).map(Number).filter(Number.isFinite) ?? [];
+/**
+ * TMDB's genre ids older addresses, saved lists and links carry, as the own genre each stands for (a series' combined
+ * «Action & Adventure» as action, «Sci-Fi & Fantasy» as science fiction, «War & Politics» as war).
+ */
+const TMDB_GENRE_KEYS: Record<string, string> = {
+  28: "action",
+  12: "adventure",
+  16: "animation",
+  35: "comedy",
+  80: "crime",
+  99: "documentary",
+  18: "drama",
+  10751: "family",
+  14: "fantasy",
+  36: "history",
+  27: "horror",
+  10402: "music",
+  9648: "mystery",
+  10749: "romance",
+  878: "science_fiction",
+  10770: "tv_movie",
+  53: "thriller",
+  10752: "war",
+  37: "western",
+  10759: "action",
+  10762: "kids",
+  10763: "news",
+  10764: "reality",
+  10765: "science_fiction",
+  10766: "soap",
+  10767: "talk",
+  10768: "war",
+};
+/** An own genre key from an address's value: a key as it is, a TMDB id as the genre it stands for. */
+export const genreKeyOf = (v: string): string | null => (/^[0-9]+$/.test(v) ? (TMDB_GENRE_KEYS[v] ?? null) : /^[a-z_]{2,30}$/.test(v) ? v : null);
+const keys = (v: string | null | undefined, of: (x: string) => string | null) => [
+  ...new Set(
+    (v ?? "")
+      .split(",")
+      .map((x) => of(x.trim()))
+      .filter((x): x is string => Boolean(x)),
+  ),
+];
+const tagKey = (v: string) => (/^[a-z0-9_]{2,40}$/.test(v) ? v : null);
 const num = (v: string | null | undefined) => (v && /^\d+$/.test(v) ? v : "");
 
 /** Filters from the URL; shared by the server page (first page SSR) and the client grid. */
@@ -57,13 +105,15 @@ export function browseState(get: (k: string) => string | null | undefined, anime
   const [yearFrom, yearTo] = [num(get("yearFrom")), num(get("yearTo"))].sort((a, b) => (a && b ? Number(a) - Number(b) : 0));
   return {
     sort: SORTS.includes(sort as BrowseState["sort"]) ? (sort as BrowseState["sort"]) : "popularity",
-    genres: ids(get("genres")),
+    genres: keys(get("genres"), genreKeyOf),
     yearFrom: yearFrom ?? "",
     yearTo: yearTo ?? "",
     ratingMin: get("ratingMin") ?? "",
     language: get("language") ?? "",
     anime: anime || get("anime") === "1",
-    without: ids(get("without")),
+    without: keys(get("without"), genreKeyOf),
+    tags: keys(get("tags"), tagKey),
+    country: /^[A-Za-z]{2}$/.test(get("country") ?? "") ? (get("country") as string).toUpperCase() : "",
     runtimeMax: num(get("runtimeMax")),
     type: ["scripted", "mini"].includes(get("type") ?? "") ? (get("type") as string) : "",
     status: ["ended", "returning"].includes(get("status") ?? "") ? (get("status") as string) : "",
@@ -85,6 +135,8 @@ export function discoverQuery(kind: MediaKind, s: BrowseState): string {
   if (s.yearTo) sp.set("yearTo", s.yearTo);
   if (s.ratingMin) sp.set("ratingMin", s.ratingMin);
   if (s.language) sp.set("language", s.language);
+  if (s.country) sp.set("country", s.country);
+  if (s.tags.length) sp.set("keywords", s.tags.join(","));
   if (s.anime) sp.set("anime", "true");
   if (s.without.length) sp.set("withoutGenres", s.without.join(","));
   if (s.votesMin) sp.set("votesMin", s.votesMin);
@@ -107,9 +159,20 @@ export function filtersQuery(kind: MediaKind, s: BrowseState): string {
   return sp.toString();
 }
 
-/** A section page shows its landing unless the URL asks for the grid (filters, sort or "view all"). */
-export function wantsGrid(get: (k: string) => string | null | undefined): boolean {
-  return ["genres", "sort", "yearFrom", "yearTo", "ratingMin", "language", "view", "kind", "without", "runtimeMax", "type", "status", "votesMin", "votesMax", "nospecials", "episodesMax", "imdbVotesMax", "opinions", "mood"].some((k) =>
-    Boolean(get(k)),
-  );
+export { wantsGrid } from "./grid-params";
+
+/**
+ * An older genre link — one genre and nothing else, a genre shelf's «All» (`shelf=`) at most, no `view` — the way
+ * titles, menus, search tiles and shelves linked a genre before it had a page of its own: its own key; null otherwise.
+ */
+export function genreLinkOf(params: Iterable<[string, string]>): string | null {
+  let genre: string | null = null;
+  for (const [k, v] of params) {
+    if (k === "shelf" || k === "anime") continue;
+    if (k !== "genres") return null;
+    const one = keys(v, genreKeyOf);
+    if (one.length !== 1 || v.includes(",") || v.includes("|")) return null;
+    genre = one[0]!;
+  }
+  return genre === "tv_movie" ? null : genre;
 }

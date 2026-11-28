@@ -274,7 +274,10 @@
     "lastEpisodeNumbered": "S{season} · E{episode} out {date}",
     "serversUnwatched": "Not watched yet on your servers",
     "serversUnwatchedWhy": "Copies you already have, best rated first",
-    "serversUnwatchedNote": "Titles with a copy on your servers that you haven't started, by Lumovio Score, else by IMDb rating"
+    "serversUnwatchedNote": "Titles with a copy on your servers that you haven't started, by Lumovio Score, else by IMDb rating",
+    "hubNew": "New releases",
+    "hubBestImdb": "Highest rated on IMDb",
+    "hubClassic": "Classics"
   },
   "home": {
     "heroPlay": "Watch",
@@ -352,7 +355,17 @@
     "resetShort": "Reset",
     "imdbVotesMax": "{count, plural, one {Up to # IMDb vote} other {Up to # IMDb votes}}",
     "criticsHigher": "Critics 80+, audiences 20+ points lower",
-    "mood": "Mood: {name}"
+    "mood": "Mood: {name}",
+    "themes": "Themes",
+    "country": "Country",
+    "themeGroup": {
+      "format": "Format",
+      "source": "Source",
+      "theme": "About",
+      "tone": "Mood",
+      "audience": "Audience",
+      "occasion": "Occasion"
+    }
   },
   "search": {
     "allResults": "All results",
@@ -445,7 +458,7 @@
     "seasonMarked": "{count, plural, one {Marked # episode watched} other {Marked # episodes watched}}",
     "seasonUnmarked": "{count, plural, one {Marked # episode unwatched} other {Marked # episodes unwatched}}",
     "related": "More like this",
-    "collection": "Part of {name}",
+    "collection": "The {name} series",
     "details": "Details",
     "status": "Status",
     "released": "Released",
@@ -453,7 +466,7 @@
     "countries": "Countries",
     "languages": "Languages",
     "networks": "Networks",
-    "keywords": "Keywords",
+    "keywords": "Themes",
     "externalLinks": "Elsewhere",
     "artLogo": "logo",
     "artBackground": "background",
@@ -559,7 +572,8 @@
     "moreByDirector": "More directed by {name}",
     "moreByCreator": "More by {name}",
     "moreByDirectorNote": "Other films and series by this director, best known first",
-    "moreByCreatorNote": "Other series and films this creator made or directed, best known first"
+    "moreByCreatorNote": "Other series and films this creator made or directed, best known first",
+    "studios": "Studios"
   },
   "person": {
     "knownFor": "Known for",
@@ -3158,5 +3172,33 @@
     "tvdb": "Metadata provided by <link>TheTVDB</link>",
     "wikipedia": "Wikipedia",
     "kinopoisk": "Kinopoisk"
+  },
+  "hub": {
+    "genres": "Genres",
+    "themes": "Themes",
+    "countries": "Countries",
+    "decades": "Decades",
+    "years": "Years",
+    "decade": "{decade}s",
+    "count": "{section, select, movie {{count, plural, one {# film} other {# films}}} tv {{count, plural, one {# series} other {# series}}} other {{count, plural, one {# anime} other {# anime}}}}",
+    "pageTrait": "{section, select, movie {Films: {name}} tv {Series: {name}} other {Anime: {name}}}",
+    "pageDecade": "{section, select, movie {{decade}s films} tv {{decade}s series} other {{decade}s anime}}",
+    "pageYear": "{section, select, movie {Films of {year}} tv {Series of {year}} other {Anime of {year}}}",
+    "description": "{titles}: {examples} and more, with IMDb and Rotten Tomatoes scores.",
+    "empty": "No titles here are available in the kids profile",
+    "toHome": "Go to Home"
+  },
+  "filmSeries": {
+    "parts": "{count, plural, one {# film} other {# films}}",
+    "years": "{from}–{to}",
+    "part": "{part} · {year}",
+    "empty": "No films of this series are available in the kids profile"
+  },
+  "company": {
+    "studio": "Studio",
+    "network": "Network",
+    "both": "Studio and network",
+    "films": "Films",
+    "series": "Series"
   }
 }

@@ -130,7 +130,7 @@ export default async function TitlePage({ params, searchParams }: { params: Para
   const core = titleCore(d, locale.slice(0, 2));
 
   // The collection without TMDB's "(Collection)" and without this title.
-  const collection = d.collection ? { name: collectionName(d.collection.name), parts: d.collection.parts.filter((p) => p.id !== d.id) } : null;
+  const collection = d.collection ? { name: collectionName(d.collection.name), code: d.collection.code, parts: d.collection.parts.filter((p) => p.id !== d.id) } : null;
   // Each title once on the page: what the collection shows isn't repeated in the recommendations.
   const shown = new Set([d.id, ...(collection?.parts.map((p) => p.id) ?? [])]);
   const related = d.related.filter((p) => !shown.has(p.id));

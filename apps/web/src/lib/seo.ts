@@ -92,3 +92,16 @@ export function ogBase(locale: string, path: string) {
 export function pageSeo(locale: string, path: string) {
   return { alternates: seoAlternates(locale, path), openGraph: ogBase(locale, path) };
 }
+
+/**
+ * `alternates` of a page that exists in some languages only (a film series named in a few): hreflang of those, with
+ * x-default when English is one of them; the canonical — the page itself (a language without the page's name is
+ * `noindex` there, not pointed at another language's page).
+ */
+export function seoAlternatesAmong(locale: string, pathIn: (locale: string) => string, among: readonly string[]) {
+  const languages: Record<string, string> = {};
+  for (const l of INTERFACE_LOCALES) if (among.includes(l.code)) languages[l.code] = localizedPath(l.code, pathIn(l.code));
+  if (among.includes(DEFAULT_LOCALE)) languages["x-default"] = localizedPath(DEFAULT_LOCALE, pathIn(DEFAULT_LOCALE));
+  const own = indexedLocale(locale);
+  return { canonical: localizedPath(own, pathIn(own)), languages };
+}

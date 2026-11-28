@@ -47,9 +47,9 @@
       "jsChunks": 13
     },
     "/[locale]/browse/[kind]": {
-      "jsGzip": 231117,
+      "jsGzip": 233257,
       "cssGzip": 20624,
-      "jsChunks": 17
+      "jsChunks": 19
     },
     "/[locale]/calendar": {
       "jsGzip": 197710,
@@ -275,6 +275,36 @@
       "jsGzip": 525603,
       "cssGzip": 20624,
       "jsChunks": 22
+    },
+    "/[locale]/anime/[facet]/[value]": {
+      "jsGzip": 215945,
+      "cssGzip": 27431,
+      "jsChunks": 16
+    },
+    "/[locale]/browse/[kind]/[facet]/[value]": {
+      "jsGzip": 215945,
+      "cssGzip": 27431,
+      "jsChunks": 16
+    },
+    "/[locale]/collection/[ref]": {
+      "jsGzip": 201728,
+      "cssGzip": 27431,
+      "jsChunks": 15
+    },
+    "/[locale]/company/[ref]": {
+      "jsGzip": 202008,
+      "cssGzip": 27431,
+      "jsChunks": 15
+    },
+    "/[locale]/tvui/anime/[facet]/[value]": {
+      "jsGzip": 193483,
+      "cssGzip": 27431,
+      "jsChunks": 14
+    },
+    "/[locale]/tvui/browse/[kind]/[facet]/[value]": {
+      "jsGzip": 193483,
+      "cssGzip": 27431,
+      "jsChunks": 14
     }
   }
 }

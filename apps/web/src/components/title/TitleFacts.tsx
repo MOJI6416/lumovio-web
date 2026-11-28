@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Link } from "@/components/ui/Link";
+import { companyHref, hubHref, titleSection } from "@/lib/hub-href";
 import { capitalize, formatDate, languageName, regionName } from "@/lib/format";
 import { tmdbImage } from "@/lib/images";
 import { TvdbCredit } from "@/components/ui/SourceCredit";
@@ -16,10 +17,10 @@ const LINK = "inline-flex min-h-8 items-center gap-1 text-body text-text-1 under
 
 /**
  * "Details" (the reference at the foot of the page, not a
- * tab): one grid of what the hero doesn't say — the genres as links to the catalog, the status in the interface
- * language, the full release date, the number of episodes and their numbering, countries, languages, networks (TMDB's
- * keywords in English only, they have no translation) and, last, the title on other sites (TMDB, IMDb, Wikidata, its own
- * site, Letterboxd, Kinopoisk…). The credits for the data and the art (TMDB, Fanart.tv) are in the "i" by the heading.
+ * tab): one grid of what the hero doesn't say — the genres, countries, studios, networks and themes as links to their
+ * own pages (one with too few titles to be worth a page is plain text), the status in the interface language, the full
+ * release date, the number of episodes and their numbering, languages and, last, the title on other sites (TMDB, IMDb,
+ * Wikidata, its own site, Letterboxd, Kinopoisk…). The credits for the data and the art (TMDB, Fanart.tv) are in the "i" by the heading.
  * The ratings, the people and the soundtrack are sections of their own on the page.
  */
 export async function TitleFacts({ details: d, locale }: { details: TitleDetails; locale: string }) {
@@ -27,21 +28,38 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
   const tp = await getTranslations("titlePage");
   const tb = await getTranslations("browse");
   const rows: [string, ReactNode][] = [];
+  // The title's traits with their pages (its section's: anime has its own); an older answer without them links the grid.
+  const traits = d.traits;
+  const section = traits?.section ?? titleSection(d);
+  const hubOf = (key: string | undefined) => (key ? traits?.genres.find((g) => g.key === key) : undefined);
+  const genreHref = (g: { id: number; key?: string }) => {
+    const own = hubOf(g.key);
+    if (own) return own.hub ? hubHref(section, "genre", own.key) : null;
+    return traits ? null : `/browse/${d.kind}?genres=${g.id}`;
+  };
+  // Two lines of links never take each other's presses: each its own target, 44 px tall on a phone and 32 from a tablet.
+  const traitLinks = (items: { key: string; name: string; href: string | null }[]) => (
+    <span className="flex flex-wrap gap-x-1">
+      {items.map((x, i) => (
+        <span key={x.key} className="inline-flex items-center whitespace-nowrap">
+          {x.href ? (
+            <Link href={x.href} className="inline-flex min-h-11 items-center md:min-h-8">
+              {x.name}
+            </Link>
+          ) : (
+            <span className="inline-flex min-h-11 items-center md:min-h-8">{x.name}</span>
+          )}
+          {i < items.length - 1 && ","}
+        </span>
+      ))}
+    </span>
+  );
   if (d.genres.length)
     rows.push([
       tb("genres"),
       // Each genre its own target, 44 px tall on a phone and 32 from a tablet, in rows that tall: two lines of genres
       // never take each other's presses (as the hero's credits).
-      <span key="g" className="flex flex-wrap gap-x-1">
-        {d.genres.map((g, i) => (
-          <span key={g.id} className="inline-flex items-center whitespace-nowrap">
-            <Link href={`/browse/${d.kind}?genres=${g.id}`} className="inline-flex min-h-11 items-center md:min-h-8">
-              {capitalize(g.name, locale)}
-            </Link>
-            {i < d.genres.length - 1 && ","}
-          </span>
-        ))}
-      </span>,
+      traitLinks(d.genres.filter((g) => !(section === "anime" && g.key === "animation")).map((g) => ({ key: g.key ?? String(g.id), name: capitalize(g.name, locale), href: genreHref(g) }))),
     ]);
   if (d.status) rows.push([t("status"), STATUSES.includes(d.status) ? tp(`status_${d.status.replace(/ /g, "")}` as "status_Released") : <span key="s" lang="en">{d.status}</span>]);
   if (d.releaseDate) rows.push([d.kind === "movie" ? t("released") : t("firstAired"), formatDate(d.releaseDate, locale, { dateStyle: "long" })]);
@@ -59,26 +77,48 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
         />
       </span>,
     ]);
-  if (d.countries.length) rows.push([t("countries"), d.countries.map((c) => regionName(c, locale)).join(", ")]);
+  if (d.countries.length)
+    rows.push([
+      t("countries"),
+      traitLinks(
+        d.countries.map((c) => {
+          const hub = traits?.countries.find((x) => x.code === c)?.hub;
+          return { key: c, name: regionName(c, locale) ?? c, href: hub ? hubHref(section, "country", c) : null };
+        }),
+      ),
+    ]);
   const langs = [d.originalLanguage, ...d.spokenLanguages].filter((v, i, a): v is string => Boolean(v) && a.indexOf(v) === i);
   if (langs.length) rows.push([t("languages"), langs.slice(0, 5).map((l) => languageName(l, locale)).join(", ")]);
+  // Studios: the company pages of those with enough titles; the rest as their names.
+  const studios = (traits?.companies ?? []).filter((c) => c.role === "production").slice(0, 3);
+  if (studios.length) rows.push([t("studios"), traitLinks(studios.map((c) => ({ key: c.code, name: c.name, href: c.page ? companyHref(c) : null })))]);
+  const networkPages = new Map((traits?.companies ?? []).filter((c) => c.role === "network" && c.page).map((c) => [c.name, c]));
   if (d.networks.length)
     rows.push([
       t("networks"),
       <span key="n" className="flex flex-wrap items-center gap-2">
-        {d.networks.map((n) =>
-          n.logoPath ? (
+        {d.networks.map((n) => {
+          const page = networkPages.get(n.name);
+          const shown = n.logoPath ? (
             // A white plate in both themes: network logos are drawn for a light background.
-            <span key={n.id} className="rounded-sm bg-white px-2 py-1">
+            <span key="logo" className="rounded-sm bg-white px-2 py-1">
               <img src={tmdbImage(n.logoPath, "w92") ?? undefined} alt={n.name} className="h-5 w-auto" loading="lazy" />
             </span>
           ) : (
-            <span key={n.id}>{n.name}</span>
-          ),
-        )}
+            <span key="name">{n.name}</span>
+          );
+          return page ? (
+            <Link key={n.id} href={companyHref(page)} className="inline-flex min-h-11 items-center md:min-h-8">
+              {shown}
+            </Link>
+          ) : (
+            <span key={n.id} className="inline-flex min-h-11 items-center md:min-h-8">
+              {shown}
+            </span>
+          );
+        })}
       </span>,
     ]);
-  const english = locale.startsWith("en");
 
   // Art shown from Fanart.tv is credited with the rights holder it records — in the "i" of the facts.
   const fanart = [
@@ -115,10 +155,14 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
             <dd className="mt-1 text-body text-text-1">{v}</dd>
           </div>
         ))}
-        {english && d.keywords.length > 0 && (
+        {(traits ? traits.tags.length > 0 : locale.startsWith("en") && d.keywords.length > 0) && (
           <div className="col-span-full">
             <dt className="text-body-s text-text-2">{t("keywords")}</dt>
-            <dd className="mt-1 text-body text-text-1">{d.keywords.slice(0, 12).join(" · ")}</dd>
+            <dd className="mt-1 text-body text-text-1">
+              {traits
+                ? traitLinks(traits.tags.map((x) => ({ key: x.key, name: capitalize(x.name, locale), href: x.hub ? hubHref(section, "tag", x.key) : null })))
+                : d.keywords.slice(0, 12).join(" · ")}
+            </dd>
           </div>
         )}
         <div className="col-span-full">

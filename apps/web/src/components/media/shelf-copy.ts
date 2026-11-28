@@ -58,7 +58,8 @@ const GENRE_SHELF = /^genre_(\d+)$/;
 
 /** The "All" address of a shelf, marked with the shelf when its page keeps the shelf's name. */
 export function shelfHref(key: string, href: string | null): string | null {
-  if (!href || !(SHELF_COPY[key]?.title || GENRE_SHELF.test(key))) return href;
+  // A genre shelf that leads to its genre's own page (no query) needs no name kept.
+  if (!href || !(SHELF_COPY[key]?.title || GENRE_SHELF.test(key)) || (GENRE_SHELF.test(key) && !href.includes("?"))) return href;
   return `${href}${href.includes("?") ? "&" : "?"}shelf=${key}`;
 }
 

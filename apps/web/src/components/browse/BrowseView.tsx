@@ -1,6 +1,6 @@
 "use client";
 
-import type { CatalogSorts, Genre, MediaKind, Paged, TitleSummary } from "@lumovio/contracts";
+import type { CatalogSorts, Genre, HubList, MediaKind, Paged, TitleSummary } from "@lumovio/contracts";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Clapperboard, ListFilterPlus, SlidersHorizontal, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
@@ -49,7 +49,7 @@ const CATALOG_GRID = cn(
   CARD_GAP_X,
 );
 /** Every filter of the grid in the address (the sort and the series/films switch are not filters). */
-const FILTER_KEYS = ["genres", "yearFrom", "yearTo", "ratingMin", "language", "without", "runtimeMax", "type", "status", "votesMin", "votesMax", "nospecials", "episodesMax", "imdbVotesMax", "opinions", "mood", "shelf"];
+const FILTER_KEYS = ["genres", "tags", "country", "yearFrom", "yearTo", "ratingMin", "language", "without", "runtimeMax", "type", "status", "votesMin", "votesMax", "nospecials", "episodesMax", "imdbVotesMax", "opinions", "mood", "shelf"];
 
 type Patch = Record<string, string | null>;
 
@@ -122,16 +122,19 @@ function YearFields({ state, set }: { state: BrowseState; set: (patch: Patch) =>
  * The genres pill: a menu of genres that stays open while they are ticked. A tick shows at once, before the address
  * catches up, so quick ticks don't undo each other.
  */
-function GenresPill({ state, set, shown, name }: { state: BrowseState; set: (patch: Patch) => void; shown: Genre[]; name: (id: number) => string }) {
+/** A genre's key in the grid's address (an own genre; an older list's entry without one — its TMDB id). */
+const keyOf = (g: Genre) => g.key ?? String(g.id);
+
+function GenresPill({ state, set, shown, name }: { state: BrowseState; set: (patch: Patch) => void; shown: Genre[]; name: (key: string) => string }) {
   const t = useTranslations("browse");
-  const [pending, setPending] = useState<number[] | null>(null);
+  const [pending, setPending] = useState<string[] | null>(null);
   const picked = pending ?? state.genres;
   const key = state.genres.join(",");
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the address catches up
   useEffect(() => {
     if (pending?.join(",") === key) setPending(null);
   }, [key]);
-  const pick = (next: number[]) => {
+  const pick = (next: string[]) => {
     setPending(next);
     set({ genres: next.join(",") || null });
   };
@@ -154,14 +157,66 @@ function GenresPill({ state, set, shown, name }: { state: BrowseState; set: (pat
           <m.MenuSeparator />
           {shown.map((g) => (
             <m.MenuCheckboxItem
-              key={g.id}
+              key={keyOf(g)}
               keepOpen
-              checked={picked.includes(g.id)}
-              onCheckedChange={(on) => pick(on ? [...picked, g.id] : picked.filter((x) => x !== g.id))}
+              checked={picked.includes(keyOf(g))}
+              onCheckedChange={(on) => pick(on ? [...picked, keyOf(g)] : picked.filter((x) => x !== keyOf(g)))}
             >
-              {name(g.id)}
+              {name(keyOf(g))}
             </m.MenuCheckboxItem>
           ))}
+        </m.Menu>
+      )}
+    </Pill>
+  );
+}
+
+/** The themes' menu groups, in this order (a theme's kind in the catalog). */
+const THEME_GROUPS = ["format", "source", "theme", "tone", "audience", "occasion"] as const;
+
+/** The themes pill: a menu of the section's themes in groups, several at once (each narrows the grid). */
+function ThemesPill({ state, set, themes }: { state: BrowseState; set: (patch: Patch) => void; themes: { key: string; name: string; group: string }[] }) {
+  const t = useTranslations("browse");
+  const [pending, setPending] = useState<string[] | null>(null);
+  const picked = pending ?? state.tags;
+  const key = state.tags.join(",");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the address catches up
+  useEffect(() => {
+    if (pending?.join(",") === key) setPending(null);
+  }, [key]);
+  const pick = (next: string[]) => {
+    setPending(next);
+    set({ tags: next.join(",") || null });
+  };
+  const name = (k: string) => themes.find((x) => x.key === k)?.name ?? k;
+  const names = picked.map(name);
+  const text = names.length > 2 ? `${names.slice(0, 2).join(", ")} +${names.length - 2}` : names.join(", ");
+  return (
+    <Pill
+      text={text || t("themes")}
+      selected={picked.length > 0}
+      label={picked.length ? `${t("themes")}: ${names.join(", ")}` : undefined}
+      popup="menu"
+      onOpenChange={(o) => o && setPending(null)}
+    >
+      {(m, trigger, { open, setOpen }) => (
+        <m.Menu label={t("themes")} align="start" open={open} onOpenChange={setOpen} trigger={trigger}>
+          <m.MenuCheckboxItem checked={picked.length === 0} onCheckedChange={() => pick([])}>
+            {t("any")}
+          </m.MenuCheckboxItem>
+          {THEME_GROUPS.map((group) => {
+            const items = themes.filter((x) => x.group === group);
+            if (items.length === 0) return null;
+            return [
+              <m.MenuSeparator key={`${group}-line`} />,
+              <m.MenuLabel key={`${group}-label`}>{t(`themeGroup.${group}`)}</m.MenuLabel>,
+              ...items.map((x) => (
+                <m.MenuCheckboxItem key={x.key} keepOpen checked={picked.includes(x.key)} onCheckedChange={(on) => pick(on ? [...picked, x.key] : picked.filter((k) => k !== x.key))}>
+                  {x.name}
+                </m.MenuCheckboxItem>
+              )),
+            ];
+          })}
         </m.Menu>
       )}
     </Pill>
@@ -173,7 +228,21 @@ function GenresPill({ state, set, shown, name }: { state: BrowseState; set: (pat
  * each opening its menu and applied at once, and the filter sheet on a phone and tablet — the same filters as groups
  * of pills, applied with its "Show N" button.
  */
-function Filters({ state, set, kind, genres, layout }: { state: BrowseState; set: (patch: Patch) => void; kind: MediaKind; genres: Genre[]; layout: "row" | "sheet" }) {
+function Filters({
+  state,
+  set,
+  kind,
+  genres,
+  hubs,
+  layout,
+}: {
+  state: BrowseState;
+  set: (patch: Patch) => void;
+  kind: MediaKind;
+  genres: Genre[];
+  hubs?: HubList | null;
+  layout: "row" | "sheet";
+}) {
   const t = useTranslations("browse");
   const tr = useTranslations();
   const locale = useLocale();
@@ -183,14 +252,19 @@ function Filters({ state, set, kind, genres, layout }: { state: BrowseState; set
   const series = kind === "tv" && !state.anime;
   const tv = kind === "tv";
   const minutes = (m: number) => formatRuntime(m, (k, v) => tr(k as "common.minutes", v)) ?? "";
-  const shown = genres.filter((g) => !(state.anime && g.id === 16));
+  const shown = genres.filter((g) => !(state.anime && keyOf(g) === "animation"));
   const cap = (s: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
-  const genreName = (id: number) => cap(genres.find((g) => g.id === id)?.name ?? `#${id}`);
+  const genreName = (key: string) => cap(genres.find((g) => keyOf(g) === key)?.name ?? key);
+  // Countries and themes: the section's ones with a page of their own (enough titles to filter by), most first.
+  const countries = (hubs?.countries ?? []).map((c) => ({ value: c.value.toUpperCase(), label: c.name ?? c.value.toUpperCase() }));
+  if (state.country && !countries.some((c) => c.value === state.country)) countries.unshift({ value: state.country, label: state.country });
+  const themes = (hubs?.tags ?? []).map((x) => ({ key: x.value.replace(/-/g, "_"), name: x.name ?? x.value, group: x.group ?? "theme" }));
   const choices: Choice[] = [
     { key: "ratingMin", name: t("rating"), heading: t("minRating"), value: state.ratingMin, options: [5, 6, 6.5, 7, 7.5, 8, 8.5].map((r) => ({ value: String(r), label: `${format.number(r)}+` })) },
     ...(isMovie ? [{ key: "runtimeMax", name: t("runtime"), value: state.runtimeMax, options: [90, 100, 120, 150].map((m) => ({ value: String(m), label: t("runtimeMax", { time: minutes(m) }) })) }] : []),
     ...(series ? [{ key: "type", name: t("type"), value: state.type, options: [{ value: "scripted", label: t("typeScripted") }, { value: "mini", label: t("typeMini") }] }] : []),
     ...(tv ? [{ key: "status", name: t("status"), value: state.status, options: [{ value: "ended", label: t("statusEnded") }, { value: "returning", label: t("statusReturning") }] }] : []),
+    ...(countries.length > 0 && !state.anime ? [{ key: "country", name: t("country"), value: state.country, options: countries }] : []),
     ...(!state.anime ? [{ key: "language", name: t("language"), heading: t("originalLanguage"), value: state.language, options: LANGS.map((l) => ({ value: l, label: cap(languageName(l, locale) ?? l) })) }] : []),
   ];
   const { yearFrom: from, yearTo: to } = state;
@@ -209,14 +283,27 @@ function Filters({ state, set, kind, genres, layout }: { state: BrowseState; set
           t("genres"),
           shown.map((g) => (
             <FilterChip
-              key={g.id}
-              selected={state.genres.includes(g.id)}
-              onClick={() => set({ genres: (state.genres.includes(g.id) ? state.genres.filter((x) => x !== g.id) : [...state.genres, g.id]).join(",") || null })}
+              key={keyOf(g)}
+              selected={state.genres.includes(keyOf(g))}
+              onClick={() => set({ genres: (state.genres.includes(keyOf(g)) ? state.genres.filter((x) => x !== keyOf(g)) : [...state.genres, keyOf(g)]).join(",") || null })}
             >
               {cap(g.name)}
             </FilterChip>
           )),
         )}
+        {themes.length > 0 &&
+          group(
+            t("themes"),
+            themes.map((x) => (
+              <FilterChip
+                key={x.key}
+                selected={state.tags.includes(x.key)}
+                onClick={() => set({ tags: (state.tags.includes(x.key) ? state.tags.filter((k) => k !== x.key) : [...state.tags, x.key]).join(",") || null })}
+              >
+                {x.name}
+              </FilterChip>
+            )),
+          )}
         <fieldset>
           <legend className="mb-2.5 text-body-s font-semibold text-text-1">{t("years")}</legend>
           <YearFields state={state} set={set} />
@@ -239,6 +326,7 @@ function Filters({ state, set, kind, genres, layout }: { state: BrowseState; set
   return (
     <>
       <GenresPill state={state} set={set} shown={shown} name={genreName} />
+      {themes.length > 0 && <ThemesPill state={state} set={set} themes={themes} />}
       <Pill text={yearsText || t("years")} selected={Boolean(yearsText)} label={yearsText ? `${t("years")}: ${yearsText}` : undefined} popup="dialog">
         {(m, trigger, { open, setOpen }) => (
           <m.Popover title={t("years")} align="start" open={open} onOpenChange={setOpen} trigger={trigger}>
@@ -274,12 +362,15 @@ function Filters({ state, set, kind, genres, layout }: { state: BrowseState; set
 export function BrowseView({
   kind: initialKind,
   genres,
+  hubs,
   anime = false,
   allowKindSwitch = false,
   initial,
 }: {
   kind: MediaKind;
   genres: Genre[];
+  /** The section's countries and themes with pages of their own: the filters' choices. */
+  hubs?: HubList | null;
   anime?: boolean;
   allowKindSwitch?: boolean;
   /** First page rendered on the server for this exact query (no skeleton flash, crawlable). */
@@ -324,7 +415,7 @@ export function BrowseView({
   // biome-ignore lint/correctness/useExhaustiveDependencies: the state fields are the inputs
   const apiQuery = useMemo(
     () => discoverQuery(kind, state),
-    [kind, state.sort, state.genres.join(","), state.yearFrom, state.yearTo, state.ratingMin, state.language, state.anime, state.without.join(","), state.runtimeMax, state.type, state.status, state.votesMin, state.votesMax, state.noSpecials, state.episodesMax, state.imdbVotesMax, state.opinions, state.mood],
+    [kind, state.sort, state.genres.join(","), state.tags.join(","), state.country, state.yearFrom, state.yearTo, state.ratingMin, state.language, state.anime, state.without.join(","), state.runtimeMax, state.type, state.status, state.votesMin, state.votesMax, state.noSpecials, state.episodesMax, state.imdbVotesMax, state.opinions, state.mood],
   );
 
   // The sorts on Lumovio's own catalog index these filters allow (IMDb, Lumovio Score, critics), with how many of the
@@ -390,9 +481,10 @@ export function BrowseView({
     [state.votesMin, state.votesMax, isMovie && state.noSpecials, tv && state.episodesMax, state.imdbVotesMax, state.opinions, isMovie && state.mood].filter(Boolean).length;
   const activeCount =
     state.genres.length +
-    [state.yearFrom || state.yearTo, state.ratingMin, state.language, isMovie && state.runtimeMax, series && state.type, tv && state.status].filter(Boolean).length +
+    state.tags.length +
+    [state.yearFrom || state.yearTo, state.ratingMin, state.country, state.language, isMovie && state.runtimeMax, series && state.type, tv && state.status].filter(Boolean).length +
     (shelf ? Math.min(1, hiddenCount) : hiddenCount);
-  const genreName = (id: number) => genres.find((g) => g.id === id)?.name ?? `#${id}`;
+  const genreName = (key: string) => genres.find((g) => keyOf(g) === key)?.name ?? key;
   // Conditions that arrive from links and have no control of their own stay visible and removable.
   const presets: { key: string; label: string; clear: Patch }[] = shelf
     ? []
@@ -501,7 +593,7 @@ export function BrowseView({
           />
         )}
         <div className="contents max-lg:hidden">
-          <Filters state={state} set={update} kind={kind} genres={genres} layout="row" />
+          <Filters state={state} set={update} kind={kind} genres={genres} hubs={hubs} layout="row" />
           {activeCount > 0 && (
             <Button variant="tertiary" size="sm" onClick={() => update(cleared)}>
               {t("resetShort")}
@@ -586,7 +678,7 @@ export function BrowseView({
       </Suspense>
       {/* Filters on a phone and tablet: a sheet; the choices apply with "Show N", "Reset" clears them. */}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen} title={t("filters")}>
-        <Filters state={draftState} set={(patch) => setDraft((d) => patched(d, patch))} kind={kind} genres={genres} layout="sheet" />
+        <Filters state={draftState} set={(patch) => setDraft((d) => patched(d, patch))} kind={kind} genres={genres} hubs={hubs} layout="sheet" />
         <DialogActions>
           <Button variant="secondary" onClick={() => setDraft((d) => patched(d, cleared))}>
             {t("resetShort")}
