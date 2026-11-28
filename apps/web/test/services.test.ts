@@ -39,6 +39,17 @@ describe("a streaming service once, its plan with ads folded in", () => {
   });
 });
 
+describe("a service's own page of the offer", () => {
+  it("opens the store page Apple gave for the film, and nothing where no source gave one", () => {
+    const store = "https://itunes.apple.com/us/movie/heat/id271469518";
+    const rows = serviceOffers([{ ...p(2, "Apple TV Store", "rent"), url: store }, { ...p(2, "Apple TV Store", "buy"), url: store }, p(10, "Amazon Video", "rent")], KINDS);
+    expect(rows.map((r) => [r.name, r.kinds.join("+"), r.url])).toEqual([
+      ["Apple TV Store", "rent+buy", store],
+      ["Amazon Video", "rent", null],
+    ]);
+  });
+});
+
 describe("a person's name TMDB has only in Latin letters is marked with its language", () => {
   it("wraps the name in a ru/uk heading and leaves a translated one, or an English page, as text", () => {
     const marked = withNameLang("Режиссёр: Michael Mann", "Michael Mann", "ru") as unknown[];

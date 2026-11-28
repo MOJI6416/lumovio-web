@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import type { ReactNode } from "react";
 import { cn } from "./cn";
 
@@ -63,22 +63,6 @@ export function MediaBadge({ children, className }: { children: ReactNode; class
       )}
     >
       {children}
-    </span>
-  );
-}
-
-/** An age rating ("16+", "PG-13"); screen readers hear "Age rating 16+". */
-export function AgeRating({ rating, className }: { rating: string; className?: string }) {
-  const t = useTranslations("ui");
-  return (
-    <span
-      className={cn(
-        "inline-flex h-5.5 shrink-0 items-center whitespace-nowrap rounded-xs border border-line-2 px-1.5 text-caption font-bold text-text-1",
-        className,
-      )}
-    >
-      <span className="sr-only">{t("ageRating")} </span>
-      {rating}
     </span>
   );
 }

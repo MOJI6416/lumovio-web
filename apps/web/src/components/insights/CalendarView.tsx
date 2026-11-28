@@ -14,7 +14,10 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useSpoilerPrefs } from "@/hooks/useSpoilers";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { useSession } from "@/components/providers/Providers";
+import { useShownZone } from "@/hooks/useShownZone";
 import { formatDate, localDay } from "@/lib/format";
+import { dayIn, timeIn } from "@/lib/zone-time";
 import { tmdbImage } from "@/lib/images";
 import { dayAfter, type Entry, entries, href, useWhat } from "./calendar-entries";
 
@@ -39,7 +42,10 @@ const AHEAD_DAYS = 730;
 export function CalendarView() {
   const t = useTranslations("calendar");
   const locale = useLocale();
-  const today = localDay();
+  // Days and times in the profile's country (the device's own zone when it is there).
+  const { me } = useSession();
+  const zone = useShownZone(me?.activeProfile?.region ?? null);
+  const today = zone ? dayIn(new Date(), zone.zone) : localDay();
   // The shelf's chunk comes while the data does.
   useEffect(() => void loadShelf(), []);
   const q = useQuery({
@@ -67,14 +73,14 @@ export function CalendarView() {
       }
       error={{ title: t("loadError") }}
     >
-      {(d) => <Timeline events={d.events} today={today} />}
+      {(d) => <Timeline events={d.events} today={today} zone={zone} />}
     </QueryState>
   );
 }
 
-function Timeline({ events, today }: { events: CalendarEvent[]; today: string }) {
+function Timeline({ events, today, zone }: { events: CalendarEvent[]; today: string; zone: Zone }) {
   const t = useTranslations("calendar");
-  const all = entries(events);
+  const all = entries(events, zone?.zone);
   const last = dayAfter(today, NEAR_DAYS - 1);
   // Newest first: the shelf starts with what came out last.
   const out = all.filter((e) => e.day < today).reverse();
@@ -99,7 +105,7 @@ function Timeline({ events, today }: { events: CalendarEvent[]; today: string })
         {[...days.entries()].map(([day, list]) => (
           <li key={day} className={AXIS}>
             <DayHeading day={day} today={today} />
-            {list.length === 0 ? <EmptyState variant="inline" className="lg:py-2" title={t("nothingDay")} /> : <Lines entries={list} />}
+            {list.length === 0 ? <EmptyState variant="inline" className="lg:py-2" title={t("nothingDay")} /> : <Lines entries={list} zone={zone} />}
           </li>
         ))}
       </ol>
@@ -108,7 +114,7 @@ function Timeline({ events, today }: { events: CalendarEvent[]; today: string })
           <h2 id="cal-later" className="mb-2 text-h3 text-text-1 lg:mb-0 lg:py-2">
             {t("later")}
           </h2>
-          <Lines entries={later} dated />
+          <Lines entries={later} zone={zone} dated />
         </section>
       )}
       {events.some((e) => e.source === "tvmaze") && (
@@ -143,16 +149,20 @@ function DayHeading({ day, today }: { day: string; today: string }) {
   );
 }
 
+/** The zone the calendar's days and times are in (`useShownZone`). */
+type Zone = { zone: string; named: boolean } | null;
+
 /**
  * A day's lines: the show's art 16:9, its name, the episode and (unless the profile hides them) its name,
- * and on the end the air time in the viewer's zone with the channel — or, under "Later", the date.
+ * and on the end the air time in the profile's country — its zone named when the device is elsewhere — with the
+ * channel; under "Later", the date.
  */
-function Lines({ entries: list, dated }: { entries: Entry[]; dated?: boolean }) {
+function Lines({ entries: list, zone, dated }: { entries: Entry[]; zone: Zone; dated?: boolean }) {
   const t = useTranslations("calendar");
   const locale = useLocale();
   const what = useWhat();
   const hideNames = useSpoilerPrefs().names;
-  const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
+  const time = (at: string) => (zone ? timeIn(new Date(at), zone.zone, locale, zone.named) : new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(new Date(at)));
   const tag = { premiere: t("premiere"), season_premiere: t("seasonPremiere"), finale: t("finale") } as const;
   return (
     <ul className="flex flex-col gap-1">
@@ -161,7 +171,7 @@ function Lines({ entries: list, dated }: { entries: Entry[]; dated?: boolean }) 
         // A film's "premiere" is the release itself: no label for it.
         const badge = f.kind === "episode" && f.badge ? tag[f.badge] : null;
         const name = e.episodes.length === 1 && !hideNames ? f.episodeName : null;
-        const at = dated ? formatDate(e.day, locale, { day: "numeric", month: "short" }) : f.airstamp ? time.format(new Date(f.airstamp)) : null;
+        const at = dated ? formatDate(e.day, locale, { day: "numeric", month: "short" }) : f.airstamp ? time(f.airstamp) : null;
         const line = [what(e), name].filter(Boolean).join(" · ");
         return (
           <li key={e.key} className="group/card">

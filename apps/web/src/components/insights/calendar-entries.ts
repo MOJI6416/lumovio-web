@@ -1,6 +1,7 @@
 import type { CalendarEvent } from "@lumovio/contracts";
 import { useTranslations } from "next-intl";
 import { eventDay, localDay } from "@/lib/format";
+import { dayIn } from "@/lib/zone-time";
 import { titleHref } from "@/lib/slug";
 
 /** The calendar's lines and the shelf of what came out (CalendarView, CalendarShelf): one way to group and to say them. */
@@ -19,12 +20,12 @@ export interface Entry {
   episodes: number[];
 }
 
-/** A day's events by show and season, in the order they air. */
-export function entries(events: CalendarEvent[]): Entry[] {
+/** A day's events by show and season, in the order they air; days in the zone times are shown in (`zone`). */
+export function entries(events: CalendarEvent[], zone?: string | null): Entry[] {
   const out: Entry[] = [];
   const at = new Map<string, Entry>();
   for (const e of events) {
-    const day = eventDay(e);
+    const day = zone && e.airstamp ? dayIn(new Date(e.airstamp), zone) : eventDay(e);
     const key = `${day}:${e.title.id}:${e.kind === "episode" && !e.special ? e.season : `${e.episode ?? e.episodeName}`}`;
     const same = at.get(key);
     if (same && e.episode !== null) same.episodes.push(e.episode);

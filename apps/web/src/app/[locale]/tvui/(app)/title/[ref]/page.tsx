@@ -71,7 +71,7 @@ export default async function TvTitlePage({ params }: { params: Params }) {
     runtime,
     d.kind === "tv" && d.numberOfSeasons ? t("common.seasons", { count: d.numberOfSeasons }) : null,
     ...d.genres.slice(0, 3).map((g) => g.name.charAt(0).toLocaleUpperCase(locale) + g.name.slice(1)),
-    d.certification,
+    d.certification && (d.certificationCountry ? `${d.certificationCountry} ${d.certification}` : d.certification),
     d.collection && parts.length ? collectionName(d.collection.name) : null,
   ].filter((x): x is string => Boolean(x));
   // The screen gets what it shows: the first of the cast, not the whole credits, videos and recommendations again.

@@ -473,6 +473,8 @@
     "availability": "Wo es läuft",
     "yourServers": "Deine Server",
     "streamingAttribution": "Streaming-Daten von JustWatch über TMDB",
+    "streamingAttributionApple": "Streaming-Daten von JustWatch über TMDB und von Apple",
+    "streamingAttributionAppleOnly": "Streaming-Daten von Apple",
     "noServers": "Verbinde Jellyfin, Plex oder TorrServer, um hier deine eigenen Kopien zu sehen.",
     "connectServer": "Server verbinden",
     "tsSearching": "Suche nach Releases über {name}…",
@@ -2247,6 +2249,7 @@
     "stepFailed": "fehlgeschlagen",
     "removeItem": "„{item}“ entfernen",
     "ageRating": "Altersfreigabe",
+    "ageRatingIn": "Altersfreigabe in {country}",
     "showPassword": "Passwort anzeigen",
     "hidePassword": "Passwort ausblenden",
     "clear": "Leeren",
@@ -2279,11 +2282,13 @@
       "listOpen": "Melde dich an, um diese Liste zu öffnen",
       "invite": "Melde dich an, um der Liste beizutreten",
       "saveList": "Melde dich an, um als Liste zu speichern",
+      "report": "Melde dich an, um einen Fehler zu melden",
       "personalText": "Nach der Anmeldung bringen wir dich hierher zurück. Deine Listen, Bewertungen und dein Verlauf sind auf jedem Gerät dabei.",
       "watchText": "Lumovio spielt Videos von deinen eigenen Servern ab – Jellyfin, Plex oder TorrServer. Melde dich an und verbinde deinen.",
       "aiText": "Beschreibe, worauf du Lust hast, und die KI findet Titel aus dem echten Katalog.",
       "listOpenText": "Diese Liste ist nicht für alle offen. Melde dich mit einem Konto an, das Zugriff darauf hat.",
       "inviteText": "Du wurdest zu einer gemeinsamen Liste eingeladen. Nach der Anmeldung bringen wir dich zur Einladung zurück.",
+      "reportText": "Nach der Anmeldung bringen wir dich hierher zurück.",
       "aiExamples": "Zum Beispiel",
       "aiExample1": "ein gemütlicher Film für heute Abend, unter 100 Minuten, kein Horror",
       "aiExample2": "Weltraum-Sci-Fi, gedreht nach 2015",
@@ -2415,6 +2420,7 @@
     "upcomingRelease": "Erscheint am {date}",
     "upcomingPremiere": "Premiere am {date}",
     "upcomingUnannounced": "Erscheinungstermin noch offen",
+    "dateAtTime": "{date} um {time}",
     "upcomingSeason": "Staffel {season} startet am {date}",
     "upcomingEpisode": "Neue Folge am {date}",
     "addToCalendar": "Zum Kalender hinzufügen",
@@ -2855,5 +2861,39 @@
     "both": "Studio und Sender",
     "films": "Filme",
     "series": "Serien"
+  },
+  "report": {
+    "action": "Fehler melden",
+    "title": "Fehler melden",
+    "where": "Wo ist der Fehler",
+    "wherePlaceholder": "Auswählen",
+    "what": "Was stimmt nicht",
+    "optional": "Optional",
+    "send": "Senden",
+    "sent": "Danke, wir prüfen und korrigieren das",
+    "errTopic": "Wähle aus, wo der Fehler ist",
+    "errText": "Beschreibe, was nicht stimmt",
+    "errTooMany": "Zu viele Meldungen. Versuch es später noch einmal.",
+    "topics": {
+      "title": {
+        "name": "Titel",
+        "overview": "Beschreibung",
+        "images": "Poster oder Bilder",
+        "dates": "Jahr, Datum oder Länge",
+        "episodes": "Staffeln und Folgen",
+        "people": "Besetzung und Team",
+        "age": "Altersfreigabe",
+        "watch": "Wo es läuft",
+        "other": "Etwas anderes"
+      },
+      "person": {
+        "name": "Name",
+        "photo": "Foto",
+        "biography": "Biografie",
+        "dates": "Daten und Orte",
+        "credits": "Filmografie",
+        "other": "Etwas anderes"
+      }
+    }
   }
 }

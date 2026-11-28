@@ -25,6 +25,8 @@ export interface ServiceOffer {
   withAds: boolean;
   /** Every TMDB provider id folded into the row, in TMDB's order (for a link to the service). */
   ids: number[];
+  /** The first of its offers' own pages at the service (Apple's store page of the film), if any. */
+  url: string | null;
 }
 
 /** The offers of a region by service, in the order of `kinds` and then TMDB's order. */
@@ -34,11 +36,12 @@ export function serviceOffers(providers: WatchProvider[], kinds: WatchProvider["
     for (const p of providers.filter((x) => x.kind === kind)) {
       const s = serviceOf(p.name);
       const key = s.name.toLocaleLowerCase("en");
-      const row = rows.get(key) ?? { provider: p, name: s.name, kinds: [], withAds: false, ids: [] };
+      const row = rows.get(key) ?? { provider: p, name: s.name, kinds: [], withAds: false, ids: [], url: null };
       // The plain service names the row when TMDB lists both.
       if (!s.withAds && serviceOf(row.provider.name).withAds) row.provider = p;
       if (!row.kinds.includes(kind)) row.kinds.push(kind);
       if (!row.ids.includes(p.id)) row.ids.push(p.id);
+      row.url ??= p.url ?? null;
       row.withAds ||= s.withAds;
       rows.set(key, row);
     }

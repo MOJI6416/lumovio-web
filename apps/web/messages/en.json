@@ -473,6 +473,8 @@
     "availability": "Where to watch",
     "yourServers": "Your servers",
     "streamingAttribution": "Streaming data by JustWatch via TMDB",
+    "streamingAttributionApple": "Streaming data by JustWatch via TMDB and Apple",
+    "streamingAttributionAppleOnly": "Streaming data by Apple",
     "noServers": "Connect Jellyfin, Plex or TorrServer to see your own copies here.",
     "connectServer": "Connect a server",
     "tsSearching": "Searching for releases through {name}…",
@@ -2604,6 +2606,7 @@
     "stepFailed": "failed",
     "removeItem": "Remove “{item}”",
     "ageRating": "Age rating",
+    "ageRatingIn": "Age rating in {country}",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "clear": "Clear",
@@ -2636,11 +2639,13 @@
       "listOpen": "Sign in to open this list",
       "invite": "Sign in to join this list",
       "saveList": "Sign in to save as a list",
+      "report": "Sign in to report a mistake",
       "personalText": "We'll bring you back here after you sign in. Your lists, ratings and history follow you to every device.",
       "watchText": "Lumovio plays video from your own servers — Jellyfin, Plex or TorrServer. Sign in and connect yours.",
       "aiText": "Describe what you feel like watching, and AI finds titles from the real catalog.",
       "listOpenText": "This list isn't open to everyone. Sign in with an account that has access to it.",
       "inviteText": "You've been invited to a shared list. We'll bring you back to the invitation after you sign in.",
+      "reportText": "We'll bring you back here after you sign in.",
       "aiExamples": "For example",
       "aiExample1": "a cosy film for tonight, under 100 minutes, no horror",
       "aiExample2": "space sci-fi made after 2015",
@@ -2772,6 +2777,7 @@
     "upcomingRelease": "Coming {date}",
     "upcomingPremiere": "Premieres {date}",
     "upcomingUnannounced": "Release date not announced",
+    "dateAtTime": "{date} at {time}",
     "upcomingSeason": "Season {season} premieres {date}",
     "upcomingEpisode": "New episode {date}",
     "addToCalendar": "Add to calendar",
@@ -3212,5 +3218,39 @@
     "both": "Studio and network",
     "films": "Films",
     "series": "Series"
+  },
+  "report": {
+    "action": "Report a mistake",
+    "title": "Report a mistake",
+    "where": "Where’s the mistake",
+    "wherePlaceholder": "Choose",
+    "what": "What’s wrong",
+    "optional": "Optional",
+    "send": "Send",
+    "sent": "Thanks — we’ll check and fix it",
+    "errTopic": "Choose where the mistake is",
+    "errText": "Say what’s wrong",
+    "errTooMany": "Too many reports. Try again later.",
+    "topics": {
+      "title": {
+        "name": "Title",
+        "overview": "Description",
+        "images": "Poster or pictures",
+        "dates": "Year, date or length",
+        "episodes": "Seasons and episodes",
+        "people": "Cast and crew",
+        "age": "Age rating",
+        "watch": "Where to watch",
+        "other": "Something else"
+      },
+      "person": {
+        "name": "Name",
+        "photo": "Photo",
+        "biography": "Biography",
+        "dates": "Dates and places",
+        "credits": "Credits",
+        "other": "Something else"
+      }
+    }
   }
 }

@@ -17,10 +17,12 @@ import { Select } from "@/components/ui/Select";
 import { toast } from "@/components/ui/Toast";
 import { useTitleAvailability } from "@/hooks/useAvailability";
 import { useLibraryState, useSetLibraryState } from "@/hooks/useLibraryState";
+import { useShownZone } from "@/hooks/useShownZone";
 import { useSpoilerPrefs } from "@/hooks/useSpoilers";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { dayIn, timeIn } from "@/lib/zone-time";
 import { tmdbImage } from "@/lib/images";
 import { episodesComing, seasonQuery } from "@/lib/season-query";
 import { episodesOpen } from "@/lib/spoilers";
@@ -92,7 +94,9 @@ export function SeasonBrowser({ title: d }: { title: TitleCore }) {
   const { data } = seasonQ;
   const watchedSet = new Set(state?.watchedEpisodes ?? []);
   const today = new Date().toISOString().slice(0, 10);
-  const aired = (e: EpisodeSummary) => Boolean(e.airDate && e.airDate <= today);
+  // Out when its moment has passed where its time is known, else from its day.
+  const aired = (e: EpisodeSummary) => (e.airAt ? Date.parse(e.airAt) <= Date.now() : Boolean(e.airDate && e.airDate <= today));
+  const zone = useShownZone(me?.activeProfile?.region ?? null);
   // The season mark covers the aired episodes, as the server does.
   const airedEps: Ep[] = (data?.episodes ?? []).filter(aired).map((e) => ({ season: e.seasonNumber, episode: e.episodeNumber }));
   const allWatched = airedEps.length > 0 && airedEps.every((e) => watchedSet.has(key(e)));
@@ -280,6 +284,7 @@ export function SeasonBrowser({ title: d }: { title: TitleCore }) {
                 tmdbId={d.tmdbId}
                 code={d.code}
                 aired={aired(e)}
+                zone={zone}
                 watched={watchedSet.has(key({ season: e.seasonNumber, episode: e.episodeNumber }))}
                 progress={state?.progress && !state.progress.completed && state.progress.season === e.seasonNumber && state.progress.episode === e.episodeNumber ? state.progress.fraction : null}
                 canPlay={canPlay}
@@ -363,6 +368,7 @@ function EpisodeRow({
   tmdbId,
   code,
   aired,
+  zone,
   watched,
   progress,
   canPlay,
@@ -377,6 +383,8 @@ function EpisodeRow({
   tmdbId: number;
   code: string | undefined;
   aired: boolean;
+  /** The zone a coming episode's time is said in (the profile's country's). */
+  zone: { zone: string; named: boolean } | null;
   watched: boolean;
   progress: number | null;
   canPlay: boolean;
@@ -395,6 +403,9 @@ function EpisodeRow({
     <Artwork shape="landscape" src={tmdbImage(e.stillPath, "w300")} placeholder="tv" progress={progress} blurred={spoilers.still === true} className={cn(!aired && "opacity-60")} />
   );
   const label = e.seasonNumber === 0 ? tp("specialNumber", { n: e.episodeNumber }) : tp("episodeNumber", { n: e.episodeNumber });
+  // A coming episode whose time is known: its day and time in the profile's country.
+  const at = !aired && e.airAt && zone ? new Date(e.airAt) : null;
+  const coming = at && zone ? tp("dateAtTime", { date: formatDate(dayIn(at, zone.zone), locale) ?? "", time: timeIn(at, zone.zone, locale, zone.named) }) : null;
   const name = <h3 className="mt-0.5 line-clamp-2 text-title text-text-1">{e.name}</h3>;
   const overview = e.overview && <p className="line-clamp-2 text-body-s text-text-2">{e.overview}</p>;
   return (
@@ -416,7 +427,7 @@ function EpisodeRow({
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <p className="text-body-s text-text-2 tabular-nums">
-              {[label, e.airDate ? (aired ? formatDate(e.airDate, locale) : t("airs", { date: formatDate(e.airDate, locale) ?? "" })) : null, e.runtime ? tc("minutes", { count: e.runtime }) : null]
+              {[label, e.airDate ? (aired ? formatDate(e.airDate, locale) : t("airs", { date: coming ?? formatDate(e.airDate, locale) ?? "" })) : null, e.runtime ? tc("minutes", { count: e.runtime }) : null]
                 .filter((x): x is string => Boolean(x))
                 // Each fact whole ("59 мин", "29 сент. 2023 г." have plain spaces) and the "·" kept with the fact before it.
                 .map((x, i) => (

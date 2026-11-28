@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Fragment } from "react";
 import { TitleLogo } from "@/components/media/TitleLogo";
 import { FanartBackdrop } from "@/components/title/FanartBackdrop";
-import { AgeRating } from "@/components/ui/Badge";
+import { AgeRating } from "@/components/ui/AgeRating";
 import { TextCredit } from "@/components/ui/SourceCredit";
 import { Link } from "@/i18n/navigation";
 import { capitalize, formatRuntime, latinLang } from "@/lib/format";
@@ -190,7 +190,7 @@ export async function TitleHero({ details: d, core }: { details: TitleDetails; c
                   <bdi className="whitespace-nowrap">{m}</bdi>
                 </Fragment>
               ))}
-              {d.certification && <AgeRating rating={d.certification} className="ms-1" />}
+              {d.certification && <AgeRating rating={d.certification} country={d.certificationCountry} className="ms-1" />}
             </p>
             {/* The title's ratings, then the profile's own: what others think, and what you did. A title not out yet has
                 neither: nobody has seen it, and what sources show then is anticipation, not a rating. */}

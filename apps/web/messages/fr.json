@@ -473,6 +473,8 @@
     "availability": "Où regarder",
     "yourServers": "Vos serveurs",
     "streamingAttribution": "Données de streaming : JustWatch via TMDB",
+    "streamingAttributionApple": "Données de streaming : JustWatch via TMDB et Apple",
+    "streamingAttributionAppleOnly": "Données de streaming : Apple",
     "noServers": "Connectez Jellyfin, Plex ou TorrServer pour voir ici vos propres copies.",
     "connectServer": "Connecter un serveur",
     "tsSearching": "Recherche de releases via {name}…",
@@ -2247,6 +2249,7 @@
     "stepFailed": "échec",
     "removeItem": "Retirer « {item} »",
     "ageRating": "Classification par âge",
+    "ageRatingIn": "Classification par âge — {country}",
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
     "clear": "Effacer",
@@ -2279,11 +2282,13 @@
       "listOpen": "Connectez-vous pour ouvrir cette liste",
       "invite": "Connectez-vous pour rejoindre cette liste",
       "saveList": "Connectez-vous pour enregistrer comme liste",
+      "report": "Connectez-vous pour signaler une erreur",
       "personalText": "Nous vous ramènerons ici après la connexion. Vos listes, notes et historique vous suivent sur tous vos appareils.",
       "watchText": "Lumovio lit la vidéo depuis vos propres serveurs – Jellyfin, Plex ou TorrServer. Connectez-vous et ajoutez le vôtre.",
       "aiText": "Décrivez ce que vous avez envie de regarder, et l’IA trouve des titres dans le vrai catalogue.",
       "listOpenText": "Cette liste n’est pas ouverte à tous. Connectez-vous avec un compte qui y a accès.",
       "inviteText": "Vous avez reçu une invitation à une liste partagée. Nous vous ramènerons à l’invitation après la connexion.",
+      "reportText": "Nous vous ramènerons ici après la connexion.",
       "aiExamples": "Par exemple",
       "aiExample1": "un film cosy pour ce soir, moins de 100 minutes, sans horreur",
       "aiExample2": "SF spatiale sortie après 2015",
@@ -2415,6 +2420,7 @@
     "upcomingRelease": "Sortie le {date}",
     "upcomingPremiere": "Première le {date}",
     "upcomingUnannounced": "Date de sortie non annoncée",
+    "dateAtTime": "{date} à {time}",
     "upcomingSeason": "Saison {season} le {date}",
     "upcomingEpisode": "Nouvel épisode le {date}",
     "addToCalendar": "Ajouter au calendrier",
@@ -2855,5 +2861,39 @@
     "both": "Studio et chaîne",
     "films": "Films",
     "series": "Séries"
+  },
+  "report": {
+    "action": "Signaler une erreur",
+    "title": "Signaler une erreur",
+    "where": "Où est l’erreur",
+    "wherePlaceholder": "Choisir",
+    "what": "Qu’est-ce qui ne va pas",
+    "optional": "Facultatif",
+    "send": "Envoyer",
+    "sent": "Merci, nous allons vérifier et corriger",
+    "errTopic": "Choisissez où se trouve l’erreur",
+    "errText": "Décrivez ce qui ne va pas",
+    "errTooMany": "Trop de signalements. Réessayez plus tard.",
+    "topics": {
+      "title": {
+        "name": "Titre",
+        "overview": "Description",
+        "images": "Affiche ou images",
+        "dates": "Année, date ou durée",
+        "episodes": "Saisons et épisodes",
+        "people": "Distribution et équipe",
+        "age": "Classification par âge",
+        "watch": "Où regarder",
+        "other": "Autre chose"
+      },
+      "person": {
+        "name": "Nom",
+        "photo": "Photo",
+        "biography": "Biographie",
+        "dates": "Dates et lieux",
+        "credits": "Filmographie",
+        "other": "Autre chose"
+      }
+    }
   }
 }

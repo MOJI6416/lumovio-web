@@ -16,7 +16,7 @@ import { Link, usePathname } from "@/i18n/navigation";
  * device (GuestIntent) and done once they are back on that title signed in.
  */
 
-export type GateReason = "watchlist" | "favorite" | "rate" | "watched" | "list" | "saveList" | "follow" | "watch" | "ai" | "listOpen" | "invite";
+export type GateReason = "watchlist" | "favorite" | "rate" | "watched" | "list" | "saveList" | "follow" | "watch" | "ai" | "listOpen" | "invite" | "report";
 
 /** A title action to finish after signing in. */
 export interface GuestIntent {

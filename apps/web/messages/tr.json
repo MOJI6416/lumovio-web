@@ -473,6 +473,8 @@
     "availability": "Nerede izlenir",
     "yourServers": "Sunucularınız",
     "streamingAttribution": "Yayın verileri: TMDB üzerinden JustWatch",
+    "streamingAttributionApple": "Yayın verileri: TMDB üzerinden JustWatch ve Apple",
+    "streamingAttributionAppleOnly": "Yayın verileri: Apple",
     "noServers": "Kendi kopyalarınızı burada görmek için Jellyfin, Plex veya TorrServer bağlayın.",
     "connectServer": "Sunucu bağla",
     "tsSearching": "{name} üzerinden sürümler aranıyor…",
@@ -2247,6 +2249,7 @@
     "stepFailed": "başarısız",
     "removeItem": "Kaldır: “{item}”",
     "ageRating": "Yaş sınıflandırması",
+    "ageRatingIn": "Yaş sınıflandırması — {country}",
     "showPassword": "Şifreyi göster",
     "hidePassword": "Şifreyi gizle",
     "clear": "Temizle",
@@ -2279,11 +2282,13 @@
       "listOpen": "Bu listeyi açmak için oturum açın",
       "invite": "Bu listeye katılmak için oturum açın",
       "saveList": "Liste olarak kaydetmek için oturum açın",
+      "report": "Hata bildirmek için oturum açın",
       "personalText": "Oturum açtıktan sonra sizi buraya geri getireceğiz. Listeleriniz, puanlarınız ve geçmişiniz her cihazda sizinle.",
       "watchText": "Lumovio videoyu kendi sunucularınızdan oynatır – Jellyfin, Plex veya TorrServer. Oturum açın ve kendi sunucunuzu bağlayın.",
       "aiText": "Ne izlemek istediğinizi anlatın, yapay zekâ gerçek katalogdan içerik bulsun.",
       "listOpenText": "Bu liste herkese açık değil. Erişimi olan bir hesapla oturum açın.",
       "inviteText": "Ortak bir listeye davet edildiniz. Oturum açtıktan sonra sizi davete geri getireceğiz.",
+      "reportText": "Oturum açtıktan sonra sizi buraya geri getireceğiz.",
       "aiExamples": "Örneğin",
       "aiExample1": "bu akşam için sıcacık bir film, 100 dakikadan kısa, korku olmasın",
       "aiExample2": "2015’ten sonra çekilmiş uzay bilim kurgusu",
@@ -2415,6 +2420,7 @@
     "upcomingRelease": "{date} tarihinde çıkıyor",
     "upcomingPremiere": "{date} tarihinde başlıyor",
     "upcomingUnannounced": "Çıkış tarihi açıklanmadı",
+    "dateAtTime": "{date}, saat {time}",
     "upcomingSeason": "{season}. sezon {date} tarihinde başlıyor",
     "upcomingEpisode": "Yeni bölüm {date}",
     "addToCalendar": "Takvime ekle",
@@ -2855,5 +2861,39 @@
     "both": "Stüdyo ve kanal",
     "films": "Filmler",
     "series": "Diziler"
+  },
+  "report": {
+    "action": "Hata bildir",
+    "title": "Hata bildir",
+    "where": "Hata nerede",
+    "wherePlaceholder": "Seçin",
+    "what": "Sorun ne",
+    "optional": "İsteğe bağlı",
+    "send": "Gönder",
+    "sent": "Teşekkürler, kontrol edip düzelteceğiz",
+    "errTopic": "Hatanın nerede olduğunu seçin",
+    "errText": "Sorunu açıklayın",
+    "errTooMany": "Çok fazla bildirim. Daha sonra tekrar deneyin.",
+    "topics": {
+      "title": {
+        "name": "Ad",
+        "overview": "Açıklama",
+        "images": "Afiş veya görseller",
+        "dates": "Yıl, tarih veya süre",
+        "episodes": "Sezonlar ve bölümler",
+        "people": "Oyuncular ve ekip",
+        "age": "Yaş sınıflandırması",
+        "watch": "Nerede izlenir",
+        "other": "Başka bir şey"
+      },
+      "person": {
+        "name": "Ad",
+        "photo": "Fotoğraf",
+        "biography": "Biyografi",
+        "dates": "Tarihler ve yerler",
+        "credits": "Filmografi",
+        "other": "Başka bir şey"
+      }
+    }
   }
 }

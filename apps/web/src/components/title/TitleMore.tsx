@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, CircleCheck, Ellipsis, EyeOff, Heart, ImageIcon, ListPlus, Share2 } from "lucide-react";
+import { Bell, CircleCheck, Ellipsis, EyeOff, Flag, Heart, ImageIcon, ListPlus, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CreateListDialog } from "@/components/library/CreateListDialog";
 import { ListPicker } from "@/components/media/ListPicker";
 import { NotInterestedDialog } from "@/components/media/NotInterestedDialog";
 import { usePersonalActions } from "@/components/media/usePersonalActions";
+import { useSession } from "@/components/providers/Providers";
 import { GuestGate } from "@/components/shell/GuestGate";
 import { IconButton } from "@/components/ui/IconButton";
 import { Menu, MenuCheckboxItem, MenuItem } from "@/components/ui/Menu";
@@ -18,13 +19,15 @@ import { randomId } from "@/lib/random-id";
 import type { TitleLibraryState } from "@lumovio/contracts";
 import { isOngoing, showWatched, type TitleCore } from "./core";
 
-// The picture chooser loads when it is opened, not with the title page (bundle budget).
+// The picture chooser and the report dialog load when they are opened, not with the title page (bundle budget).
 const ArtChooser = lazy(() => import("./ArtChooser").then((m) => ({ default: m.ArtChooser })));
+const ReportMistakeDialog = lazy(() => import("@/components/report/ReportMistakeDialog").then((m) => ({ default: m.ReportMistakeDialog })));
 
 /**
  * The title hero's "More": Favourites, Watched (a series:
  * all of it, exactly undone), Not interested, Add to list… (the list picker with "New list"), new-episode alerts for a
- * series that still gets them (saying where they arrive), Share (the system sheet, else the link copied). The same
+ * series that still gets them (saying where they arrive), Share (the system sheet, else the link copied), Report a
+ * mistake (not on a kids profile; a guest signs in first). The same
  * requests, toasts and Undo as a card's "More" (media/usePersonalActions). Loaded by TitleActions when approached.
  */
 export function TitleMore({
@@ -48,7 +51,10 @@ export function TitleMore({
   const [newList, setNewList] = useState(false);
   const [hiding, setHiding] = useState(false);
   const [art, setArt] = useState(false);
+  const [report, setReport] = useState(false);
   const ta = useTranslations("art");
+  const tr = useTranslations("report");
+  const kids = Boolean(useSession().me?.activeProfile?.isKids);
   const trigger = useRef<HTMLButtonElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, when it takes the light button's place
   useEffect(() => {
@@ -134,6 +140,11 @@ export function TitleMore({
             {ta("menu")}
           </MenuItem>
         )}
+        {!kids && d.code && (
+          <MenuItem icon={Flag} onSelect={() => (a.signedIn ? setReport(true) : a.requireAuth("report"))}>
+            {tr("action")}
+          </MenuItem>
+        )}
       </Menu>
       <GuestGate {...a.gate} />
       {a.signedIn && (
@@ -152,6 +163,11 @@ export function TitleMore({
       {a.signedIn && art && (
         <Suspense fallback={null}>
           <ArtChooser kind={d.kind} tmdbId={d.tmdbId} title={d.title} open onOpenChange={setArt} />
+        </Suspense>
+      )}
+      {a.signedIn && report && d.code && (
+        <Suspense fallback={null}>
+          <ReportMistakeDialog open onOpenChange={setReport} kind="title" code={d.code} name={d.title} series={d.kind === "tv"} />
         </Suspense>
       )}
       {a.signedIn && (

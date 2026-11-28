@@ -14,6 +14,7 @@ import { Bio } from "@/components/person/Bio";
 import { age, character, countGroups, GROUPS, type Group, knownFor, mainGroup, type RowCredit } from "@/components/person/credits";
 import { Filmography } from "@/components/person/Filmography";
 import { PersonMuteSlot } from "@/components/person/PersonMuteSlot";
+import { ReportMistake } from "@/components/report/ReportMistake";
 import { PendingDetails } from "@/components/ui/PendingDetails";
 import { commonsFile, PhotoCredit, TextCredit } from "@/components/ui/SourceCredit";
 import { MaturityBlocked } from "@/components/title/MaturityBlocked";
@@ -258,6 +259,11 @@ export default async function PersonPage({ params }: { params: Params }) {
             ))}
           </ul>
         </section>
+      )}
+      {p.code && (
+        <div className="page-x mx-auto w-full max-w-media">
+          <ReportMistake kind="person" code={p.code} name={p.name} />
+        </div>
       )}
     </div>
   );

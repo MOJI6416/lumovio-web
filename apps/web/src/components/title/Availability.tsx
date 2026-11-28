@@ -327,6 +327,12 @@ function Streaming({ title: d, locale }: { title: TitleCore; locale: string }) {
   const tp = useTranslations("titlePage");
   const { me } = useSession();
   const wp = d.watchProviders;
+  // Who gave the offers shown: TMDB (JustWatch's data), Apple's store, both; an older answer names none — TMDB's.
+  const credit = (sources: string[] | undefined) => {
+    const apple = sources?.includes("itunes");
+    const tmdb = !sources || sources.includes("tmdb");
+    return tmdb && apple ? t("streamingAttributionApple") : apple ? t("streamingAttributionAppleOnly") : t("streamingAttribution");
+  };
   const region = regionName(wp?.region ?? me?.activeProfile?.region ?? null, locale);
   const title = region ? tp("streamingIn", { region }) : tp("streaming");
   // The region is the profile's to change; a kids profile's is set by an adult.
@@ -356,9 +362,10 @@ function Streaming({ title: d, locale }: { title: TitleCore; locale: string }) {
               </h4>
               {/* Tiles, as Apple TV's channels: a row that scrolls sideways on a phone, wrapped beside the card on a PC. */}
               <ul className="scroll-row -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:gap-y-3 sm:overflow-x-visible">
-                {g.rows.map(({ provider: p, name, kinds, withAds, ids }) => {
+                {g.rows.map(({ provider: p, name, kinds, withAds, ids, url }) => {
                   const query = (id: number) => (d.originalTitle && id !== 117 ? d.originalTitle : d.title);
-                  const href = ids.map((id) => providerSearch(id, query(id))).find(Boolean) ?? null;
+                  // The offer's own page where a source gave one, else the service's search for the title.
+                  const href = url ?? ids.map((id) => providerSearch(id, query(id))).find(Boolean) ?? null;
                   // In its group a tile says only what the group doesn't: "Rent · Buy", a plan with ads.
                   const meta = (
                     g.key === "offersPaid"
@@ -377,7 +384,7 @@ function Streaming({ title: d, locale }: { title: TitleCore; locale: string }) {
                     </>
                   );
                   return (
-                    <li key={p.id} className="w-24 shrink-0 snap-start">
+                    <li key={`${p.id}:${name}`} className="w-24 shrink-0 snap-start">
                       {href ? (
                         <a href={href} target="_blank" rel="noreferrer noopener" aria-label={tp("watchOn", { service: name })} className="group/svc flex flex-col items-center rounded-md py-1">
                           {face}
@@ -391,9 +398,9 @@ function Streaming({ title: d, locale }: { title: TitleCore; locale: string }) {
               </ul>
             </section>
           ))}
-          {/* The data's source in a quiet line, and TMDB's page of every offer. */}
+          {/* The data's sources in a quiet line — JustWatch's through TMDB, Apple's store — and TMDB's page of every offer. */}
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-text-3">
-            {t("streamingAttribution")}
+            {credit(wp?.sources)}
             {wp?.link && (
               <a href={wp.link} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-6 items-center gap-1 underline underline-offset-3 hover:text-text-1 max-sm:min-h-11">
                 {tp("allOffersTmdb")}

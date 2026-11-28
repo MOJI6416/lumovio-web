@@ -115,9 +115,9 @@ export type SeriesFact =
  */
 export type TitleUpcoming =
   | { kind: "release"; date: string | null }
-  | { kind: "premiere"; date: string | null }
-  | { kind: "season"; season: number; date: string }
-  | { kind: "episode"; season: number; episode: number; date: string };
+  | { kind: "premiere"; date: string | null; at?: string | null }
+  | { kind: "season"; season: number; date: string; at?: string | null }
+  | { kind: "episode"; season: number; episode: number; date: string; at?: string | null };
 
 export interface PersonSummary {
   id: number;
@@ -163,6 +163,8 @@ export interface EpisodeSummary {
   name: string;
   overview: string | null;
   airDate: string | null;
+  /** The moment it airs (UTC, ISO) where a source knows its time; `airDate` is the day in its own country. */
+  airAt?: string | null;
   runtime: number | null;
   stillPath: string | null;
   tmdbRating: number | null;
@@ -173,6 +175,8 @@ export interface WatchProvider {
   name: string;
   logoPath: string | null;
   kind: "flatrate" | "free" | "ads" | "rent" | "buy";
+  /** The offer's own page at the service (Apple's store page of a film), when a source gave one. */
+  url?: string;
 }
 
 export interface ExternalIds {
@@ -189,6 +193,8 @@ export interface TitleDetails extends TitleSummary {
   countries: string[];
   spokenLanguages: string[];
   certification: string | null;
+  /** The country whose label `certification` is, when it isn't the requested region's (none rated it there). */
+  certificationCountry?: string | null;
   homepage: string | null;
   /** The title's name in each finished language as TMDB gives it there (translation, else original): the languages' addresses. */
   localTitles?: Partial<Record<"en" | "uk" | "ru" | "es" | "de" | "fr" | "pt-BR" | "it" | "pl" | "tr", string>>;
@@ -216,8 +222,11 @@ export interface TitleDetails extends TitleSummary {
   numbering?: { group: string; seasons: number; tmdbSeasons: number | null } | null;
   networks: { id: number; name: string; logoPath: string | null }[];
   keywords: string[];
-  /** Legal streaming offers for the requested region (TMDB × JustWatch data). */
-  watchProviders: { region: string; link: string | null; providers: WatchProvider[] } | null;
+  /**
+   * Legal streaming offers for the requested region: TMDB's (JustWatch's data) and Apple's store (iTunes); `sources` —
+   * which of them gave these (their credit line).
+   */
+  watchProviders: { region: string; link: string | null; sources?: string[]; providers: WatchProvider[] } | null;
   /** Title treatment artwork (transparent logo), in the UI language when available. */
   logo: TitleLogoArt | null;
   /** A textless Fanart.tv background, only when TMDB has no backdrop for the title. */
