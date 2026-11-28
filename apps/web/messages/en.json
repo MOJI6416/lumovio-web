@@ -3269,5 +3269,13 @@
         "other": "Something else"
       }
     }
+  },
+  "awards": {
+    "title": "Awards",
+    "wins": "{count, plural, one {# win} other {# wins}}",
+    "nominations": "{count, plural, one {# nomination} other {# nominations}}",
+    "won": "Won",
+    "showAll": "Show all · {count}",
+    "allAwards": "All awards · {count}"
   }
 }

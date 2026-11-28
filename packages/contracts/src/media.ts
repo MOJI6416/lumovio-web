@@ -210,6 +210,26 @@ export interface MoneyFact {
   url: string | null;
 }
 
+/** A title's or a person's nominations for one award (the Academy Awards): how many won, the lines the wins first. */
+export interface AwardGroup {
+  /** The award's own code. */
+  code: string;
+  name: string;
+  wins: number;
+  nominations: number;
+  entries: {
+    /** The category (Best Picture); null — the award has none of its own (Palme d'Or). */
+    category: string | null;
+    /** The ceremony's year. */
+    year: number;
+    won: boolean;
+    /** A title's line: the people nominated with it, for it. */
+    people?: { code: string; name: string }[];
+    /** A person's line: the work it was for, where the catalog has it. */
+    title?: { code: string; name: string; kind: MediaKind } | null;
+  }[];
+}
+
 export interface TitleDetails extends TitleSummary {
   tagline: string | null;
   runtime: number | null;
@@ -271,6 +291,8 @@ export interface TitleDetails extends TitleSummary {
   relations?: (TitleSummary & { relation: string })[];
   /** The film's budget and its box office worldwide (absent where no source gives them). */
   money?: { budget?: MoneyFact; revenue?: MoneyFact };
+  /** Film and television awards, the most won first (absent where it has none). */
+  awards?: AwardGroup[];
 }
 
 /** The catalog's section a title belongs to: its trait pages are that section's. */
@@ -550,6 +572,8 @@ export interface PersonDetails extends PersonSummary {
   photo?: CommonsPhoto | null;
   /** People with three or more titles in common with this one (key credits), most shared first. */
   colleagues?: (PersonSummary & { shared: number })[];
+  /** Film and television awards, the most won first (absent where they have none). */
+  awards?: AwardGroup[];
 }
 
 /** "More by …" on a title page's More like this: the film's director or the series' creator and their other titles. */

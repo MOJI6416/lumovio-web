@@ -2912,5 +2912,13 @@
         "other": "Başka bir şey"
       }
     }
+  },
+  "awards": {
+    "title": "Ödüller",
+    "wins": "{count, plural, one {# ödül} other {# ödül}}",
+    "nominations": "{count, plural, one {# adaylık} other {# adaylık}}",
+    "won": "Kazandı",
+    "showAll": "Tümünü göster · {count}",
+    "allAwards": "Tüm ödüller · {count}"
   }
 }

@@ -3266,5 +3266,13 @@
         "other": "Інше"
       }
     }
+  },
+  "awards": {
+    "title": "Нагороди",
+    "wins": "{count, plural, one {# перемога} few {# перемоги} many {# перемог} other {# перемоги}}",
+    "nominations": "{count, plural, one {# номінація} few {# номінації} many {# номінацій} other {# номінації}}",
+    "won": "Перемога",
+    "showAll": "Показати всі · {count}",
+    "allAwards": "Усі нагороди · {count}"
   }
 }

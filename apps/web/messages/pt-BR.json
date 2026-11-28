@@ -2912,5 +2912,13 @@
         "other": "Outra coisa"
       }
     }
+  },
+  "awards": {
+    "title": "Prêmios",
+    "wins": "{count, plural, one {# prêmio} many {# prêmios} other {# prêmios}}",
+    "nominations": "{count, plural, one {# indicação} many {# indicações} other {# indicações}}",
+    "won": "Vencedor",
+    "showAll": "Mostrar tudo · {count}",
+    "allAwards": "Todos os prêmios · {count}"
   }
 }
