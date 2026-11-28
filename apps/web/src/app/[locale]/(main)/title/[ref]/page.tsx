@@ -9,7 +9,6 @@ import { MaturityBlocked } from "@/components/title/MaturityBlocked";
 import { OpenedSignal } from "@/components/title/OpenedSignal";
 import { Availability, PeopleRows, RatingsSection, RelatedShelves, SeasonBrowser, Soundtrack, VideoShelf } from "@/components/title/parts";
 import { SectionArrival } from "@/components/title/SectionArrival";
-import { Awards } from "@/components/title/Awards";
 import { TitleChanges } from "@/components/title/TitleChanges";
 import { TitleFacts } from "@/components/title/TitleFacts";
 import { TitleHero } from "@/components/title/TitleHero";
@@ -173,7 +172,6 @@ export default async function TitlePage({ params, searchParams }: { params: Para
         )}
         {/* No ratings for a title not out yet (as in the hero). */}
         {!notOutYet(d, utcToday()) && <RatingsSection kind={d.kind} tmdbId={d.tmdbId} tmdbRating={d.tmdbRating} tmdbVotes={d.tmdbVotes} />}
-        <Awards awards={d.awards} of="title" />
         <TitleFacts details={d} locale={locale} />
         <div className="page-x">
           <Soundtrack kind={d.kind} tmdbId={d.tmdbId} searchQuery={`${d.originalTitle ?? d.title} soundtrack`} />

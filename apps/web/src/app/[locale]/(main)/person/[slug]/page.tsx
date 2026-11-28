@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
-import { Awards } from "@/components/title/Awards";
 import { Artwork } from "@/components/media/Artwork";
 import { BRAND_NAMES } from "@/components/media/BrandMark";
 import { PersonCard } from "@/components/media/PersonCard";
@@ -253,9 +252,6 @@ export default async function PersonPage({ params }: { params: Params }) {
       )}
       <div className="mx-auto w-full max-w-media">
         <Filmography credits={rows} main={main} gender={gender} />
-      </div>
-      <div className="mx-auto w-full max-w-media">
-        <Awards awards={p.awards} of="person" />
       </div>
       {/* People with three or more titles in common: from one person to the others they make films with. */}
       {(p.colleagues?.length ?? 0) >= 3 && (
