@@ -198,6 +198,18 @@ export interface TitleChange {
   at: string;
 }
 
+/** A film's budget or box office: the amount in its own currency, the year it was given for, and where it comes from. */
+export interface MoneyFact {
+  amount: number;
+  /** ISO 4217 (USD, EUR, RUB…). */
+  currency: string;
+  year: number | null;
+  /** tmdb, wikidata, kinopoisk. */
+  source: string;
+  /** The figure's page at its source. */
+  url: string | null;
+}
+
 export interface TitleDetails extends TitleSummary {
   tagline: string | null;
   runtime: number | null;
@@ -257,6 +269,8 @@ export interface TitleDetails extends TitleSummary {
   traits?: TitleTraits;
   /** Titles linked to it — a sequel, a prequel, a spin-off, a side story, another version — and how (`relation`). */
   relations?: (TitleSummary & { relation: string })[];
+  /** The film's budget and its box office worldwide (absent where no source gives them). */
+  money?: { budget?: MoneyFact; revenue?: MoneyFact };
 }
 
 /** The catalog's section a title belongs to: its trait pages are that section's. */
