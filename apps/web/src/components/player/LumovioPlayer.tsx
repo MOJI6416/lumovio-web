@@ -52,6 +52,7 @@ import type { AudioOption, MediaSegment, PreparedPlayback, TrickplayInfo } from 
 import { EndScreen, type EndInfo } from "./EndScreen";
 import { PlayerMenus } from "./PlayerMenus";
 import { type EpisodesInfo, type PlayerPanel, type SourcesInfo, useSignedSeconds } from "./player-parts";
+import { useTimelineFrames } from "./use-frames";
 // The TV shell's view of the player and its panels. Static: a chunk of its own measured +1.7 KB gzip
 // for the site (Turbopack regroups the page's chunks) and +6.7 KB more on the TV.
 import { TvChrome } from "./TvChrome";
@@ -135,6 +136,8 @@ export function LumovioPlayer(props: PlayerProps) {
     : undefined;
   const subtitleMeta = useSubtitles(videoRef, prepared, props.titleId ?? null);
   const look = useSubtitleLook(videoRef, props.titleId ?? null);
+  // A torrent has no frames of its own for the timeline: this device takes them from what it plays.
+  const frames = useTimelineFrames(videoRef, prepared);
   const caps = detectCapabilities();
   const useHlsJs = prepared.type === "hls" && caps.hls === "mse";
   // Text tracks from other origins need CORS mode on the element; only enable it when tracks exist.
@@ -176,7 +179,7 @@ export function LumovioPlayer(props: PlayerProps) {
               {tracks}
             </Video>
           )}
-          <Chrome {...props} {...(remux ?? {})} onAudioChange={picked} subtitleMeta={subtitleMeta} look={look} />
+          <Chrome {...props} {...(remux ?? {})} onAudioChange={picked} subtitleMeta={subtitleMeta} look={look} frames={frames} />
         </Container>
       </VideoPlayer>
     </I18nProvider>
@@ -397,12 +400,18 @@ function useSubtitles(ref: RefObject<HTMLVideoElement | null>, prepared: Prepare
   return meta;
 }
 
-/** One timeline thumbnail cut out of a trickplay sprite sheet, `width` CSS px wide (192 on a TV, 240 on the site). */
-function TrickplayThumb({ tp, time, width = 192 }: { tp: TrickplayInfo; time: number; width?: number }) {
+/** The trickplay frame at `time`: its sprite sheet and place in it; no sheet where the device took no frame. */
+function trickplayAt(tp: TrickplayInfo, time: number) {
   const n = Math.max(0, Math.min(tp.count - 1, Math.floor((time * 1000) / tp.intervalMs)));
   const perSheet = tp.cols * tp.rows;
   const sheet = Math.floor(n / perSheet);
-  const i = n % perSheet;
+  return { url: tp.tileUrl(sheet), i: n % perSheet };
+}
+
+/** One timeline thumbnail cut out of a trickplay sprite sheet, `width` CSS px wide (192 on a TV, 240 on the site); none without a frame there. */
+function TrickplayThumb({ tp, time, width = 192 }: { tp: TrickplayInfo; time: number; width?: number }) {
+  const { url, i } = trickplayAt(tp, time);
+  if (!url) return null;
   const scale = width / tp.width;
   return (
     <div
@@ -411,7 +420,7 @@ function TrickplayThumb({ tp, time, width = 192 }: { tp: TrickplayInfo; time: nu
       style={{
         width: tp.width * scale,
         height: tp.height * scale,
-        backgroundImage: `url("${tp.tileUrl(sheet)}")`,
+        backgroundImage: `url("${url}")`,
         backgroundPosition: `-${(i % tp.cols) * tp.width * scale}px -${Math.floor(i / tp.cols) * tp.height * scale}px`,
         backgroundSize: `${tp.cols * tp.width * scale}px ${tp.rows * tp.height * scale}px`,
       }}
@@ -446,7 +455,7 @@ function scrubSpeed(heldMs: number, duration: number) {
 /** Where the timeline moved by the keys lands, over its knob: the frame there (when the file has them) and the time. */
 function ScrubPreview({ to, duration, tp, width }: { to: number; duration: number; tp: TrickplayInfo | null; width: number }) {
   // Kept inside the bar: half the preview's width from either end.
-  const half = tp ? width / 2 : 40;
+  const half = tp && trickplayAt(tp, to).url ? width / 2 : 40;
   return (
     <span
       aria-hidden
@@ -471,7 +480,7 @@ function ScrubPreview({ to, duration, tp, width }: { to: number; duration: numbe
  * - before the first frame only the poster, the loader and the way out; with autoplay refused, one large Play;
  * - every seek, volume step, mute and the subtitles' key said in the middle of the frame for a moment.
  */
-function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: SubtitleLook }) {
+function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: SubtitleLook; frames: TrickplayInfo | null }) {
   const t = useTranslations("player");
   const tc = useTranslations("common");
   const ts = useTranslations("subtitles");
@@ -1259,7 +1268,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
   }, [showChrome, raised, container, tvNav, subScale, barHeight]);
   // Faded-out controls take no taps: the first tap on a phone shows them instead of pressing an unseen button.
   const hit = showChrome ? "pointer-events-auto" : "pointer-events-none";
-  const tp = props.prepared.trickplay ?? null;
+  const tp = props.prepared.trickplay ?? props.frames;
   // The keys' move drawn by the timeline itself: its fill and knob stand where it will land (they read this variable).
   const scrubFill = scrubTo !== null && duration > 0 ? ({ "--media-slider-fill": `${(scrubTo / duration) * 100}%` } as CSSProperties) : undefined;
   const onSliderMove = (e: PointerEvent<HTMLElement>) => {

@@ -607,6 +607,7 @@ export function torrServerClient(base: string, auth: TsAuth, opts: { connectionI
         durationSec: probe?.format?.duration ? Number(probe.format.duration) : null,
         sizeBytes: file.length || null,
         fileRead: fresh && probe ? { hash: hash.toLowerCase(), file: file.id, probe, torrentTitle: t.title ?? "", torrentSize: t.torrent_size ?? null } : undefined,
+        torrentFile: { hash: hash.toLowerCase(), file: file.id },
         // Dolby Vision without an HDR10 base layer (profile 5) shows wrong colours where it isn't decoded.
         warning: vs?.side_data_list?.some((x) => /dovi|dolby vision/i.test(x.side_data_type ?? "") && x.dv_profile === 5) && !caps.dolbyVision ? "dv5" : undefined,
         externalUrl: externalUrl(hash, file),

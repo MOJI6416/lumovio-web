@@ -36,9 +36,12 @@ export interface MediaSegment {
   end: number;
 }
 
-/** Timeline thumbnails packed into sprite sheets (Jellyfin trickplay). */
+/**
+ * Timeline thumbnails packed into sprite sheets (Jellyfin trickplay), or one frame a sheet taken by this device
+ * (`lib/media/frames.ts`), where a sheet it doesn't have is null.
+ */
 export interface TrickplayInfo {
-  tileUrl: (sheet: number) => string;
+  tileUrl: (sheet: number) => string | null;
   /** Size of one thumbnail in px. */
   width: number;
   height: number;
@@ -107,6 +110,8 @@ export interface PreparedPlayback {
    * name and size on the server — the player shares it with every account (`release-files`).
    */
   fileRead?: { hash: string; file: number; probe: FileProbe; torrentTitle: string; torrentSize: number | null };
+  /** TorrServer: the torrent's file this plays (info hash, file id) — the timeline's frames this device took of it are kept by it. */
+  torrentFile?: { hash: string; file: number };
   /** It plays, but not as it should here: "dv5" — Dolby Vision profile 5 on a browser that doesn't decode it (wrong colours). */
   warning?: "dv5";
   /** Link for VLC/mpv/Infuse (may embed server credentials — never shown in full). */

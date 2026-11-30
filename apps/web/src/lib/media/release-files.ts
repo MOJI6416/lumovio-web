@@ -26,7 +26,8 @@ async function digest(text: string): Promise<string | null> {
   const bytes = new Uint8Array(await subtle.digest("SHA-256", new TextEncoder().encode(text)));
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
-const torrentDigest = (hash: string) => digest(`btih:${hash.toLowerCase()}`);
+/** A torrent as the cache keys it: the SHA-256 of its info hash, never the hash itself. */
+export const torrentDigest = (hash: string) => digest(`btih:${hash.toLowerCase()}`);
 const nameDigest = (title: string) => digest(`name:${nameKey(title)}`);
 
 /**
