@@ -11,11 +11,14 @@ import { Tag } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { Sheet } from "@/components/ui/Dialog";
+import { Slider } from "@/components/ui/Slider";
 import { usePhoneLayout } from "@/components/ui/layers";
 import { audioTrackFacts } from "@/lib/media/explain";
 import { OFFSET_STEP, stepOffset } from "@/lib/media/subs/view";
 import type { PreparedPlayback } from "@/lib/media/types";
-import type { SubtitleLook, SubtitleMeta } from "./LumovioPlayer";
+import type { PlayerView, SubtitleLook, SubtitleMeta } from "./LumovioPlayer";
+import { SLEEP_PRESETS, type SleepControl, sleepLeft } from "./sleep";
+import { MAX_BOOST, SOUND_MODES, type SoundControl } from "./sound";
 import { type EpisodesInfo, EpisodesBody, FORMAT_NAME, focusChoice, InfoBody, type PlayerPanel, ShortcutRows, type SourcesInfo, Surface, useSignedSeconds, useTrackWords } from "./player-parts";
 
 /** The buttons the menus stand over (and give the focus back to). */
@@ -25,7 +28,7 @@ export interface MenuAnchors {
   episodes: RefObject<HTMLButtonElement | null>;
 }
 
-type Level = "root" | "quality" | "speed" | "source" | "info" | "keys";
+type Level = "root" | "quality" | "speed" | "sound" | "sleep" | "source" | "info" | "keys";
 const LEVEL_OF: Partial<Record<PlayerPanel, Level>> = { settings: "root", info: "info", source: "source", help: "keys" };
 
 /**
@@ -52,6 +55,9 @@ export function PlayerMenus({
   subtitleMeta,
   look,
   onExternal,
+  view,
+  sound,
+  sleep,
 }: {
   panel: PlayerPanel;
   onPanel: (p: PlayerPanel) => void;
@@ -70,6 +76,12 @@ export function PlayerMenus({
   look: SubtitleLook;
   /** This file in an app on this device, from this position on the player's stage. */
   onExternal?: (positionSec: number) => void;
+  /** The picture's look on this device (ambient light). */
+  view: PlayerView;
+  /** The sound's shaping and boost, where this browser hands the sound over. */
+  sound: SoundControl;
+  /** The sleep timer. */
+  sleep?: SleepControl;
 }) {
   const t = useTranslations("player");
   const phone = usePhoneLayout();
@@ -114,6 +126,9 @@ export function PlayerMenus({
           hasNext={hasNext}
           hasSegments={hasSegments}
           subtitles={prepared.subtitles.length > 0 || subtitleMeta.size > 0}
+          view={view}
+          sound={sound}
+          sleep={sleep}
           onPickSource={(key) => {
             close();
             sources?.onPick(key, currentTime);
@@ -218,6 +233,57 @@ function SettingRow({ label, value, onOpen }: { label: string; value?: string; o
       <span className="flex-1">{label}</span>
       {value && <span className="max-w-1/2 truncate text-text-2">{value}</span>}
       <ChevronRight aria-hidden className="size-5 shrink-0 text-text-2 rtl:-scale-x-100" />
+    </button>
+  );
+}
+
+/**
+ * The volume up to 200 %: the element's own up to 100 %, the sound's boost above it (what the bar's slider and the keys
+ * show as one value).
+ */
+function SoundVolume({ sound }: { sound: SoundControl }) {
+  const tc = useTranslations("common");
+  const store = usePlayer();
+  const volume = usePlayer((s) => s.volume);
+  const muted = usePlayer((s) => s.muted);
+  const percent = new Intl.NumberFormat(useLocale(), { style: "percent" });
+  const value = (muted ? 0 : volume) * sound.boost;
+  return (
+    <section aria-label={tc("volume")} className="flex flex-col gap-1 px-3 py-2">
+      <div className="flex items-center justify-between text-body">
+        <span className="text-text-1">{tc("volume")}</span>
+        <span className="text-text-2 tabular-nums">{percent.format(value)}</span>
+      </div>
+      <Slider
+        label={tc("volume")}
+        valueText={percent.format(value)}
+        min={0}
+        max={MAX_BOOST}
+        step={0.05}
+        value={value}
+        onValueChange={(v) => {
+          store.setVolume(Math.min(1, v));
+          sound.setBoost(Math.max(1, v));
+          if (muted && v > 0) store.setMuted(false);
+        }}
+      />
+    </section>
+  );
+}
+
+/** A setting that is on or off, switched by the row itself (the menu stays): a check at the end while it is on. */
+function ToggleRow({ label, checked, onToggle }: { label: string; checked: boolean; onToggle: () => void }) {
+  return (
+    <button /* ui-lint-ignore raw-button: a row of the player's settings menu that turns a setting on or off, a menuitemcheckbox */
+      type="button"
+      role="menuitemcheckbox"
+      aria-checked={checked}
+      data-menu-row
+      onClick={onToggle}
+      className={ROW}
+    >
+      <span className="flex-1">{label}</span>
+      <Check aria-hidden className={cn("size-5 shrink-0 text-progress", !checked && "invisible")} />
     </button>
   );
 }
@@ -415,6 +481,9 @@ function SettingsLevel({
   onPickSource,
   onSearch,
   onExternal,
+  view,
+  sound,
+  sleep,
 }: {
   level: Level;
   onLevel: (l: Level) => void;
@@ -428,8 +497,12 @@ function SettingsLevel({
   onPickSource: (key: string) => void;
   onSearch?: () => void;
   onExternal?: () => void;
+  view: PlayerView;
+  sound: SoundControl;
+  sleep?: SleepControl;
 }) {
   const t = useTranslations("player");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const store = usePlayer();
@@ -486,6 +559,40 @@ function SettingsLevel({
         </Choices>
       </>
     );
+  if (level === "sleep" && sleep) {
+    const left = sleepLeft(sleep, tc, t);
+    const end = sleep.episode ? t("sleepEpisode") : t("sleepMovie");
+    const pick = (c: Parameters<SleepControl["set"]>[0]) => {
+      sleep.set(c);
+      onLevel("root");
+    };
+    return (
+      <>
+        {back(t("sleep"))}
+        <Choices label={t("sleep")}>
+          <Choice checked={!sleep.timer} label={t("sleepOff")} onSelect={() => pick(null)} />
+          {SLEEP_PRESETS.map((p) => {
+            const on = sleep.timer?.kind === "minutes" && sleep.timer.preset === p;
+            return <Choice key={p} checked={on} label={p === 60 ? t("sleepHour") : t("sleepMinutes", { count: p })} description={on && left ? t("sleepLeft", { time: left }) : undefined} onSelect={() => pick(p)} />;
+          })}
+          <Choice checked={sleep.timer?.kind === "episode"} label={end} description={sleep.timer?.kind === "episode" && left ? t("sleepLeft", { time: left }) : undefined} onSelect={() => pick("episode")} />
+        </Choices>
+      </>
+    );
+  }
+  if (level === "sound")
+    return (
+      <>
+        {back(t("sound"))}
+        <Choices label={t("sound")}>
+          {SOUND_MODES.map((mode) => (
+            <Choice key={mode} checked={sound.mode === mode} label={t(`sound_${mode}`)} description={mode === "normal" ? undefined : t(`sound_${mode}Text`)} onSelect={() => sound.setMode(mode)} />
+          ))}
+        </Choices>
+        <hr className="mx-3 my-2 h-px border-0 bg-line" />
+        <SoundVolume sound={sound} />
+      </>
+    );
   if (level === "source" && sources)
     return (
       <>
@@ -524,7 +631,7 @@ function SettingsLevel({
       <>
         {back(t("shortcuts"))}
         <div className="px-3 pt-1 pb-2">
-          <ShortcutRows subtitles={subtitles} next={hasNext} segments={hasSegments} />
+          <ShortcutRows subtitles={subtitles} next={hasNext} segments={hasSegments} site />
         </div>
       </>
     );
@@ -532,6 +639,16 @@ function SettingsLevel({
     <div role="menu" aria-label={t("settings")} className="flex flex-col">
       <SettingRow label={t("quality")} value={quality ?? undefined} onOpen={renditions.length > 1 ? () => onLevel("quality") : undefined} />
       <SettingRow label={t("speed")} value={speedName(rate)} onOpen={() => onLevel("speed")} />
+      {sound.available && <SettingRow label={t("sound")} value={t(`sound_${sound.mode}`)} onOpen={() => onLevel("sound")} />}
+      {sleep && (
+        <SettingRow
+          label={t("sleep")}
+          value={!sleep.timer ? t("sleepOff") : sleep.timer.kind === "episode" ? (sleep.episode ? t("sleepEpisode") : t("sleepMovie")) : (sleepLeft(sleep, tc, t) ?? undefined)}
+          onOpen={() => onLevel("sleep")}
+        />
+      )}
+      <ToggleRow label={t("ambient")} checked={view.ambient} onToggle={() => view.setAmbient(!view.ambient)} />
+      <ToggleRow label={t("fill")} checked={view.fill} onToggle={() => view.setFill(!view.fill)} />
       {sources && <SettingRow label={t("source")} value={current ? info.version : undefined} onOpen={() => onLevel("source")} />}
       {onExternal && (
         <button /* ui-lint-ignore raw-button: a row of the player's settings menu that leaves the player for another app */

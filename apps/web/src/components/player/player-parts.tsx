@@ -197,8 +197,8 @@ export function EpisodesBody({ episodes: e, onPick }: { episodes: EpisodesInfo; 
   );
 }
 
-/** Only what works for this video, plus the ways without keys. */
-export function ShortcutRows({ subtitles, next, segments }: { subtitles: boolean; next: boolean; segments: boolean }) {
+/** Only what works for this video, plus the ways without keys (`site`: the site's own — not a TV's). */
+export function ShortcutRows({ subtitles, next, segments, site }: { subtitles: boolean; next: boolean; segments: boolean; site?: boolean }) {
   const t = useTranslations("player");
   const ts = useTranslations("subtitles");
   const one = new Intl.NumberFormat(useLocale(), { maximumFractionDigits: 1 });
@@ -208,6 +208,7 @@ export function ShortcutRows({ subtitles, next, segments }: { subtitles: boolean
     ["↑ ↓", t("keyVolume")],
     ["M", t("keyMute")],
     ["F", t("keyFullscreen")],
+    ...(site ? [["Z", t("keyFill")] as [string, string]] : []),
     ...(subtitles ? [["C", t("keySubtitles")] as [string, string], ["G H", ts("keyTiming", { step: one.format(OFFSET_STEP) })] as [string, string]] : []),
     ...(segments ? [["S", t("keySkip")] as [string, string]] : []),
     ...(next ? [["N", t("nextEpisode")] as [string, string]] : []),
@@ -216,6 +217,7 @@ export function ShortcutRows({ subtitles, next, segments }: { subtitles: boolean
     ["Esc", t("keyEscape")],
     [t("keyDoubleClick"), t("keyFullscreen")],
     [t("keyDoubleTap"), t("keyDoubleTapText")],
+    ...(site ? [[t("keyHold"), t("keyHoldText")] as [string, string]] : []),
   ];
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-body">

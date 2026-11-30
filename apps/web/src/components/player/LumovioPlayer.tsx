@@ -11,8 +11,11 @@ import {
   Captions,
   CaptionsOff,
   Cast,
+  Expand,
   FastForward,
   ListVideo,
+  Lock,
+  LockOpen,
   type LucideIcon,
   Maximize,
   Minimize,
@@ -22,6 +25,7 @@ import {
   RotateCcw,
   RotateCw,
   Settings,
+  Shrink,
   SkipBack,
   SkipForward,
   Volume1,
@@ -50,6 +54,12 @@ import { background } from "@/lib/optional";
 import type { RemuxHandle } from "@/lib/media/remux";
 import type { AudioOption, MediaSegment, PreparedPlayback, TrickplayInfo } from "@/lib/media/types";
 import { EndScreen, type EndInfo } from "./EndScreen";
+import { AmbientLight } from "./ambient";
+import { useMediaSession } from "./media-session";
+import { markAutoStart, pressed, SleepCard, type SleepControl, StillWatchingCard, startEpisode, stillWatchingDue, useSleepTimer } from "./sleep";
+import { MAX_BOOST, useSound } from "./sound";
+import { carryLock, takeLock, useHold, usePinch, useTouchLock } from "./touch";
+import { useDeviceFlag } from "./view-prefs";
 import { PlayerMenus } from "./PlayerMenus";
 import { type EpisodesInfo, type PlayerPanel, type SourcesInfo, useSignedSeconds } from "./player-parts";
 import { useTimelineFrames } from "./use-frames";
@@ -115,9 +125,32 @@ export interface PlayerProps extends PlayerEvents {
   castButton?: (now: { position: number; audio: number | null; pause: () => void }) => ReactNode;
   /** "Play in another app" in the site's settings menu: this file in an app on this device, from this position. */
   onExternal?: (positionSec: number) => void;
+  /**
+   * What the system's media controls show besides the title (the site only): the episode's line where others may see it
+   * — a lock screen, a notification — without the name the profile hides, and the title's poster.
+   */
+  mediaSession?: { line: string | null; artwork: string | null };
+  /**
+   * The stream's server answers with CORS (TorrServer: the rebuild in the browser and its subtitles need it already): the
+   * element loads it in CORS mode, and its sound can be shaped (night, clear dialogue, above 100 %).
+   */
+  corsStream?: boolean;
 }
 
 const VOLUME_KEY = "lumovio.player.volume";
+const AMBIENT_KEY = "lumovio.player.ambient";
+const FILL_KEY = "lumovio.player.fill";
+/** The ambient light on a TV: the shell's player has it only where it costs no frames. */
+const AMBIENT_ON_TV = false;
+
+/** The picture's look on this device, as the site's settings menu changes it. */
+export interface PlayerView {
+  ambient: boolean;
+  setAmbient: (on: boolean) => void;
+  /** The frame fills the screen (the bars cut off) rather than shows whole. */
+  fill: boolean;
+  setFill: (on: boolean) => void;
+}
 
 export function LumovioPlayer(props: PlayerProps) {
   const { prepared } = props;
@@ -140,12 +173,23 @@ export function LumovioPlayer(props: PlayerProps) {
   const frames = useTimelineFrames(videoRef, prepared);
   const caps = detectCapabilities();
   const useHlsJs = prepared.type === "hls" && caps.hls === "mse";
-  // Text tracks from other origins need CORS mode on the element; only enable it when tracks exist.
-  const cors: "anonymous" | undefined = prepared.subtitles.length > 0 ? "anonymous" : undefined;
+  // The device's look of the picture: ambient light in the bars (on unless turned off), the frame filling the screen (the
+  // site's).
+  const tvShell = useTvNavOptional();
+  const [ambient, setAmbient] = useDeviceFlag(AMBIENT_KEY, true);
+  const [fill, setFill] = useDeviceFlag(FILL_KEY, false);
+  const lit = ambient && (!tvShell || AMBIENT_ON_TV);
+  const filled = fill && !tvShell;
+  const view: PlayerView = { ambient, setAmbient, fill, setFill };
+  // Text tracks from other origins need CORS mode on the element; only enable it when tracks exist — or when the server
+  // sends CORS anyway (TorrServer), so the sound can be shaped in the browser.
+  const cors: "anonymous" | undefined = prepared.subtitles.length > 0 || props.corsStream ? "anonymous" : undefined;
   const tracks = prepared.subtitles.map((s) => <track key={s.id} kind={s.kind} src={s.url} srcLang={s.lang} label={s.label} />);
   const common = {
-    // The letterbox around the frame is the video's own black.
-    className: "absolute inset-0 size-full bg-black object-contain",
+    // The letterbox around the frame is the video's own black — or the ambient light under it. A long press on it is the
+    // player's (2×), not the phone's menu.
+    // Two fingers on it are the player's too (fill the screen), not the browser's zoom.
+    className: clsx("absolute inset-0 size-full touch-none [-webkit-touch-callout:none]", filled ? "object-cover" : "object-contain", lit ? "bg-transparent" : "bg-black"),
     playsInline: true,
     autoPlay: true,
     preload: "auto" as const,
@@ -170,6 +214,7 @@ export function LumovioPlayer(props: PlayerProps) {
           data-sub-edge={look.style.edge}
           tabIndex={-1}
         >
+          <AmbientLight on={lit} />
           {useHlsJs ? (
             <HlsJsVideo {...common} ref={videoRef} src={prepared.url}>
               {tracks}
@@ -179,7 +224,7 @@ export function LumovioPlayer(props: PlayerProps) {
               {tracks}
             </Video>
           )}
-          <Chrome {...props} {...(remux ?? {})} onAudioChange={picked} subtitleMeta={subtitleMeta} look={look} frames={frames} />
+          <Chrome {...props} {...(remux ?? {})} onAudioChange={picked} subtitleMeta={subtitleMeta} look={look} frames={frames} view={view} />
         </Container>
       </VideoPlayer>
     </I18nProvider>
@@ -480,7 +525,7 @@ function ScrubPreview({ to, duration, tp, width }: { to: number; duration: numbe
  * - before the first frame only the poster, the loader and the way out; with autoplay refused, one large Play;
  * - every seek, volume step, mute and the subtitles' key said in the middle of the frame for a moment.
  */
-function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: SubtitleLook; frames: TrickplayInfo | null }) {
+function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: SubtitleLook; frames: TrickplayInfo | null; view: PlayerView }) {
   const t = useTranslations("player");
   const tc = useTranslations("common");
   const ts = useTranslations("subtitles");
@@ -726,8 +771,58 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
   const left = duration > 0 ? duration - currentTime : Number.POSITIVE_INFINITY;
   const inCredits = Boolean(outro && currentTime >= outro.start);
   const [nextTotal, setNextTotal] = useState(NEXT_IN);
+
+  // The sleep timer (Settings, the site's and a TV's): it pauses — after so many minutes of playing, or with this
+  // episode's credits (else its end) — and half a minute before, a card offers fifteen minutes more or to turn it off.
+  // A minutes timer goes on to the next episode; "after this episode" lets no countdown start.
+  const titleKey = props.titleId ?? null;
+  const endsAt = outro ? outro.start : duration;
+  const sleep = useSleepTimer({
+    title: titleKey,
+    playing: started && !paused && !ended && !hidden,
+    untilEnd: duration > 0 ? (endsAt - currentTime) / (rate || 1) : null,
+    onFire: () => {
+      void store.pause();
+      setNextCountdown(null);
+      setSlept(true);
+    },
+  });
+  // Paused by the timer, no countdown starts (the end of the file included) until playback goes on.
+  const [slept, setSlept] = useState(false);
   useEffect(() => {
-    if (!props.next || hidden || nextCountdown !== null) return;
+    if (!paused) setSlept(false);
+  }, [paused]);
+  const pauseNow = useRef(() => {});
+  pauseNow.current = () => void store.pause();
+  // "Are you still watching?": three episodes in a row started by the countdown with no press at all, the countdown's
+  // end doesn't start the next one — the player pauses and asks; nothing is prepared (no torrent loads) meanwhile.
+  const episodeKey = props.episodes ? `${props.episodes.season}:${props.episodes.episode}` : null;
+  useState(() => startEpisode(titleKey, episodeKey));
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    if (hidden) return;
+    window.addEventListener("keydown", pressed, true);
+    window.addEventListener("pointerdown", pressed, true);
+    return () => {
+      window.removeEventListener("keydown", pressed, true);
+      window.removeEventListener("pointerdown", pressed, true);
+    };
+  }, [hidden]);
+  const sleepEpisode = sleep.timer?.kind === "episode";
+  const sleepMore = () => sleep.setTimer({ kind: "minutes", preset: 15, leftMs: 15 * 60_000 });
+  // What the menus show and change (Settings → Sleep timer; a TV's Quality and speed).
+  const sleepControl: SleepControl = {
+    timer: sleep.timer,
+    leftSec: sleep.leftSec,
+    episode: Boolean(props.episodes),
+    set: (choice) => {
+      if (choice === null) sleep.setTimer(null);
+      else if (choice === "episode") sleep.setTimer({ kind: "episode" });
+      else sleep.setTimer({ kind: "minutes", preset: choice, leftMs: choice * 60_000 });
+    },
+  };
+  useEffect(() => {
+    if (!props.next || hidden || nextCountdown !== null || sleepEpisode || still || slept) return;
     if (tvNav) {
       if (ended || (!nextDismissed && (left < 25 || inCredits))) setNextCountdown(ended ? 8 : 15);
       return;
@@ -736,12 +831,21 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
     if (n === null) return;
     setNextTotal(n);
     setNextCountdown(n);
-  }, [left, ended, inCredits, props.next, nextCountdown, hidden, tvNav, nextDismissed]);
-  // An open menu holds the countdown (its card steps aside meanwhile), on the site and on a TV.
-  const menuHolds = panel !== "none";
+  }, [left, ended, inCredits, props.next, nextCountdown, hidden, tvNav, nextDismissed, sleepEpisode, still, slept]);
+  // An open menu holds the countdown (its card steps aside meanwhile), on the site and on a TV; so does the sleep timer's
+  // card.
+  const menuHolds = panel !== "none" || sleep.soon !== null;
   useEffect(() => {
     if (nextCountdown === null || !props.next || hidden || menuHolds) return;
     if (nextCountdown <= 0) {
+      if (stillWatchingDue()) {
+        setNextCountdown(null);
+        setNextDismissed(true);
+        setStill(true);
+        pauseNow.current();
+        return;
+      }
+      markAutoStart();
       props.next.go();
       return;
     }
@@ -755,7 +859,8 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
 
   // Skip button for the segment we're in (not for previews / ads, and not when the next-episode card shows).
   const segment: MediaSegment | undefined = segments.find((s) => s.kind !== "preview" && currentTime >= s.start && currentTime < s.end - 1);
-  const showSkip = Boolean(segment) && !(segment?.kind === "outro" && props.next && nextCountdown !== null);
+  const cornerCard = still || sleep.soon !== null;
+  const showSkip = Boolean(segment) && !(segment?.kind === "outro" && props.next && nextCountdown !== null) && !cornerCard;
   const skip = () => {
     if (!segment) return;
     if (segment.kind === "outro" && props.next) props.next.go();
@@ -974,11 +1079,74 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
     return () => window.clearTimeout(id);
   }, [restingNow]);
 
+  // The screen locked against touches (a touch screen's lock in the controls): the controls hidden, every touch only shows
+  // the lock, which takes two presses to open. It stays on the next episode; the end of a film (its choices) opens it.
+  const [locked, setLocked] = useState(() => takeLock(props.titleId ?? null));
+  const [lockUi, setLockUi] = useState<"hidden" | "shown" | "armed">(locked ? "shown" : "hidden");
+  const lockedRef = useRef(locked);
+  lockedRef.current = locked;
+  useEffect(() => () => (lockedRef.current ? carryLock(titleKey) : undefined), [titleKey]);
+  useTouchLock(container instanceof HTMLElement ? container : null, locked, () => setLockUi((u) => (u === "hidden" ? "shown" : u)));
+  useEffect(() => {
+    if (lockUi === "hidden") return;
+    const id = window.setTimeout(() => setLockUi("hidden"), 3000);
+    return () => window.clearTimeout(id);
+  }, [lockUi]);
+  useEffect(() => {
+    if (endShown && locked) setLocked(false);
+  }, [endShown, locked]);
+  const lock = () => {
+    setPanel("none");
+    setLocked(true);
+    setLockUi("shown");
+    store.toggleControls(false);
+  };
+  const pressLock = () => {
+    if (lockUi !== "armed") return setLockUi("armed");
+    setLocked(false);
+    setLockUi("hidden");
+    store.toggleControls(true);
+  };
+
+  // Held on the picture while it plays (a finger, the mouse's button): 2× until it is let go, then the speed it had. Not on
+  // a TV, where a held arrow moves the timeline.
+  const [holding, setHolding] = useState(false);
+  const rateBeforeHold = useRef(1);
+  useHold(container instanceof HTMLElement ? container : null, !tvNav && started && !paused && !ended && !layerOpen && !hidden && !locked, (held) => {
+    if (held) {
+      rateBeforeHold.current = rate || 1;
+      store.setPlaybackRate(2);
+    } else store.setPlaybackRate(rateBeforeHold.current);
+    setHolding(held);
+  });
+
+  // Two fingers spreading on the picture fill the screen with the frame, closing in show it whole (Z on a keyboard, the
+  // row in Settings); said in the middle.
+  const fillTo = (on: boolean) => {
+    props.view.setFill(on);
+    setNoteHint({ icon: on ? Expand : Shrink, text: t(on ? "fill" : "fillWhole"), at: Date.now() });
+  };
+  usePinch(container instanceof HTMLElement ? container : null, !tvNav && started && !layerOpen && !hidden && !locked && !endShown, fillTo);
+
   // A play that never started because the player went (its source opened again) isn't a failure.
   const togglePlay = () =>
     Promise.resolve(paused || ended ? store.play() : store.pause()).catch((e: unknown) => {
       if (!(e instanceof DOMException && e.name === "AbortError")) throw e;
     });
+  // The sound shaped as the device chose (night, clear dialogue, above 100 %), where this browser hands it over. The site's.
+  const sound = useSound(container instanceof HTMLElement ? container : null, props.prepared.type === "hls" && detectCapabilities().hls !== "mse", !tvNav);
+  // The system's media controls (a phone's notification and lock screen, a computer's media keys) do what the player's do.
+  useMediaSession(
+    container instanceof HTMLElement ? container : null,
+    !tvNav && !hidden,
+    { title: props.title, line: props.mediaSession?.line ?? props.subtitle, artwork: props.mediaSession?.artwork ?? props.poster },
+    {
+      play: () => void (paused || ended ? togglePlay() : null),
+      pause: () => void (paused ? null : togglePlay()),
+      seekTo: (s) => void store.seek(duration > 0 ? Math.min(duration - 1, s) : s),
+      next: props.next ? props.next.go : null,
+    },
+  );
   // "Watch on TV": the phone's remote of this viewing on the TV — play/pause and ±10 s, shown on
   // the TV as its own remote's (the controls and the seek's hint). Stopping is the viewing's (WatchView).
   const castControl = useRef<(c: { action: string; delta?: number }) => void>(() => {});
@@ -999,9 +1167,11 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
     return () => window.removeEventListener("lumovio:cast-control", on);
   }, [tvNav, hidden]);
   const percent = new Intl.NumberFormat(locale, { style: "percent" });
+  // The volume the keys step: the element's own, and on above 100 % with the sound's boost where the sound is shaped here.
   const volumeTo = (v: number) => {
-    const to = Math.round(Math.min(1, Math.max(0, v)) * 20) / 20;
-    store.setVolume(to);
+    const to = Math.round(Math.min(sound.available ? MAX_BOOST : 1, Math.max(0, v)) * 20) / 20;
+    store.setVolume(Math.min(1, to));
+    if (sound.available) sound.setBoost(Math.max(1, to));
     if (muted && to > 0) store.setMuted(false);
     setNoteHint({ icon: to === 0 ? VolumeX : to < 0.5 ? Volume1 : Volume2, text: t("volumeHint", { value: percent.format(to) }), at: Date.now() });
   };
@@ -1162,15 +1332,16 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       // The site's volume, mute and subtitles keys (a TV's are the remote's and the Hotkeys below); a slider in focus
       // keeps its own arrows.
-      if (!tvNav && (e.key === "ArrowUp" || e.key === "ArrowDown") && !el?.closest('[role="slider"]')) volumeTo((muted ? 0 : volume) + (e.key === "ArrowUp" ? 0.05 : -0.05));
+      if (!tvNav && (e.key === "ArrowUp" || e.key === "ArrowDown") && !el?.closest('[role="slider"]')) volumeTo((muted ? 0 : volume * (sound.available ? sound.boost : 1)) + (e.key === "ArrowUp" ? 0.05 : -0.05));
       else if (!tvNav && (e.key === "m" || e.key === "M")) {
         store.setMuted(!muted);
-        if (muted) volumeTo(volume || 0.5);
+        if (muted) volumeTo((volume || 0.5) * (sound.available ? sound.boost : 1));
         else setNoteHint({ icon: VolumeX, text: t("mutedHint"), at: Date.now() });
       } else if (!tvNav && (e.key === "c" || e.key === "C") && hasSubtitles) {
         const on = store.toggleSubtitles();
         setNoteHint({ icon: on ? Captions : CaptionsOff, text: t(on ? "subtitlesOnHint" : "subtitlesOffHint"), at: Date.now() });
-      } else if (e.key === "s" || e.key === "S") skip();
+      } else if (!tvNav && (e.key === "z" || e.key === "Z")) fillTo(!props.view.fill);
+      else if (e.key === "s" || e.key === "S") skip();
       else if ((e.key === "n" || e.key === "N") && props.next) props.next.go();
       else if (e.key === "i" || e.key === "I") setPanel("info");
       else if (e.key === "?") setPanel("help");
@@ -1211,7 +1382,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
   const short = useShortScreen();
   const cardOwns = !tvNav && short && Boolean(props.next) && nextCountdown !== null && !hidden && !layerOpen;
   // An open menu stands over its button in the bar (on a TV too): the bar stays while it is open.
-  const showChrome = (controlsVisible || paused || !started || layerOpen || scrubTo !== null) && !endShown && !cardOwns;
+  const showChrome = (controlsVisible || paused || !started || layerOpen || scrubTo !== null) && !endShown && !cardOwns && !locked;
   // Text subtitles move up above the controls while they show, and back down when they fade (readable either way) —
   // to the bottom, or two lines higher when the profile puts them "Higher". On the site the block of controls is taller
   // (the title, the timeline, the buttons; the pause's logo): the cues stand as many lines up as it takes.
@@ -1298,6 +1469,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
     hasSegments: segments.length > 0,
     subtitleMeta: props.subtitleMeta,
     look: props.look,
+    sleep: sleepControl,
   };
 
   const hotkeys = (
@@ -1314,10 +1486,10 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
       <Hotkey keys="f" action="toggleFullscreen" target="document" disabled={off} />
       {tvNav && <Hotkey keys="c" action="toggleSubtitles" target="document" disabled={off || !hasSubtitles} />}
       <Hotkey keys="0-9" action="seekToPercent" target="document" disabled={off} />
-      <Gesture type="tap" action="togglePaused" pointer="mouse" disabled={off} />
-      <Gesture type="doubletap" action="toggleFullscreen" pointer="mouse" region="center" disabled={off} />
-      <Gesture type="doubletap" action="seekStep" value={-10} pointer="touch" region="left" disabled={off} />
-      <Gesture type="doubletap" action="seekStep" value={10} pointer="touch" region="right" disabled={off} />
+      <Gesture type="tap" action="togglePaused" pointer="mouse" disabled={off || locked} />
+      <Gesture type="doubletap" action="toggleFullscreen" pointer="mouse" region="center" disabled={off || locked} />
+      <Gesture type="doubletap" action="seekStep" value={-10} pointer="touch" region="left" disabled={off || locked} />
+      <Gesture type="doubletap" action="seekStep" value={10} pointer="touch" region="right" disabled={off || locked} />
     </>
   );
 
@@ -1358,6 +1530,13 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
             onReplay={replay}
             Thumb={TrickplayThumb}
             panels={panels}
+            card={
+              still && props.next ? (
+                <StillWatchingCard next={props.next.label} tv onContinue={props.next.go} />
+              ) : sleep.soon !== null ? (
+                <SleepCard seconds={sleep.soon} tv onMore={sleepMore} onCancel={() => sleep.setTimer(null)} />
+              ) : null
+            }
           />
         </Controls.Root>
       </PortalContainerContext.Provider>
@@ -1418,10 +1597,12 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
           <Controls.Group className={clsx(hit, "absolute start-4 top-[max(1rem,env(safe-area-inset-top))] md:start-8 md:top-8")}>
             <IconButton icon={ArrowLeft} label={tc("back")} variant="stage" size="lg" onClick={props.onBack} className="[&_svg]:rtl:-scale-x-100" />
           </Controls.Group>
-          {/* "Watch on TV" at the top end, where streaming apps keep it (YouTube, Netflix): the bar stays as it is. */}
-          {props.castButton && started && (
-            <Controls.Group className={clsx(hit, "absolute end-4 top-[max(1rem,env(safe-area-inset-top))] md:end-8 md:top-8")}>
-              {props.castButton({ position: currentTime, audio: props.prepared.audio.find((a) => a.isDefault)?.index ?? null, pause: () => void store.pause() })}
+          {/* "Watch on TV" at the top end, where streaming apps keep it (YouTube, Netflix): the bar stays as it is. A touch
+              screen's lock last, beside it. */}
+          {started && (
+            <Controls.Group className={clsx(hit, "absolute end-4 top-[max(1rem,env(safe-area-inset-top))] flex items-center gap-1 md:end-8 md:top-8")}>
+              {props.castButton?.({ position: currentTime, audio: props.prepared.audio.find((a) => a.isDefault)?.index ?? null, pause: () => void store.pause() })}
+              <IconButton icon={Lock} label={t("lockScreen")} variant="stage" size="lg" onClick={lock} className="hidden pointer-coarse:inline-flex" />
             </Controls.Group>
           )}
 
@@ -1502,6 +1683,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
                       value={muted ? 0 : volume}
                       onValueChange={(v) => {
                         store.setVolume(v);
+                        if (sound.boost > 1) sound.setBoost(1);
                         if (muted) store.setMuted(false);
                       }}
                       className="px-2"
@@ -1544,13 +1726,42 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
           </div>
         )}
 
-        {showSkip && segment && !endShown && !layerOpen && (
+        {locked && lockUi !== "hidden" && (
+          // Locked: a touch shows the lock in the middle; pressed, it asks for a second press, which opens it.
+          <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center">
+            <div data-lock-ui className="flex animate-fade-up flex-col items-center gap-3">
+              <IconButton
+                icon={lockUi === "armed" ? LockOpen : Lock}
+                label={lockUi === "armed" ? t("unlockAgain") : t("unlockScreen")}
+                variant="stage"
+                size="lg"
+                className="pointer-events-auto size-18 [&_svg]:size-9 [&>span]:size-18"
+                onClick={pressLock}
+              />
+              <p role="status" className="rounded-full bg-stage/80 px-4 py-2 text-body font-semibold text-text-1">
+                {lockUi === "armed" ? t("unlockAgain") : t("screenLocked")}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {holding && (
+          // The held picture's speed, at the top in the middle (the frame's middle stays free).
+          <div aria-live="polite" className="pointer-events-none absolute inset-x-0 top-[max(1rem,env(safe-area-inset-top))] grid place-items-center md:top-8">
+            <span className="flex items-center gap-2 rounded-full bg-stage/80 px-4 py-2 text-title font-semibold text-text-1 tabular-nums">
+              <FastForward aria-hidden className="size-5 fill-current" />
+              {`${new Intl.NumberFormat(locale).format(2)}×`}
+            </span>
+          </div>
+        )}
+
+        {showSkip && segment && !endShown && !layerOpen && !locked && (
           <Button variant="secondary" size="lg" icon={FastForward} onClick={skip} className={CORNER} style={corner}>
             {segment.kind === "intro" ? t("skipIntro") : segment.kind === "recap" ? t("skipRecap") : segment.kind === "outro" && props.next ? t("nextEpisode") : t("skipCredits")}
           </Button>
         )}
 
-        {startOver === "show" && !showSkip && nextCountdown === null && !layerOpen && (
+        {startOver === "show" && !showSkip && nextCountdown === null && !layerOpen && !locked && !cornerCard && (
           <Button
             variant="secondary"
             size="lg"
@@ -1566,13 +1777,16 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
           </Button>
         )}
 
-        {props.next && nextCountdown !== null && !hidden && !layerOpen && (
+        {still && props.next && !hidden && <StillWatchingCard next={props.next.label} tv={false} style={corner} onContinue={props.next.go} />}
+        {!still && sleep.soon !== null && !hidden && !layerOpen && <SleepCard seconds={sleep.soon} tv={false} style={corner} onMore={sleepMore} onCancel={() => sleep.setTimer(null)} />}
+
+        {props.next && nextCountdown !== null && !hidden && !layerOpen && !cornerCard && (
           <NextCard next={props.next} seconds={nextCountdown} total={nextTotal} ended={ended} onDismiss={dismissNext} style={corner} />
         )}
 
         {endShown && props.end && <EndScreen end={props.end} title={props.title} logo={props.logo ?? null} backdrop={props.poster} onReplay={replay} onBack={props.onBack} />}
 
-        <PlayerMenus {...panels} anchors={anchors} onExternal={props.onExternal} />
+        <PlayerMenus {...panels} anchors={anchors} onExternal={props.onExternal} view={props.view} sound={sound} />
       </Controls.Root>
     </PortalContainerContext.Provider>
   );

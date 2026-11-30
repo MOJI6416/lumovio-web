@@ -54,6 +54,8 @@ export interface TvChromeProps {
   Thumb: (p: { tp: TrickplayInfo; time: number }) => ReactNode;
   /** The TV's menus, each over its button in the bar (the picture stays as it is). */
   panels: Omit<Parameters<typeof PlayerPanels>[0], "anchors">;
+  /** The sleep timer's card or "Are you still watching?" — in the corner in place of the next episode's. */
+  card?: ReactNode;
 }
 
 /**
@@ -246,13 +248,15 @@ export function TvChrome(v: TvChromeProps) {
         </Button>
       )}
 
-      {v.startOver === "show" && !v.showSkip && v.nextCountdown === null && !menu && (
+      {v.startOver === "show" && !v.showSkip && v.nextCountdown === null && !menu && !v.card && (
         <Button variant="secondary" size="lg" icon={SkipBack} onClick={v.onStartOver} className={CORNER}>
           {t("startOver")}
         </Button>
       )}
 
-      {props.next && v.nextCountdown !== null && !menu && (
+      {!menu && v.card}
+
+      {props.next && v.nextCountdown !== null && !menu && !v.card && (
         <section aria-label={t("nextEpisode")} className="pointer-events-auto absolute bottom-36 end-4 z-10 w-80 animate-fade-up rounded-md border border-line bg-stage/85 p-4 backdrop-blur in-data-[tv=1]:backdrop-blur-none md:end-8">
           <p className="text-body-s font-semibold text-text-2" aria-live="polite">
             {t("nextIn", { seconds: v.nextCountdown })}

@@ -14,6 +14,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { OFFSET_STEP, stepOffset } from "@/lib/media/subs/view";
 import type { PreparedPlayback } from "@/lib/media/types";
 import type { SubtitleLook, SubtitleMeta } from "./LumovioPlayer";
+import { SLEEP_PRESETS, type SleepControl, sleepLeft } from "./sleep";
 import { type EpisodesInfo, EpisodesBody, FORMAT_NAME, InfoBody, type PlayerPanel, ShortcutRows, type SourcesInfo, Surface, useSignedSeconds, useTrackWords } from "./player-parts";
 
 /** The TV bar's buttons the menus stand over (and give the focus back to). */
@@ -48,6 +49,7 @@ export function PlayerPanels({
   hasSegments,
   subtitleMeta,
   look,
+  sleep,
 }: {
   panel: PlayerPanel;
   onPanel: (p: PlayerPanel) => void;
@@ -64,6 +66,8 @@ export function PlayerPanels({
   hasSegments: boolean;
   subtitleMeta?: SubtitleMeta;
   look?: SubtitleLook;
+  /** The sleep timer, a group of its own under the speed. */
+  sleep?: SleepControl;
 }) {
   const t = useTranslations("player");
   const close = () => onPanel("none");
@@ -77,7 +81,7 @@ export function PlayerPanels({
       )}
       {panel === "settings" && (
         <Surface anchor={anchors.settings} label={t("qualityAndSpeed")} onClose={close} over="bar" className="w-100 p-6">
-          <SettingsBody onInfo={() => onPanel("info")} onHelp={() => onPanel("help")} />
+          <SettingsBody onInfo={() => onPanel("info")} onHelp={() => onPanel("help")} sleep={sleep} />
         </Surface>
       )}
       {panel === "info" && (
@@ -270,8 +274,9 @@ function SubtitleLookBody({ look }: { look: SubtitleLook }) {
 }
 
 /** Quality and speed: the stream's real versions (one file is one quality, said so), the speed, playback info, the keys. */
-function SettingsBody({ onInfo, onHelp }: { onInfo: () => void; onHelp: () => void }) {
+function SettingsBody({ onInfo, onHelp, sleep }: { onInfo: () => void; onHelp: () => void; sleep?: SleepControl }) {
   const t = useTranslations("player");
+  const tc = useTranslations("common");
   const number = new Intl.NumberFormat(useLocale(), { maximumFractionDigits: 2 });
   const store = usePlayer();
   const renditions = usePlayer((s) => s.videoRenditionList);
@@ -307,6 +312,7 @@ function SettingsBody({ onInfo, onHelp }: { onInfo: () => void; onHelp: () => vo
         onValueChange={(v) => store.setPlaybackRate(Number(v))}
         options={[0.75, 1, 1.25, 1.5, 2].map((r) => ({ value: String(r), label: r === 1 ? t("normal") : `${number.format(r)}×` }))}
       />
+      {sleep && <SleepGroup sleep={sleep} left={sleepLeft(sleep, tc, t)} />}
       <div className="flex flex-col gap-2">
         <Button variant="secondary" icon={Info} onClick={onInfo}>
           {t("playbackInfo")}
@@ -318,6 +324,25 @@ function SettingsBody({ onInfo, onHelp }: { onInfo: () => void; onHelp: () => vo
         )}
       </div>
     </div>
+  );
+}
+
+/** The sleep timer as a group of the remote's choices: off, 15, 30 minutes, an hour, this episode's (film's) end. */
+function SleepGroup({ sleep, left }: { sleep: SleepControl; left: string | null }) {
+  const t = useTranslations("player");
+  const value = !sleep.timer ? "off" : sleep.timer.kind === "episode" ? "episode" : String(sleep.timer.preset);
+  const note = left ? t("sleepLeft", { time: left }) : undefined;
+  return (
+    <RadioGroup
+      legend={t("sleep")}
+      value={value}
+      onValueChange={(v) => sleep.set(v === "off" ? null : v === "episode" ? "episode" : (Number(v) as (typeof SLEEP_PRESETS)[number]))}
+      options={[
+        { value: "off", label: t("sleepOff") },
+        ...SLEEP_PRESETS.map((p) => ({ value: String(p), label: p === 60 ? t("sleepHour") : t("sleepMinutes", { count: p }), description: value === String(p) ? note : undefined })),
+        { value: "episode", label: sleep.episode ? t("sleepEpisode") : t("sleepMovie"), description: value === "episode" ? note : undefined },
+      ]}
+    />
   );
 }
 

@@ -868,6 +868,10 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
       : t("pickMovieFile");
   const episodeLabel = d.kind === "tv" && season !== null && episode !== null ? t("episodeLabel", { season, episode }) : null;
   const subtitle = episodeLabel ? [episodeLabel, episodeName].filter(Boolean).join(" · ") : d.year ? String(d.year) : null;
+  // The same line where others may see it (a lock screen, a notification): the number only when the profile hides the
+  // names of episodes not yet watched — the one playing is one of them until it is.
+  const thisOpen = season !== null && episode !== null && episodesOpen(watched)(season, episode);
+  const publicLine = episodeLabel && spoilers.names && !thisOpen ? episodeLabel : subtitle;
   const here = watchHref(d, season !== null ? { s: season, e: episode } : {});
   // The dubbing chosen for this viewing goes on to the series' other episodes (their files have the same tracks).
   const epHref = (s: number, e: number) => watchHref(d, { s, e, voice: voiceNow.current });
@@ -1095,6 +1099,8 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
       title={d.title}
       subtitle={subtitle}
       poster={tmdbImage(d.backdropPath, "w1280")}
+      corsStream={active.candidate.provider === "torrserver"}
+      mediaSession={{ line: publicLine, artwork: tmdbImage(d.posterPath, "w500") ?? tmdbImage(d.backdropPath, "w780") }}
       startAt={resumeAt}
       resumed={resumeOverride.current === null && resumeAt > 0}
       onBack={toTitle}
