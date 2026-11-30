@@ -216,33 +216,51 @@ export function preopen(src: FileSource) {
 export const fileStart = async (input: Input, tracks: (InputVideoTrack | InputAudioTrack | null)[]) =>
   Math.max(0, await optional(input.getFirstTimestamp(tracks.filter((t) => t !== null)), 0));
 
-/** Mediabunny reading the file by ranges: the video copied, the audio copied or converted. */
-async function mediabunnySource(mb: Mediabunny, opts: RemuxOptions): Promise<RebuildSource> {
+/**
+ * Mediabunny reading the file by ranges: the video copied, the audio copied or converted. Every run after the first
+ * reads the file through an Input of its own, and the run before stops reading as it starts: a run replaced while it
+ * still looks for its key frame reads on for up to half a minute, and with one Input for all of them the replaced runs
+ * of a few quick seeks took turns with the current one on the file's two connections — a torrent then fetched pieces
+ * for every place passed and the picture waited behind them.
+ */
+export async function mediabunnySource(mb: Mediabunny, opts: RemuxOptions): Promise<RebuildSource> {
   const href = new URL(opts.url, location.href).href;
   const early = opened.get(href);
   opened.delete(href);
-  const { input, videoTrack, audioTracks } = (early ? await optional(early, null) : null) ?? (await openFile(mb, opts));
+  let file = (early ? await optional(early, null) : null) ?? (await openFile(mb, opts));
   let duration: number | null;
   try {
-    duration = opts.durationSec ?? (await input.getDurationFromMetadata());
+    duration = opts.durationSec ?? (await file.input.getDurationFromMetadata());
   } catch (e) {
-    input.dispose();
+    file.input.dispose();
     throw e;
   }
-  const starts = new Map<InputAudioTrack | null, Promise<number>>();
+  const audioCount = file.audioTracks.length;
+  // Where the file's clock starts, by audio track: an answer only a run still current got (a replaced run's reads are
+  // cut off, and its answer would be the fallback, not the file's).
+  const starts = new Map<number, number>();
+  let first = true;
   return {
     duration,
-    audioCount: audioTracks.length,
-    dispose: () => input.dispose(),
+    audioCount,
+    dispose: () => file.input.dispose(),
     async run({ from, audioPosition, isCurrent, newOutput }) {
+      if (!first) {
+        file.input.dispose();
+        const next = await openFile(mb, opts);
+        if (!isCurrent()) {
+          next.input.dispose();
+          return null;
+        }
+        file = next;
+      }
+      first = false;
+      const { input, videoTrack, audioTracks } = file;
       const track = audioTracks[audioPosition] ?? audioTracks[0] ?? null;
       const codec = (track?.codec as string | null | undefined) ?? null;
       // Read alongside the coders: a run from the middle is asked for on the file's own clock.
-      let start = from > 0 ? starts.get(track) : undefined;
-      if (from > 0 && !start) {
-        start = fileStart(input, [videoTrack, track]);
-        starts.set(track, start);
-      }
+      const known = starts.get(audioPosition);
+      const start = from > 0 && known === undefined ? fileStart(input, [videoTrack, track]) : null;
       const route = track ? await remuxAudioRoute(detectCapabilities(), codec) : "copy";
       if (!route) throw new Error(`can't rebuild audio ${codec ?? "unknown"} in this browser`);
       if (!isCurrent()) return null;
@@ -257,6 +275,9 @@ async function mediabunnySource(mb: Mediabunny, opts: RemuxOptions): Promise<Reb
       // 5.0, 6.1 and 7.1 taken down to 5.1 or stereo are remixed here: Mediabunny's remix knows only the usual layouts.
       const own = track && route !== "copy" && channels < track.numberOfChannels && !KNOWN_LAYOUTS.includes(track.numberOfChannels);
       const remix = own ? { process: (s: AudioSample) => remixed(s, channels <= 2 ? 2 : 6), processedNumberOfChannels: channels <= 2 ? 2 : 6 } : { numberOfChannels: channels };
+      const clock = from > 0 ? (known ?? (await start!)) : 0;
+      if (!isCurrent()) return null;
+      if (from > 0) starts.set(audioPosition, clock);
       const output = newOutput(route, codec);
       const c: Conversion = await mb.Conversion.init({
         input,
@@ -270,7 +291,7 @@ async function mediabunnySource(mb: Mediabunny, opts: RemuxOptions): Promise<Reb
             : route === "copy"
               ? {}
               : { codec: route, ...remix, quality: mb.QUALITY_HIGH, ...(route === "opus" ? { sampleRate: 48000 } : {}) },
-        trim: start ? { start: (await start) + from } : undefined,
+        trim: from > 0 ? { start: clock + from } : undefined,
       });
       if (!isCurrent()) {
         await optional(c.cancel(), undefined);
