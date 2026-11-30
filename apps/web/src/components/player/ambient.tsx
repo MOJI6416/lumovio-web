@@ -3,11 +3,31 @@
 import { useContainer } from "@videojs/react";
 import { useEffect, useRef, useState } from "react";
 
-/** The stage drawn this small along its long side (the bars only need colours), every quarter of a second. */
-const LONG_SIDE = 32;
+/**
+ * The stage drawn this large along its long side, every quarter of a second: the bars need only colours, but a canvas much
+ * smaller is kept by the browser in the processor's memory, and drawing a video into it reads the whole frame back from
+ * the graphics chip each time (tens of milliseconds on a TV, its playback stalling); this one stays on the chip.
+ */
+const LONG_SIDE = 256;
 const EVERY_MS = 250;
 /** The part of the frame beside a bar that is stretched over it: its outer tenth. */
 const EDGE = 0.1;
+/**
+ * Whether the canvas blurs what it draws itself (a blur on its few pixels is far cheaper than a CSS blur over the whole
+ * screen, which a TV's chip can't afford); tried on a canvas of its own, which may be read.
+ */
+function canvasBlurs() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 8;
+  const x = c.getContext("2d");
+  if (!x || !("filter" in x)) return false;
+  x.filter = "blur(2px)";
+  x.fillRect(3, 3, 2, 2);
+  return (x.getImageData(0, 0, 1, 1).data[3] ?? 0) > 0;
+}
+/** The canvas' own blur, in its pixels: about as soft as a 40 px blur of the stage. */
+const BLUR = Math.round(LONG_SIDE / 40);
+
 /** 5 % past every edge of the stage: the blur has colour to spread at the screen's edges. */
 const OVERSCAN = "-inset-[5%] size-[110%]"; // ui-lint-ignore arbitrary-space: an overscan in percent of the stage, not a spacing step
 
@@ -24,6 +44,7 @@ export function AmbientLight({ on }: { on: boolean }) {
   const container = useContainer();
   const ref = useRef<HTMLCanvasElement>(null);
   const [lit, setLit] = useState(false);
+  const [blurs] = useState(() => typeof document !== "undefined" && canvasBlurs());
   useEffect(() => {
     const canvas = ref.current;
     const video = container?.querySelector("video");
@@ -45,13 +66,15 @@ export function AmbientLight({ on }: { on: boolean }) {
       }
       // The canvas in the stage's shape; the frame where it stands on the stage, its edges stretched over the bars.
       const [sw, sh] = [video.clientWidth, video.clientHeight];
-      const cw = sw >= sh ? LONG_SIDE : Math.max(8, Math.round((LONG_SIDE * sw) / sh));
-      const ch = sw >= sh ? Math.max(8, Math.round((LONG_SIDE * sh) / sw)) : LONG_SIDE;
+      const cw = sw >= sh ? LONG_SIDE : Math.max(64, Math.round((LONG_SIDE * sw) / sh));
+      const ch = sw >= sh ? Math.max(64, Math.round((LONG_SIDE * sh) / sw)) : LONG_SIDE;
       if (canvas.width !== cw || canvas.height !== ch) {
         canvas.width = cw;
         canvas.height = ch;
         drawn = false;
       }
+      // A resized canvas forgets its state.
+      if (blurs) ctx.filter = `blur(${BLUR}px)`;
       const [vw, vh] = [video.videoWidth, video.videoHeight];
       const scale = Math.min(cw / vw, ch / vh);
       const [w, h] = [vw * scale, vh * scale];
@@ -81,17 +104,17 @@ export function AmbientLight({ on }: { on: boolean }) {
       for (const e of events) video.removeEventListener(e, draw);
       window.removeEventListener("resize", draw);
     };
-  }, [container, on]);
+  }, [container, on, blurs]);
   return (
     // Clipped to the stage: a canvas larger than it would make the player scrollable (a menu's focus moved it sideways).
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <canvas
         ref={ref}
         width={LONG_SIDE}
-        height={18}
+        height={144}
         // A little larger than the stage, strongest beside the frame and fading out towards the screen's edges: light that
         // spills from the picture.
-        className={`absolute ${OVERSCAN} blur-2xl transition-opacity duration-slower ease-slow [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)] ${lit && on ? "opacity-40" : "opacity-0"}`}
+        className={`absolute ${OVERSCAN} ${blurs ? "" : "blur-2xl"} transition-opacity duration-slower ease-slow [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)] ${lit && on ? "opacity-40" : "opacity-0"}`}
       />
     </div>
   );
