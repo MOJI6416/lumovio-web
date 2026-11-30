@@ -57,6 +57,7 @@ export const DOCS_TR: Record<LegalDoc, () => ReactNode> = {
           "Kitaplığınız: listeler, İzlenecekler, Favoriler, puanlar, izleme geçmişi ve oynatma konumları – her profil için ayrı.",
           "Öneriler: bir profilin onlara bildirdikleri (beğeniler, nedeniyle birlikte “İlgilenmiyorum”, “Dikkate alma”, dışarıda bırakılacak türler ve kişiler, ayarlar) ve “Açılan sayfaları kullan” açıkken profilin hangi içerik sayfalarında birkaç saniye kaldığı (içerik ve gün, 180 gün saklanır). Ayarlar → Öneriler bunları gösterir ve tek tek ya da hepsini birden kaldırmanıza olanak tanır; veri dışa aktarımınızda yer alırlar ve profille birlikte silinirler.",
           "Sunucu bağlantıları: sunucu adresi ve bir erişim token’ı, şifrelenmiş olarak saklanır (AES-256-GCM). Video asla sunucularımızdan geçmez. Bağladığınız bir TorrServer’da kendi cihazınızdan sürüm araması yapılabilir (bunu her sunucu için kapatabilirsiniz); sunucularımız aramaları veya sürüm listesini asla görmez. İzlenecekler listenizdeki bir içerik için cihazınız profilinizde yalnızca en iyi sürümün ses dilini, çeviri türünü, dublaj stüdyosunu ve görüntü kalitesini saklar (bağlantılar, dosya özetleri veya tracker’lar olmadan), böylece diğer cihazlarınız da bunu gösterir; bu bilgiler veri dışa aktarımınızda yer alır ve profille birlikte silinir.",
+          "Jenerik süreleri: Bir TorrServer bölümü, sesini veren bir tarayıcıda oynarken (bilgisayarda ve Android’de Chrome veya Edge), oynatıcı jeneriği ve kapanış jeneriğini bulmak için bu cihazda bölümün ilk ve son dakikalarının sesinden hafif bir iz saklar — sesin kendisini değil; iz cihazdan hiç çıkmaz. Bulduğu şey — yalnızca saniye cinsinden başlangıç ve bitiş — torrent hash’inin SHA-256 özeti ve dosya numarasıyla, hesabınız olmadan gönderilir; böylece aynı dosyanın sonraki izleyicisi atlama düğmesini görür.",
           "Güvenlik verileri: tarayıcının kullanıcı aracısı (user-agent), IP adresi ve cihaz türüyle (site, yüklü uygulama veya TV) etkin oturumlar, istek sınırlama sayaçları, yönetici işlemlerinin denetim günlüğü.",
           "Destek talepleri: konu, mesajlarınız ve destek yanıtları, yanıt için e-posta ve — yalnızca “Teknik özet ekle” kutusunu işaretlerseniz — tarayıcınız (user-agent), ekran boyutu, dil, yüklü uygulamanın açık olup olmadığı ve oynatıcının bu tarayıcıdaki son hatası (sunucu adresleri, şifreler ve adlar olmadan; gönderene kadar yalnızca tarayıcınızda kalır). Yanıtlar Resend üzerinden e-postayla gelir; giriş yapmadan kullanılan form Cloudflare Turnstile ile korunabilir. Kapatılan talepler kapatıldıktan 12 ay sonra, bir hesabın talepleri hesapla birlikte silinir.",
           "İçe aktarmalar: yüklediğiniz dosyalar işlenir ve eşleşen satırlar saklanır; bir içe aktarmayı geri alabilirsiniz.",
@@ -79,6 +80,7 @@ export const DOCS_TR: Record<LegalDoc, () => ReactNode> = {
           "Cloudflare – DNS, TLS ve isteklerin aktarılması (proxy).",
           "Resend – işlemsel e-postalar (doğrulama, şifre sıfırlama, isteğe bağlı bildirimler).",
           "TMDB – katalog verileri; istekleri sunucumuz yapar ve kişisel veri içermez.",
+          "TheIntroDB, IntroDB ve AniSkip – bölümlerin jenerik, özet ve kapanış jeneriği süreleri; sunucumuz bunları dizi ve bölüm numarasına göre arka planda kopyalar (IntroDB’den günlük açık veri dosyası); sizinle ilgili hiçbir şey gönderilmez.",
           "MDBList, OMDb, Wikidata, TVmaze ve AniList – içerikler için puanlar ve çapraz bağlantılar ile bölüm yayın saatleri (TVmaze); sunucumuz yalnızca içerik kimliğiyle sorar, kişisel veri göndermez.",
           "fanart.tv – logolar ve arka planlar: sunucumuz içerik kimliğiyle sorar; ardından tarayıcınız görselleri TMDB’de olduğu gibi fanart.tv’nin CDN’inden yükler.",
           "MusicBrainz ve Wikidata – sunucumuzun içerik kimliğiyle sorduğu film müziği albümleri; albüm kapaklarını tarayıcınız Cover Art Archive’dan (archive.org) yükler.",
@@ -120,6 +122,9 @@ export const DOCS_TR: Record<LegalDoc, () => ReactNode> = {
       <P>Lumovio Trakt’ı kullanır ancak Trakt tarafından onaylanmış veya sertifikalandırılmış değildir. Simkl bağlantısı Simkl API’sini kullanır; Lumovio’nun Simkl ile bir bağı yoktur.</P>
       <P>
         Yayın platformlarındaki erişilebilirlik bilgilerini TMDB üzerinden <A href="https://www.justwatch.com">JustWatch</A> sağlar.
+      </P>
+      <P>
+        Jenerik, özet ve kapanış jeneriği süreleri <A href="https://theintrodb.org">TheIntroDB</A>, <A href="https://aniskip.com">AniSkip</A> ve <A href="https://introdb.app">IntroDB</A> kaynaklıdır. Contains data from IntroDB (introdb.app), available under the <A href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</A>.
       </P>
       <P>
         IMDb puanları:{" "}

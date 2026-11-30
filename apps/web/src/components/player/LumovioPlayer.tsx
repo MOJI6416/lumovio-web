@@ -65,6 +65,7 @@ import { useDeviceFlag } from "./view-prefs";
 import { PlayerMenus } from "./PlayerMenus";
 import { type EpisodesInfo, type PlayerPanel, type SourcesInfo, useSignedSeconds } from "./player-parts";
 import { useTimelineFrames } from "./use-frames";
+import { type SkipEpisode, useSkipTimes } from "./use-skip-times";
 // The TV shell's view of the player and its panels. Static: a chunk of its own measured +1.7 KB gzip
 // for the site (Turbopack regroups the page's chunks) and +6.7 KB more on the TV.
 import { TvChrome } from "./TvChrome";
@@ -139,6 +140,11 @@ export interface PlayerProps extends PlayerEvents {
    * element loads it in CORS mode, and its sound can be shaped (night, clear dialogue, above 100 %).
    */
   corsStream?: boolean;
+  /**
+   * The episode this is: where the file's chapters name no intro or credits, the player offers to skip them from what
+   * Lumovio knows of the episode and this file, and what a torrent's file's sound says (`use-skip-times`).
+   */
+  skipEpisode?: SkipEpisode | null;
 }
 
 const VOLUME_KEY = "lumovio.player.volume";
@@ -175,11 +181,13 @@ export function LumovioPlayer(props: PlayerProps) {
   const look = useSubtitleLook(videoRef, props.titleId ?? null);
   // A torrent has no frames of its own for the timeline: this device takes them from what it plays.
   const frames = useTimelineFrames(videoRef, prepared);
+  const tvShell = useTvNavOptional();
+  // Intro, recap and credits: the file's chapters, else what is known of the episode and found in the file's sound.
+  const segments = useSkipTimes(videoRef, prepared, props.skipEpisode ?? null, !tvShell);
   const caps = detectCapabilities();
   const useHlsJs = prepared.type === "hls" && caps.hls === "mse";
   // The device's look of the picture: ambient light in the bars (on unless turned off), the frame filling the screen (the
   // site's).
-  const tvShell = useTvNavOptional();
   const [ambient, setAmbient] = useDeviceFlag(AMBIENT_KEY, true);
   const [fill, setFill] = useDeviceFlag(FILL_KEY, false);
   const lit = ambient && (!tvShell || AMBIENT_ON_TV);
@@ -230,7 +238,7 @@ export function LumovioPlayer(props: PlayerProps) {
               {tracks}
             </Video>
           )}
-          <Chrome {...props} {...(remux ?? {})} onAudioChange={picked} subtitleMeta={subtitleMeta} look={look} frames={frames} view={view} />
+          <Chrome {...props} {...(remux ?? {})} onAudioChange={picked} subtitleMeta={subtitleMeta} look={look} frames={frames} view={view} segments={segments} />
         </Container>
       </VideoPlayer>
     </I18nProvider>
@@ -558,7 +566,7 @@ function ScrubPreview({ to, duration, tp, width }: { to: number; duration: numbe
  * - before the first frame only the poster, the loader and the way out; with autoplay refused, one large Play;
  * - every seek, volume step, mute and the subtitles' key said in the middle of the frame for a moment.
  */
-function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: SubtitleLook; frames: TrickplayInfo | null; view: PlayerView }) {
+function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: SubtitleLook; frames: TrickplayInfo | null; view: PlayerView; segments: MediaSegment[] }) {
   const t = useTranslations("player");
   const tc = useTranslations("common");
   const ts = useTranslations("subtitles");
@@ -607,7 +615,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
   const container = useContainer();
   const startedRef = useRef(false);
   const lastTick = useRef(0);
-  const segments = props.prepared.segments ?? [];
+  const segments = props.segments;
   const outro = segments.find((s) => s.kind === "outro");
   const hidden = Boolean(props.hidden);
   const anchors = { tracks: useRef<HTMLButtonElement>(null), settings: useRef<HTMLButtonElement>(null), episodes: useRef<HTMLButtonElement>(null) };

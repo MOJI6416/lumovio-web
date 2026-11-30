@@ -1,0 +1,91 @@
+import type { ReleaseFileMarks, SkipMark, SkipTimes } from "@lumovio/contracts";
+import { api } from "@/lib/api";
+
+/*
+ * Skip times for a file whose chapters name none (and a Jellyfin or Plex item without segments): what Lumovio keeps of
+ * the episode — open databases' times, copied by its server — and what devices confirmed in this very file. A
+ * database's times are for the cut its contributors timed: a file of another length (a dubbing studio's intro before
+ * the episode moves everything) gets them only once its own sound has placed them (`aligned`).
+ */
+
+/** A file's length that tells it is the database's cut: within two seconds. */
+const SAME_LENGTH = 2;
+
+export async function fetchSkipTimes(q: { title: string; season: number; episode: number; torrent?: string | null; file?: number | null }, signal?: AbortSignal): Promise<SkipTimes | null> {
+  const p = new URLSearchParams({ title: q.title, season: String(q.season), episode: String(q.episode) });
+  if (q.torrent && q.file !== null && q.file !== undefined) {
+    p.set("torrent", q.torrent);
+    p.set("file", String(q.file));
+  }
+  try {
+    return await api<SkipTimes>(`/api/releases/skips?${p}`, { signal });
+  } catch {
+    return null;
+  }
+}
+
+/** Files this device has shared marks of ("<digest>:<file>|<marks>"), the last 300: the same marks go once. */
+const SHARED_KEY = "lumovio.sharedSkips.v1";
+export async function shareMarks(input: ReleaseFileMarks): Promise<void> {
+  const key = `${input.torrent}:${input.file}|${input.marks.map((m) => `${m.kind}${Math.round(m.start)}-${Math.round(m.end)}`).join(",")}`;
+  let list: string[] = [];
+  try {
+    list = JSON.parse(localStorage.getItem(SHARED_KEY) ?? "[]") as string[];
+    if (!Array.isArray(list)) list = [];
+  } catch {
+    list = [];
+  }
+  if (list.includes(key)) return;
+  await api("/api/releases/skips", { method: "POST", json: input });
+  try {
+    localStorage.setItem(SHARED_KEY, JSON.stringify([...list, key].slice(-300)));
+  } catch {
+    /* storage unavailable: sent again next time, and kept once */
+  }
+}
+
+/** The databases' times that fit this file as they are: its length is their cut's. The first database that has some. */
+export function fittingTimes(t: SkipTimes | null, duration: number): SkipMark[] {
+  for (const e of t?.episode ?? []) if (e.durationSec !== null && Math.abs(e.durationSec - duration) <= SAME_LENGTH) return e.marks;
+  return [];
+}
+
+/** A database's cut moved onto a file by more than this (seconds) is another cut. */
+const MAX_SHIFT = 60;
+
+/**
+ * A database's times placed on a file by the intro its sound found (`intro`, in the file's seconds). The sound's intro
+ * starts a few seconds late (each moment's print looks back five seconds) and may end late — the theme's last notes
+ * over the episode's first shot are shared too — so the database's intro, moved by some shift, has to start at most 6 s
+ * before the sound's and end within 16 s before its end. Shifts tried: none (the file is the database's cut), the
+ * difference of the lengths (a studio's intro before the episode), and those that line up the starts or the ends —
+ * none of more than a minute (more is another cut, whose credits wouldn't move with its intro). Then the database's own
+ * intro, recap and credits, moved by it. Null when no database fits.
+ */
+export function alignedTimes(t: SkipTimes | null, intro: SkipMark, duration: number): SkipMark[] | null {
+  for (const e of t?.episode ?? []) {
+    const theirs = e.marks.find((m) => m.kind === "intro");
+    if (!theirs) continue;
+    const shifts = [0, e.durationSec !== null ? duration - e.durationSec : 0, intro.start - theirs.start, intro.end - theirs.end];
+    // A shift is the time the file has more (or less) before the intro: as much as it is longer than the cut, where the
+    // database says the cut's length; a studio's few seconds where it doesn't.
+    const plausible = (k: number) => k === 0 || (e.durationSec !== null ? Math.abs(duration - e.durationSec - k) <= 5 : Math.abs(k) <= 15);
+    const fits = (k: number) =>
+      Math.abs(k) <= MAX_SHIFT &&
+      plausible(k) &&
+      theirs.start + k >= intro.start - 6 && theirs.start + k <= intro.start + 1.5 && theirs.end + k >= intro.end - 16 && theirs.end + k <= intro.end + 2.5;
+    const shift = shifts.filter(fits).sort((x, y) => Math.abs(theirs.start + x - (intro.start - 3)) - Math.abs(theirs.start + y - (intro.start - 3)))[0];
+    if (shift === undefined) continue;
+    return e.marks
+      .map((m) => ({
+        kind: m.kind,
+        // A recap from the cut's very start starts at the file's, whichever way the file is moved.
+        start: Math.max(0, m.start + shift),
+        end: m.kind === "outro" && e.durationSec !== null && m.end >= e.durationSec - 1 ? duration : Math.min(duration, m.end + shift),
+      }))
+      .filter((m) => m.end - m.start >= 3);
+  }
+  return null;
+}
+
+export { asSegments, withKinds } from "./skip-segments";

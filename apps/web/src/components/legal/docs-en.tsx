@@ -44,6 +44,7 @@ export const DOCS_EN: Record<LegalDoc, () => ReactNode> = {
           "Your library: lists, watchlist, favourites, ratings, watch history and playback positions — per profile.",
           "Recommendations: what a profile tells them (likes, “Not interested” with its reason, “Don't use”, genres and people to leave out, the settings) and, while “Use opened pages” is on, which title pages it stayed on for a few seconds (the title and the day, kept 180 days). Settings → Recommendations shows them and removes one or all; they are in your data export and deleted with the profile.",
           "Media server connections: server address and an access token, encrypted at rest (AES-256-GCM). Video never passes through our servers. A TorrServer you connect may be searched for releases from your own device (you can turn this off per server); our servers never see the searches or the release list. For a title in your watchlist, your device keeps with your profile only the best release's audio language, kind of translation, dubbing studio and picture quality (no links, file hashes or trackers), so your other devices show it too; it is in your data export and is deleted with the profile.",
+          "Skip times: while an episode from a TorrServer plays in a browser that hands over its sound (Chrome or Edge on a computer or Android), the player keeps on this device a light print of the sound of its first and last minutes — not the sound itself — to find the intro and credits; the print never leaves the device. What it finds, only the start and end in seconds, is sent with the SHA-256 digest of the torrent's hash and the file's number, without your account, so the next viewer of the same file gets the skip button.",
           "Security data: active sessions with browser user-agent, IP address and the kind of device (the site, the installed app or a TV), rate-limiting counters, an audit log of administrator actions.",
           "Support requests: the topic, your messages and the support’s answers, the e-mail for the answer and — only if you tick “Attach a technical summary” — your browser (user-agent), screen size, language, whether the installed app is open and the player’s last failure in this browser (no server addresses, passwords or titles; until you send it, it stays in your browser only). Answers come by e-mail through Resend; without signing in, the form may be protected by Cloudflare Turnstile. Closed requests are deleted 12 months after closing, an account’s requests together with the account.",
           "Imports: files you upload are parsed and the matched rows stored; you can undo an import.",
@@ -63,6 +64,7 @@ export const DOCS_EN: Record<LegalDoc, () => ReactNode> = {
           "Cloudflare — DNS, TLS and request proxying.",
           "Resend — transactional e-mail (verification, password reset, optional notifications).",
           "TMDB — catalog data; requests are made by our server and contain no personal data.",
+          "TheIntroDB, IntroDB and AniSkip — intro, recap and credits times of episodes, copied by our server in the background by the series' and episode's numbers (IntroDB: its daily open-data file); nothing about you is sent.",
           "MDBList, OMDb, Wikidata, TVmaze and AniList — scores and cross-links for titles, and episode air times (TVmaze); our server asks by title id only, with no personal data.",
           "fanart.tv — logos and backgrounds: our server asks by title id; your browser then loads the images from fanart.tv's CDN, as it does TMDB's.",
           "MusicBrainz and Wikidata — soundtrack albums, asked by our server by title id; album covers load in your browser from the Cover Art Archive (archive.org).",
@@ -101,6 +103,9 @@ export const DOCS_EN: Record<LegalDoc, () => ReactNode> = {
       <P>Lumovio uses Trakt but is not endorsed or certified by Trakt. Linking Simkl uses the Simkl API; Lumovio isn&apos;t affiliated with Simkl.</P>
       <P>
         Streaming availability is provided by <A href="https://www.justwatch.com">JustWatch</A> through TMDB.
+      </P>
+      <P>
+        Intro, recap and credits times come from <A href="https://theintrodb.org">TheIntroDB</A>, <A href="https://aniskip.com">AniSkip</A> and <A href="https://introdb.app">IntroDB</A>. Contains data from IntroDB (introdb.app), available under the <A href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</A>.
       </P>
       <P>
         IMDb scores: Information courtesy of IMDb (<A href="https://www.imdb.com">https://www.imdb.com</A>). Used with permission. They come from IMDb&apos;s ratings dataset, loaded daily

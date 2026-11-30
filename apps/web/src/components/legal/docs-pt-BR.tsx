@@ -57,6 +57,7 @@ export const DOCS_PT_BR: Record<LegalDoc, () => ReactNode> = {
           "Sua biblioteca: listas, Quero assistir, Favoritos, avaliações, histórico e posições de reprodução, por perfil.",
           "Recomendações: o que um perfil informa a elas (Gostei, “Não tenho interesse” com o motivo, “Não considerar”, gêneros e pessoas a deixar de fora, as configurações) e, enquanto “Usar páginas abertas” estiver ativado, em quais páginas de títulos ele ficou por alguns segundos (o título e o dia, guardados por 180 dias). Configurações → Recomendações mostra esses dados e permite remover um ou todos; eles estão na exportação dos seus dados e são excluídos com o perfil.",
           "Conexões com servidores de mídia: endereço do servidor e um token de acesso, criptografados em repouso (AES-256-GCM). O vídeo nunca passa pelos nossos servidores. Um TorrServer que você conectar pode ser usado para buscar releases a partir do seu próprio dispositivo (você pode desativar isso por servidor); nossos servidores nunca veem as buscas nem a lista de releases. Para um título em Quero assistir, seu dispositivo guarda com o seu perfil apenas o idioma do áudio, o tipo de tradução, o estúdio de dublagem e a qualidade de imagem do melhor release (sem links, hashes de arquivos ou trackers), para que seus outros dispositivos também o mostrem; isso está na exportação dos seus dados e é excluído com o perfil.",
+          "Tempos de abertura e créditos: enquanto um episódio de um TorrServer toca em um navegador que entrega o som (Chrome ou Edge no computador e no Android), o player guarda neste dispositivo uma impressão leve do som dos primeiros e últimos minutos — não o som em si — para encontrar a abertura e os créditos; a impressão nunca sai do dispositivo. O que ele encontra — só o início e o fim em segundos — é enviado com o resumo SHA-256 do hash do torrent e o número do arquivo, sem a sua conta, para que o próximo espectador do mesmo arquivo tenha o botão de pular.",
           "Dados de segurança: sessões ativas com o user-agent do navegador, o endereço IP e o tipo de dispositivo (o site, o app instalado ou uma TV), contadores de limite de solicitações e um registro de auditoria das ações dos administradores.",
           "Solicitações ao suporte: o assunto, suas mensagens e as respostas do suporte, o e-mail para a resposta e — só se você marcar “Anexar um resumo técnico” — seu navegador (user-agent), o tamanho da tela, o idioma, se o app instalado está aberto e a última falha do player neste navegador (sem endereços de servidores, senhas ou títulos; até o envio, ela fica apenas no seu navegador). As respostas chegam por e-mail via Resend; sem login, o formulário pode ser protegido pelo Cloudflare Turnstile. Solicitações encerradas são excluídas 12 meses após o encerramento, e as de uma conta, junto com a conta.",
           "Importações: os arquivos que você envia são analisados e as linhas associadas são guardadas; você pode desfazer uma importação.",
@@ -79,6 +80,7 @@ export const DOCS_PT_BR: Record<LegalDoc, () => ReactNode> = {
           "Cloudflare — DNS, TLS e proxy das solicitações.",
           "Resend — e-mail transacional (verificação, redefinição de senha, notificações opcionais).",
           "TMDB — dados do catálogo; as solicitações são feitas pelo nosso servidor e não contêm dados pessoais.",
+          "TheIntroDB, IntroDB e AniSkip — tempos de aberturas, recapitulações e créditos de episódios; nosso servidor os copia em segundo plano pelos números da série e do episódio (do IntroDB, seu arquivo aberto diário); nada sobre você é enviado.",
           "MDBList, OMDb, Wikidata, TVmaze e AniList — notas e links cruzados dos títulos e horários de exibição dos episódios (TVmaze); nosso servidor consulta apenas pelo identificador do título, sem dados pessoais.",
           "fanart.tv — logos e fundos: nosso servidor consulta pelo identificador do título; depois seu navegador carrega as imagens da CDN do fanart.tv, assim como as do TMDB.",
           "MusicBrainz e Wikidata — álbuns de trilhas sonoras, consultados pelo nosso servidor pelo identificador do título; as capas dos álbuns são carregadas no seu navegador a partir do Cover Art Archive (archive.org).",
@@ -120,6 +122,9 @@ export const DOCS_PT_BR: Record<LegalDoc, () => ReactNode> = {
       <P>O Lumovio usa o Trakt, mas não é endossado nem certificado pelo Trakt. A vinculação com o Simkl usa a API do Simkl; o Lumovio não é afiliado ao Simkl.</P>
       <P>
         A disponibilidade em streaming é fornecida pelo <A href="https://www.justwatch.com">JustWatch</A> por meio do TMDB.
+      </P>
+      <P>
+        Os tempos de aberturas, recapitulações e créditos vêm do <A href="https://theintrodb.org">TheIntroDB</A>, do <A href="https://aniskip.com">AniSkip</A> e do <A href="https://introdb.app">IntroDB</A>. Contains data from IntroDB (introdb.app), available under the <A href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</A>.
       </P>
       <P>
         Notas do IMDb:{" "}

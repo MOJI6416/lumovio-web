@@ -1108,6 +1108,7 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
       poster={tmdbImage(d.backdropPath, "w1280")}
       corsStream={active.candidate.provider === "torrserver"}
       onPictureFallback={() => dv5Toast(active.candidate, active.prepared)}
+      skipEpisode={season !== null && episode !== null ? { title: memoryId(d), season, episode, share: !isKids } : null}
       mediaSession={{ line: publicLine, artwork: tmdbImage(d.posterPath, "w500") ?? tmdbImage(d.backdropPath, "w780") }}
       startAt={resumeAt}
       resumed={resumeOverride.current === null && resumeAt > 0}

@@ -59,6 +59,40 @@ export const ReleaseFileLookup = z.object({
 });
 export type ReleaseFileLookup = z.infer<typeof ReleaseFileLookup>;
 
+/** A part of an episode the player offers to skip, in seconds: an intro, a recap or the credits. */
+export const SkipMark = z.object({
+  kind: z.enum(["intro", "recap", "outro"]),
+  start: z.number().min(0).max(36_000),
+  end: z.number().min(0).max(36_000),
+});
+export type SkipMark = z.infer<typeof SkipMark>;
+
+/**
+ * Skip times a device confirmed in one torrent's file — by the file's own sound against another episode's, or a
+ * database's times aligned to it — sent as numbers only: the torrent's digest, the file's index, its length.
+ */
+export const ReleaseFileMarks = z.object({
+  torrent: Digest,
+  file: z.number().int().min(0).max(100_000),
+  durationSec: z.number().min(60).max(36_000),
+  marks: z.array(SkipMark).min(1).max(6),
+});
+export type ReleaseFileMarks = z.infer<typeof ReleaseFileMarks>;
+
+/** The open databases of skip times Lumovio keeps a copy of, by episode. */
+export type SkipSource = "theintrodb" | "introdb" | "aniskip";
+
+/** What Lumovio knows to skip in an episode's file. */
+export interface SkipTimes {
+  /** Confirmed in this very file by a device that played it (null: none has). */
+  file: SkipMark[] | null;
+  /**
+   * The episode's times in open databases, for the cut their contributors watched: `durationSec` is that cut's length
+   * where the database says it — a file of another length (a studio's intro before the episode) is shifted.
+   */
+  episode: { source: SkipSource; durationSec: number | null; marks: SkipMark[] }[];
+}
+
 /** What the pick needs of a release's file. */
 export interface ReleaseFileFacts {
   /** Its audio tracks in the file's order, "<language tag>|<title>" as the player names them ("rus|MVO, LostFilm"). */
