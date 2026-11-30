@@ -5,7 +5,7 @@ import { usePlayer } from "@videojs/react/video";
 import { clsx } from "clsx";
 import { ArrowLeft, Captions, FastForward, Layers, ListVideo, Pause, Play, RotateCcw, RotateCw, Settings2, SkipBack, SkipForward, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { type PointerEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { BrandLoader } from "@/components/ui/BrandMotion";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
@@ -43,6 +43,10 @@ export interface TvChromeProps {
   nextCountdown: number | null;
   onNextCancel: () => void;
   seekHint: { delta: number; at: number } | null;
+  /** The timeline moved by the remote: its fill and knob where it will land, and the preview over the knob. */
+  scrub: { fill: CSSProperties | undefined; preview: ReactNode };
+  /** A pointer (LG's Magic Remote) on the timeline: the remote's move gives way to it. */
+  onSliderDown: () => void;
   offsetHint: number | null;
   togglePlay: () => unknown;
   onPanel: (p: PlayerPanel) => void;
@@ -151,11 +155,14 @@ export function TvChrome(v: TvChromeProps) {
           <TimeSlider.Root
             className="group/ts relative flex h-8 w-full cursor-pointer touch-none items-center rounded-full focus-visible:outline-none"
             data-nav-native
+            data-player-timeline
+            data-scrub={v.scrub.fill ? true : undefined}
             label={t("timeline")}
+            onPointerDown={v.onSliderDown}
             onPointerMove={v.onSliderMove}
             onPointerLeave={v.onSliderLeave}
           >
-            <TimeSlider.Track className="relative h-1 w-full overflow-hidden rounded-full bg-text-1/25 transition-[height] duration-fast ease-fast group-hover/ts:h-1.5 group-focus-within/ts:h-1.5">
+            <TimeSlider.Track className="relative h-1 w-full overflow-hidden rounded-full bg-text-1/25 transition-[height] duration-fast ease-fast group-hover/ts:h-1.5 group-focus-within/ts:h-1.5" style={v.scrub.fill}>
               <TimeSlider.Buffer className="absolute inset-y-0 start-0 w-(--media-slider-buffer) bg-text-1/35" />
               <TimeSlider.Fill className="absolute inset-y-0 start-0 w-(--media-slider-fill) bg-progress" />
             </TimeSlider.Track>
@@ -169,15 +176,22 @@ export function TvChrome(v: TvChromeProps) {
                   style={{ insetInlineStart: `${(s.start / duration) * 100}%`, width: `${((s.end - s.start) / duration) * 100}%` }}
                 />
               ))}
-            {/* The knob is the slider's focus stop: it shows, with the focus ring, while it has the keyboard's focus. */}
-            <TimeSlider.Thumb className="absolute start-(--media-slider-fill) size-4 -translate-x-1/2 scale-0 rounded-full bg-text-1 transition-transform duration-fast ease-fast group-hover/ts:scale-100 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus focus-visible:shadow-(--focus-halo) rtl:translate-x-1/2" />
+            {/* The slider's focus stop is the whole bar, so ↑ from any button of the row lands on it; the knob inside shows,
+                with the focus ring, while the remote is on it or moves it (←/→: LumovioPlayer's keys). */}
+            <TimeSlider.Thumb className="group/knob absolute inset-0 rounded-full focus-visible:outline-none focus-visible:shadow-none" style={v.scrub.fill}>
+              <span
+                aria-hidden
+                className="pointer-events-none absolute start-(--media-slider-fill) top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-text-1 transition-transform duration-fast ease-fast group-hover/ts:scale-100 group-data-scrub/ts:scale-125 group-focus-visible/knob:scale-125 group-focus-visible/knob:ring-3 group-focus-visible/knob:ring-focus group-focus-visible/knob:shadow-(--focus-halo) rtl:translate-x-1/2"
+              />
+            </TimeSlider.Thumb>
             {/* Placed by Vidstack itself (its inline `left`): no shift of its own, or it stands half its width beside the pointer. */}
-            <TimeSlider.Preview className="pointer-events-none absolute bottom-9 flex flex-col items-center opacity-0 group-hover/ts:opacity-100">
+            <TimeSlider.Preview className="pointer-events-none absolute bottom-9 flex flex-col items-center opacity-0 group-hover/ts:opacity-100 group-data-scrub/ts:hidden">
               {tp && v.hoverTime !== null && <v.Thumb tp={tp} time={v.hoverTime} />}
               <span className="rounded-xs bg-stage/85 px-2 py-1 text-caption font-bold tabular-nums">
                 <TimeSlider.Value type="pointer" />
               </span>
             </TimeSlider.Preview>
+            {v.scrub.preview}
           </TimeSlider.Root>
 
           <div className="flex items-center gap-1 md:gap-2">

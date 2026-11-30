@@ -433,6 +433,33 @@ const AWAY_LONG = 30_000;
 const STALL_AFTER_AWAY = 10_000;
 
 /**
+ * How fast a held arrow moves the timeline, in seconds of the video per second held: faster the longer it is held, in
+ * proportion to the length — a 2-hour film 1, then 4, then 12 minutes a second; a 20-minute episode 10 s, 40 s, 2 min.
+ */
+function scrubSpeed(heldMs: number, duration: number) {
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  if (heldMs < 1500) return clamp(duration / 120, 10, 60);
+  if (heldMs < 3500) return clamp(duration / 30, 30, 240);
+  return clamp(duration / 10, 60, 720);
+}
+
+/** Where the timeline moved by the keys lands, over its knob: the frame there (when the file has them) and the time. */
+function ScrubPreview({ to, duration, tp, width }: { to: number; duration: number; tp: TrickplayInfo | null; width: number }) {
+  // Kept inside the bar: half the preview's width from either end.
+  const half = tp ? width / 2 : 40;
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute bottom-10 flex -translate-x-1/2 flex-col items-center rtl:translate-x-1/2"
+      style={{ insetInlineStart: `clamp(${half}px, ${(to / duration) * 100}%, calc(100% - ${half}px))` }}
+    >
+      {tp && <TrickplayThumb tp={tp} time={to} width={width} />}
+      <span className="rounded-xs bg-stage/85 px-2 py-1 text-body-s font-semibold tabular-nums">{formatClock(to)}</span>
+    </span>
+  );
+}
+
+/**
  * The player's controls. The state and the keys are one for the site and the TV; the TV shell draws
  * them as it always has (TvChrome), the site as below:
  * - the frame first: "←" alone at the top, everything else in one block at the bottom over one scrim — the title and
@@ -840,6 +867,64 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
     return () => window.removeEventListener("pointerup", up);
   }, [tvNav]);
 
+  // The timeline moved by the keys (with the focus on it; on a TV also an arrow held over the picture): where playback
+  // will land — the fill, the knob, the time and a frame on the bar — before anything seeks. A press moves it 10 s, a
+  // held arrow faster the longer it is held; one seek once the arrow is let go, so a torrent isn't asked for every step.
+  const [scrubTo, setScrubTo] = useState<number | null>(null);
+  const scrub = useRef<{ to: number; dir: number; heldAt: number; lastAt: number } | null>(null);
+  const scrubTimer = useRef<number | undefined>(undefined);
+  const landScrub = () => {
+    window.clearTimeout(scrubTimer.current);
+    const s = scrub.current;
+    scrub.current = null;
+    if (!s) return;
+    // The bar showed where it lands: no "+10 s" in the middle as well.
+    scrubbing.current = true;
+    window.setTimeout(() => (scrubbing.current = false), 300);
+    void store.seek(s.to);
+    setScrubTo(null);
+  };
+  const cancelScrub = () => {
+    window.clearTimeout(scrubTimer.current);
+    scrub.current = null;
+    setScrubTo(null);
+  };
+  const scrubBy = (forward: boolean, held: boolean) => {
+    const now = performance.now();
+    const dir = forward ? 1 : -1;
+    const was = scrub.current;
+    // A new press, or the other way, starts its own hold from where the last one stopped.
+    const s = was && held && was.dir === dir ? was : { to: was?.to ?? currentTime, dir, heldAt: now, lastAt: now };
+    const step = held ? scrubSpeed(now - s.heldAt, duration) * Math.min(0.25, (now - s.lastAt) / 1000) : 10;
+    s.to = Math.max(0, Math.min(duration - 1, s.to + dir * step));
+    s.lastAt = now;
+    scrub.current = s;
+    setScrubTo(s.to);
+    store.toggleControls(true);
+    // Let go, it lands (the arrow's keyup below); a keyup the page never gets lands it a little later anyway.
+    window.clearTimeout(scrubTimer.current);
+    scrubTimer.current = window.setTimeout(landScrub, 1500);
+  };
+  useEffect(() => () => window.clearTimeout(scrubTimer.current), []);
+  useEffect(() => {
+    if (!hidden) return;
+    window.clearTimeout(scrubTimer.current);
+    scrub.current = null;
+    setScrubTo(null);
+  }, [hidden]);
+  // On a TV ↓ from the timeline goes back to the button ↑ came from (else Play), not to whatever is under the bar's middle.
+  const barButton = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!tvNav || !container) return;
+    const onIn = (e: FocusEvent) => {
+      if (!(e.target as HTMLElement).closest?.("[data-player-timeline]")) return;
+      const from = e.relatedTarget as HTMLElement | null;
+      barButton.current = from?.closest("[data-player-bar]") && !from.closest("[data-player-timeline]") ? from : null;
+    };
+    container.addEventListener("focusin", onIn);
+    return () => container.removeEventListener("focusin", onIn);
+  }, [tvNav, container]);
+
   // A control keeps the remote's focus only while it can be seen: after 6 s without a key (playing, no panel) the bar
   // goes and the focus is back on the picture, where the arrows seek again.
   const lastKey = useRef(0);
@@ -936,6 +1021,44 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
     };
     const down = (e: KeyboardEvent) => {
       lastKey.current = Date.now();
+      // The timeline moved by the keys: ←/→ move where it lands, OK lands there at once, Back or Esc leaves playback
+      // where it is; any other key lands it first and then does its own.
+      const sideways = e.key === "ArrowLeft" || e.key === "ArrowRight";
+      if (scrub.current && !sideways) {
+        if (e.key === "Escape" || (tv && isBackKey(e)) || e.key === "Enter") {
+          if (e.key === "Enter") landScrub();
+          else cancelScrub();
+          stop(e);
+          return;
+        }
+        landScrub();
+      }
+      const onTimeline = !layerOpen && !endShown && Boolean((document.activeElement as HTMLElement | null)?.closest?.("[data-player-timeline]"));
+      if (onTimeline && duration > 0 && !(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)) {
+        if (sideways) {
+          scrubBy((e.key === "ArrowRight") !== (document.documentElement.dir === "rtl"), e.repeat);
+          stop(e);
+          return;
+        }
+        if (e.key === "Enter") {
+          // OK on the timeline plays or pauses, as over the picture.
+          stop(e);
+          if (!e.repeat) void togglePlay();
+          return;
+        }
+        // On a TV ↑ / ↓ leave the timeline (the slider's own ↑ / ↓ would seek): ↑ to what stands above the bar, ↓ back to
+        // the button ↑ came from, else Play.
+        if (tvNav && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+          store.toggleControls(true);
+          stop(e);
+          if (e.key === "ArrowUp") tvNav.move("up");
+          else {
+            const to = barButton.current?.isConnected ? barButton.current : container?.querySelector<HTMLElement>("[data-tv-play]");
+            if (to) tvNav.focus(to);
+          }
+          return;
+        }
+      }
       if (e.key === "Escape" || (tv && isBackKey(e))) {
         if (inList(e.target)) return;
         if (layerOpen) setPanel("none");
@@ -953,13 +1076,21 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
         stop(e);
         return;
       }
-      // The remote over the picture: OK plays or pauses, left/right seek with a hint, up/down bring the
-      // controls with the focus on "Pause"; on a control the arrows move between controls (the shell) and OK presses it.
+      // The remote over the picture: OK plays or pauses, left/right seek 10 s with a hint (held, they move the timeline),
+      // up/down bring the controls with the focus on "Pause"; on a control the arrows move between controls (the shell)
+      // and OK presses it.
       if (tvNav && !layerOpen && !endShown) {
         const onControl = container?.contains(document.activeElement) && document.activeElement !== container;
         if (!onControl) {
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
             const forward = (e.key === "ArrowRight") !== (document.documentElement.dir === "rtl");
+            // Held (or pressed again while a held move waits to land): the timeline's move, shown on the bar.
+            if ((e.repeat || scrub.current) && duration > 0) {
+              setSeekHint(null);
+              scrubBy(forward, e.repeat);
+              stop(e);
+              return;
+            }
             const step = (e.repeat ? 30 : 10) * (forward ? 1 : -1);
             const to = Math.max(0, Math.min(duration > 0 ? duration - 1 : Number.POSITIVE_INFINITY, currentTime + step));
             void store.seek(to);
@@ -983,6 +1114,19 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
           }
         } else if (e.key.startsWith("Arrow")) {
           store.toggleControls(true);
+          // The timeline is a row of its own between the buttons and what stands above the bar ("←", the corner's
+          // skip or next episode): ↑ from below it and ↓ from above it land on it, wherever its knob is.
+          const thumb = container?.querySelector<HTMLElement>("[data-player-timeline] [role=slider]");
+          const active = document.activeElement as HTMLElement;
+          if (thumb && thumb.tabIndex >= 0 && duration > 0 && !active.closest("[data-player-timeline]") && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+            const row = thumb.getBoundingClientRect();
+            const at = active.getBoundingClientRect();
+            if (e.key === "ArrowUp" ? at.top >= row.bottom - 4 : at.bottom <= row.top + 4) {
+              tvNav.focus(thumb);
+              stop(e);
+              return;
+            }
+          }
         }
       }
       // A site menu keeps Tab inside itself; its own rows take the arrows, Space and Enter.
@@ -1034,6 +1178,11 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
     };
     // A button "pressed" by Space on its keyup: the press was the pause above, not a click.
     const up = (e: KeyboardEvent) => {
+      // The arrow let go: the move lands a moment later; another press meanwhile goes on from it.
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && scrub.current) {
+        window.clearTimeout(scrubTimer.current);
+        scrubTimer.current = window.setTimeout(landScrub, 450);
+      }
       if ((e.key === " " || e.code === "Space") && !layerOpen && inPlayer(e.target) && (e.target as HTMLElement).tagName === "BUTTON" && !(e.target as HTMLElement).closest('[role="dialog"]')) e.preventDefault();
     };
     window.addEventListener("keydown", down, true);
@@ -1053,7 +1202,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
   const short = useShortScreen();
   const cardOwns = !tvNav && short && Boolean(props.next) && nextCountdown !== null && !hidden && !layerOpen;
   // An open menu stands over its button in the bar (on a TV too): the bar stays while it is open.
-  const showChrome = (controlsVisible || paused || !started || layerOpen) && !endShown && !cardOwns;
+  const showChrome = (controlsVisible || paused || !started || layerOpen || scrubTo !== null) && !endShown && !cardOwns;
   // Text subtitles move up above the controls while they show, and back down when they fade (readable either way) —
   // to the bottom, or two lines higher when the profile puts them "Higher". On the site the block of controls is taller
   // (the title, the timeline, the buttons; the pause's logo): the cues stand as many lines up as it takes.
@@ -1111,6 +1260,8 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
   // Faded-out controls take no taps: the first tap on a phone shows them instead of pressing an unseen button.
   const hit = showChrome ? "pointer-events-auto" : "pointer-events-none";
   const tp = props.prepared.trickplay ?? null;
+  // The keys' move drawn by the timeline itself: its fill and knob stand where it will land (they read this variable).
+  const scrubFill = scrubTo !== null && duration > 0 ? ({ "--media-slider-fill": `${(scrubTo / duration) * 100}%` } as CSSProperties) : undefined;
   const onSliderMove = (e: PointerEvent<HTMLElement>) => {
     if (duration <= 0) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -1189,7 +1340,9 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
             }}
             nextCountdown={nextCountdown}
             onNextCancel={dismissNext}
-            seekHint={seekHint}
+            seekHint={scrubTo === null ? seekHint : null}
+            scrub={{ fill: scrubFill, preview: scrubTo !== null && duration > 0 ? <ScrubPreview to={scrubTo} duration={duration} tp={tp} width={192} /> : null }}
+            onSliderDown={cancelScrub}
             offsetHint={offsetHint}
             togglePlay={togglePlay}
             onPanel={setPanel}
@@ -1279,11 +1432,16 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
                 <TimeSlider.Root
                   className="group/ts relative flex h-8 min-w-0 flex-1 cursor-pointer touch-none items-center rounded-full focus-visible:outline-none"
                   label={t("timeline")}
-                  onPointerDown={() => (scrubbing.current = true)}
+                  data-player-timeline
+                  data-scrub={scrubTo !== null || undefined}
+                  onPointerDown={() => {
+                    scrubbing.current = true;
+                    cancelScrub();
+                  }}
                   onPointerMove={onSliderMove}
                   onPointerLeave={() => setHoverTime(null)}
                 >
-                  <TimeSlider.Track className="relative h-1 w-full overflow-hidden rounded-full bg-text-1/25 transition-[height] duration-fast ease-fast group-hover/ts:h-1.5 group-focus-within/ts:h-1.5">
+                  <TimeSlider.Track className="relative h-1 w-full overflow-hidden rounded-full bg-text-1/25 transition-[height] duration-fast ease-fast group-hover/ts:h-1.5 group-focus-within/ts:h-1.5" style={scrubFill}>
                     <TimeSlider.Buffer className="absolute inset-y-0 start-0 w-(--media-slider-buffer) bg-text-1/35" />
                     <TimeSlider.Fill className="absolute inset-y-0 start-0 w-(--media-slider-fill) bg-progress" />
                   </TimeSlider.Track>
@@ -1295,15 +1453,20 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
                       .filter((at) => at > 1 && at < duration - 1)
                       .map((at) => <span key={at} aria-hidden className="pointer-events-none absolute top-1/2 h-2 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-stage rtl:translate-x-1/2" style={{ insetInlineStart: `${(at / duration) * 100}%` }} />)}
                   {/* The knob is the slider's focus stop: it shows, with the focus ring, while it has the keyboard's focus. */}
-                  <TimeSlider.Thumb className="absolute start-(--media-slider-fill) size-4 -translate-x-1/2 scale-0 rounded-full bg-text-1 transition-transform duration-fast ease-fast group-hover/ts:scale-100 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus focus-visible:shadow-(--focus-halo) rtl:translate-x-1/2" />
+                  <TimeSlider.Thumb
+                    className="absolute start-(--media-slider-fill) size-4 -translate-x-1/2 scale-0 rounded-full bg-text-1 transition-transform duration-fast ease-fast group-hover/ts:scale-100 group-data-scrub/ts:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-focus focus-visible:shadow-(--focus-halo) rtl:translate-x-1/2"
+                    style={scrubFill}
+                  />
                   {/* Placed by Vidstack itself (its inline `left`: the pointer less half its width, kept inside the bar): no shift of
-                      its own, or the time stands half its width beside the pointer. */}
-                  <TimeSlider.Preview className="pointer-events-none absolute bottom-10 flex flex-col items-center opacity-0 group-hover/ts:opacity-100">
+                      its own, or the time stands half its width beside the pointer. Shown under a mouse, and under a finger
+                      while it drags (a phone has no hover); the keys' move has its own. */}
+                  <TimeSlider.Preview className="pointer-events-none absolute bottom-10 flex flex-col items-center opacity-0 group-hover/ts:opacity-100 group-data-dragging/ts:opacity-100 group-data-scrub/ts:hidden">
                     {tp && hoverTime !== null && <TrickplayThumb tp={tp} time={hoverTime} width={240} />}
                     <span className="rounded-xs bg-stage/85 px-2 py-1 text-body-s font-semibold tabular-nums">
                       <TimeSlider.Value type="pointer" />
                     </span>
                   </TimeSlider.Preview>
+                  {scrubTo !== null && known && <ScrubPreview to={scrubTo} duration={duration} tp={tp} width={240} />}
                 </TimeSlider.Root>
                 <span className="min-w-10 text-end text-body-s font-semibold text-text-2 tabular-nums">{known ? `−${formatClock(leftSec)}` : ""}</span>
               </div>
