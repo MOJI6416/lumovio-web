@@ -8,6 +8,7 @@ import { buttonClass } from "@/components/ui/button-class";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { QueryState } from "@/components/ui/QueryState";
+import { useHydrated } from "@/components/title/hydrated";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useTvs } from "./cast";
@@ -32,6 +33,9 @@ export function RemoteControl() {
   const tn = useTranslations("nav");
   const router = useRouter();
   const q = useTvs({ refetchInterval: 15_000 });
+  // The header asks for the TVs too, so their list may be here before this page hydrates: until hydration ends the
+  // remote draws what the server drew (the loading state), so the two match.
+  const hydrated = useHydrated();
   const [chosen, setChosen] = useState<string | null>(null);
   // Fetched with the TVs, not after them.
   useEffect(() => void loadRemote(), []);
@@ -47,26 +51,35 @@ export function RemoteControl() {
       <h1 className="sr-only">{t("title")}</h1>
       {/* In every state — loading, no TV, a failure — the way out stays at the top. */}
       <IconButton icon={ChevronDown} label={tc("close")} variant="secondary" size="md" onClick={close} className="absolute start-0 top-[max(0.75rem,env(safe-area-inset-top))] z-1" />
-      <QueryState query={q} error={{ title: t("loadError") }} loading={<RemoteSkeleton />} className="relative flex min-h-0 flex-1 flex-col pt-14">
-        {({ devices }) => {
-          if (devices.length === 0)
-            return (
-              <div className="my-auto">
-                <EmptyState
-                  icon={Tv}
-                  title={t("noTvs")}
-                  action={
-                    <Link href="/link" className={buttonClass("primary")}>
-                      {tn("linkDevice")}
-                    </Link>
-                  }
-                />
-              </div>
-            );
-          const tv = devices.find((d) => d.id === chosen) ?? devices.find((d) => d.online) ?? devices[0]!;
-          return <Remote key={tv.id} devices={devices} tv={tv} onChoose={setChosen} onFailed={() => void q.refetch()} />;
-        }}
-      </QueryState>
+      {hydrated ? (
+        <QueryState query={q} error={{ title: t("loadError") }} loading={<RemoteSkeleton />} className="relative flex min-h-0 flex-1 flex-col pt-14">
+          {({ devices }) => {
+            if (devices.length === 0)
+              return (
+                <div className="my-auto">
+                  <EmptyState
+                    icon={Tv}
+                    title={t("noTvs")}
+                    action={
+                      <Link href="/link" className={buttonClass("primary")}>
+                        {tn("linkDevice")}
+                      </Link>
+                    }
+                  />
+                </div>
+              );
+            const tv = devices.find((d) => d.id === chosen) ?? devices.find((d) => d.online) ?? devices[0]!;
+            return <Remote key={tv.id} devices={devices} tv={tv} onChoose={setChosen} onFailed={() => void q.refetch()} />;
+          }}
+        </QueryState>
+      ) : (
+        <div aria-busy="true" className="relative flex min-h-0 flex-1 flex-col pt-14">
+          <span className="sr-only" role="status">
+            {tc("loading")}
+          </span>
+          <RemoteSkeleton />
+        </div>
+      )}
     </div>
   );
 }
