@@ -76,6 +76,8 @@ export interface PlayerEvents {
   onFatal: (message: string, code: number | null, at?: number) => void;
   /** What the line gave this playback (bytes per second, `watchLine`), told once: a file whose size and duration are known. */
   onLine?: (bytesPerSec: number) => void;
+  /** Dolby Vision 5's colours couldn't be corrected here (no WebGL 2, or the device didn't keep up): the picture is the video's own. */
+  onPictureFallback?: () => void;
 }
 
 export interface PlayerProps extends PlayerEvents {
@@ -181,6 +183,8 @@ export function LumovioPlayer(props: PlayerProps) {
   const lit = ambient && (!tvShell || AMBIENT_ON_TV);
   const filled = fill && !tvShell;
   const view: PlayerView = { ambient, setAmbient, fill, setFill };
+  // Dolby Vision 5 without a decoder here: its colours corrected in WebGL — not on a TV, whose chip can't afford it.
+  useDolbyVisionPicture(videoRef, prepared.warning === "dv5" && !tvShell, props.onPictureFallback);
   // Text tracks from other origins need CORS mode on the element; only enable it when tracks exist — or when the server
   // sends CORS anyway (TorrServer), so the sound can be shaped in the browser.
   const cors: "anonymous" | undefined = prepared.subtitles.length > 0 || props.corsStream ? "anonymous" : undefined;
@@ -229,6 +233,32 @@ export function LumovioPlayer(props: PlayerProps) {
       </VideoPlayer>
     </I18nProvider>
   );
+}
+
+/** Draws the video through `lib/media/dv-picture.ts` (loaded only then) while `on`; `onFail` when it can't, or gives up. */
+function useDolbyVisionPicture(ref: RefObject<HTMLVideoElement | null>, on: boolean, onFail: (() => void) | undefined) {
+  const fail = useRef(onFail);
+  useEffect(() => {
+    fail.current = onFail;
+  });
+  useEffect(() => {
+    const video = ref.current;
+    if (!on || !video) return;
+    let picture: { destroy(): void } | null = null;
+    let gone = false;
+    import("@/lib/media/dv-picture").then(
+      (m) => {
+        if (gone) return;
+        picture = m.startDolbyVisionPicture(video, () => fail.current?.());
+        if (!picture) fail.current?.();
+      },
+      () => !gone && fail.current?.(),
+    );
+    return () => {
+      gone = true;
+      picture?.destroy();
+    };
+  }, [ref, on]);
 }
 
 /**

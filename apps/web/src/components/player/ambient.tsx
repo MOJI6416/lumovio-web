@@ -79,15 +79,19 @@ export function AmbientLight({ on }: { on: boolean }) {
       const scale = Math.min(cw / vw, ch / vh);
       const [w, h] = [vw * scale, vh * scale];
       const [x, y] = [(cw - w) / 2, (ch - h) / 2];
+      // A picture drawn in place of the video's own (Dolby Vision 5 with its colours corrected) is the one shown.
+      const picture = container?.querySelector<HTMLCanvasElement>("canvas[data-picture]");
+      const src = picture ?? video;
+      const [pw, ph] = picture ? [picture.width, picture.height] : [vw, vh];
       ctx.globalAlpha = drawn && !still.matches ? 0.35 : 1;
-      ctx.drawImage(video, x, y, w, h);
+      ctx.drawImage(src, x, y, w, h);
       if (y > 0.5) {
-        ctx.drawImage(video, 0, 0, vw, vh * EDGE, x, 0, w, y + 1);
-        ctx.drawImage(video, 0, vh * (1 - EDGE), vw, vh * EDGE, x, y + h - 1, w, ch - y - h + 1);
+        ctx.drawImage(src, 0, 0, pw, ph * EDGE, x, 0, w, y + 1);
+        ctx.drawImage(src, 0, ph * (1 - EDGE), pw, ph * EDGE, x, y + h - 1, w, ch - y - h + 1);
       }
       if (x > 0.5) {
-        ctx.drawImage(video, 0, 0, vw * EDGE, vh, 0, y, x + 1, h);
-        ctx.drawImage(video, vw * (1 - EDGE), 0, vw * EDGE, vh, x + w - 1, y, cw - x - w + 1, h);
+        ctx.drawImage(src, 0, 0, pw * EDGE, ph, 0, y, x + 1, h);
+        ctx.drawImage(src, pw * (1 - EDGE), 0, pw * EDGE, ph, x + w - 1, y, cw - x - w + 1, h);
       }
       drawn = true;
     };

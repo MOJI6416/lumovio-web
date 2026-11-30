@@ -172,7 +172,8 @@ export function timelineFrames(video: HTMLVideoElement, file: { hash: string; fi
     }
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return off();
-    ctx.drawImage(video, 0, 0, w, h);
+    // A picture drawn in place of the video's own (Dolby Vision 5 with its colours corrected) is the one shown.
+    ctx.drawImage(video.parentElement?.querySelector<HTMLCanvasElement>("canvas[data-picture]") ?? video, 0, 0, w, h);
     try {
       canvas.toBlob(
         (blob) => {

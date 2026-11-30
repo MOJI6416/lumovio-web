@@ -429,6 +429,13 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
     [t],
   );
 
+  /** Dolby Vision 5 shows wrong colours here: said with the way to another app. */
+  const dv5Toast = useCallback(
+    (c: Candidate, prepared: PreparedPlayback) =>
+      toast.info(t("dv5Warning"), { action: { label: t("openExternal"), onClick: () => setPhase({ kind: "external", candidate: c, prepared, reason: t("why_dv5") }) } }),
+    [t],
+  );
+
   /** The prepared copy in this viewing's player. */
   const playHere = useCallback(
     (c: Candidate, prepared: PreparedPlayback) => {
@@ -438,11 +445,11 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
       startClock.current = launchSince() ?? performance.now();
       setActive({ candidate: c, prepared });
       setPhase({ kind: "playing" });
-      // Dolby Vision 5 here plays with wrong colours: said at once, with the way to another app.
-      if (prepared.warning === "dv5")
-        toast.info(t("dv5Warning"), { action: { label: t("openExternal"), onClick: () => setPhase({ kind: "external", candidate: c, prepared, reason: t("why_dv5") }) } });
+      // Dolby Vision 5 here plays with wrong colours: said at once on a TV; elsewhere the player corrects them and says
+      // it only when it can't (`onPictureFallback`).
+      if (prepared.warning === "dv5" && tvNav) dv5Toast(c, prepared);
     },
-    [t],
+    [dv5Toast, tvNav],
   );
 
   /**
@@ -1100,6 +1107,7 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
       subtitle={subtitle}
       poster={tmdbImage(d.backdropPath, "w1280")}
       corsStream={active.candidate.provider === "torrserver"}
+      onPictureFallback={() => dv5Toast(active.candidate, active.prepared)}
       mediaSession={{ line: publicLine, artwork: tmdbImage(d.posterPath, "w500") ?? tmdbImage(d.backdropPath, "w780") }}
       startAt={resumeAt}
       resumed={resumeOverride.current === null && resumeAt > 0}
