@@ -1096,6 +1096,7 @@
     "startOver": "Começar do início",
     "swRequired": "Este TorrServer precisa de senha. Seu navegador precisa permitir o assistente offline do Lumovio (service worker) para enviá-la — recarregue a página e tente novamente, ou use um player externo.",
     "cast": "Transmitir",
+    "castFailed": "Não foi possível transmitir",
     "pip": "Picture-in-picture",
     "fullscreen": "Tela cheia",
     "play": "Reproduzir",

@@ -1096,6 +1096,7 @@
     "startOver": "Empezar desde el principio",
     "swRequired": "Este TorrServer necesita contraseña. Tu navegador debe permitir el asistente sin conexión de Lumovio (service worker) para añadirla: recarga la página e inténtalo de nuevo, o usa un reproductor externo.",
     "cast": "Enviar",
+    "castFailed": "No se pudo iniciar el envío",
     "pip": "Imagen en imagen",
     "fullscreen": "Pantalla completa",
     "play": "Reproducir",

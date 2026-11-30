@@ -1096,6 +1096,7 @@
     "startOver": "Start over",
     "swRequired": "This TorrServer needs a password. Your browser must allow Lumovio's offline helper (service worker) to attach it — reload the page and try again, or use an external player.",
     "cast": "Cast",
+    "castFailed": "Couldn't start casting",
     "pip": "Picture in picture",
     "fullscreen": "Fullscreen",
     "play": "Play",

@@ -1096,6 +1096,7 @@
     "startOver": "Od początku",
     "swRequired": "Ten serwer TorrServer wymaga hasła. Przeglądarka musi pozwolić pomocnikowi offline Lumovio (service worker) je dołączyć – odśwież stronę i spróbuj ponownie albo użyj zewnętrznego odtwarzacza.",
     "cast": "Przesyłaj",
+    "castFailed": "Nie udało się rozpocząć przesyłania",
     "pip": "Obraz w obrazie",
     "fullscreen": "Pełny ekran",
     "play": "Odtwórz",

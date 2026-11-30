@@ -1096,6 +1096,7 @@
     "startOver": "Reprendre au début",
     "swRequired": "Ce TorrServer demande un mot de passe. Votre navigateur doit autoriser l’assistant hors ligne de Lumovio (service worker) à l’ajouter – rechargez la page et réessayez, ou utilisez un lecteur externe.",
     "cast": "Caster",
+    "castFailed": "Impossible de caster la vidéo",
     "pip": "Image dans l’image",
     "fullscreen": "Plein écran",
     "play": "Lecture",

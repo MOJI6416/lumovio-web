@@ -1096,6 +1096,7 @@
     "startOver": "Baştan başlat",
     "swRequired": "Bu TorrServer şifre istiyor. Tarayıcınız, şifreyi eklemesi için Lumovio’nun çevrimdışı yardımcısına (service worker) izin vermeli – sayfayı yenileyip tekrar deneyin veya harici bir oynatıcı kullanın.",
     "cast": "Yayınla",
+    "castFailed": "Yayın başlatılamadı",
     "pip": "Resim içinde resim",
     "fullscreen": "Tam ekran",
     "play": "Oynat",

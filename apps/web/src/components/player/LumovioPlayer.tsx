@@ -43,6 +43,7 @@ import { cn } from "@/components/ui/cn";
 import { IconButton } from "@/components/ui/IconButton";
 import { PortalContainerContext } from "@/components/ui/portal";
 import { Slider } from "@/components/ui/Slider";
+import { toast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { formatClock, formatRuntime, formatSize } from "@/lib/format";
 import { detectCapabilities, REMUXABLE_AUDIO } from "@/lib/media/capabilities";
@@ -55,6 +56,7 @@ import type { RemuxHandle } from "@/lib/media/remux";
 import type { AudioOption, MediaSegment, PreparedPlayback, TrickplayInfo } from "@/lib/media/types";
 import { EndScreen, type EndInfo } from "./EndScreen";
 import { AmbientLight } from "./ambient";
+import { castable } from "./cast";
 import { useMediaSession } from "./media-session";
 import { markAutoStart, pressed, SleepCard, type SleepControl, StillWatchingCard, startEpisode, stillWatchingDue, useSleepTimer } from "./sleep";
 import { MAX_BOOST, useSound } from "./sound";
@@ -580,6 +582,13 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
   const pipAvail = usePlayer((s) => s.pictureInPictureAvailability);
   const isPip = usePlayer((s) => s.isPictureInPicture);
   const castAvail = usePlayer((s) => s.remotePlaybackAvailability);
+  const canCast = castable(props.prepared, detectCapabilities().hls === "native");
+  const cast = () =>
+    store.promptRemotePlayback().catch((e: unknown) => {
+      // Closing the device list is no failure.
+      if (e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "AbortError")) return;
+      toast.error(t("castFailed"));
+    });
   const subtitlesShowing = usePlayer((s) => s.subtitlesShowing);
   const [nextCountdown, setNextCountdown] = useState<number | null>(null);
   // "Watch the credits" (or ×): no countdown again until the file ends.
@@ -1738,7 +1747,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
                     onClick={() => setPanel((p) => (p === "none" || p === "tracks" || p === "episodes" ? "settings" : "none"))}
                   />
                   {pipAvail === "available" && <Control icon={PictureInPicture2} label={isPip ? t("exitPip") : t("pip")} onClick={() => (isPip ? store.exitPictureInPicture() : store.requestPictureInPicture())} />}
-                  {castAvail === "available" && <Control icon={Cast} label={t("cast")} onClick={() => store.promptRemotePlayback()} />}
+                  {castAvail === "available" && canCast && <Control icon={Cast} label={t("cast")} onClick={cast} />}
                   <Control icon={isFullscreen ? Minimize : Maximize} label={isFullscreen ? t("exitFullscreen") : t("fullscreen")} onClick={() => (isFullscreen ? store.exitFullscreen() : fullscreen(() => store.requestFullscreen()))} />
                 </div>
               </div>

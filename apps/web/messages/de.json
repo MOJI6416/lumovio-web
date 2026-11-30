@@ -1096,6 +1096,7 @@
     "startOver": "Von Anfang an",
     "swRequired": "Dieser TorrServer braucht ein Passwort. Dein Browser muss den Offline-Helfer von Lumovio (Service Worker) zulassen, damit er es mitsendet – lade die Seite neu und versuche es erneut oder nutze einen externen Player.",
     "cast": "Streamen",
+    "castFailed": "Streamen konnte nicht gestartet werden",
     "pip": "Bild-in-Bild",
     "fullscreen": "Vollbild",
     "play": "Abspielen",
