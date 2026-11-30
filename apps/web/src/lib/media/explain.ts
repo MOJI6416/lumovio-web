@@ -62,7 +62,8 @@ export function playbackReasons(note: string | null | undefined): PlaybackReason
     else if (/^no Media Source Extensions$/i.test(part)) out.push({ kind: "noMse", value: null });
     else if (named) {
       const value = named[2]!.trim();
-      out.push({ kind: named[1]!.toLowerCase() as "container" | "video" | "audio", value: value === "unknown" ? null : value.toUpperCase().replace(/(\d+)-BIT$/, "$1-bit") });
+      // "10-bit" with a non-breaking hyphen: a narrow card doesn't break it into "10-" and "bit".
+      out.push({ kind: named[1]!.toLowerCase() as "container" | "video" | "audio", value: value === "unknown" ? null : value.toUpperCase().replace(/(\d+)-BIT$/, "$1‑bit") });
     } else if (!out.some((r) => r.kind === "other")) out.push({ kind: "other", value: null });
   }
   return out;

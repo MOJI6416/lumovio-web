@@ -241,6 +241,7 @@ function tracks(b: Uint8Array, start: number, end: number): Stream[] {
     let channels = 1;
     let pcmDepth = 0;
     let dvProfile: number | null = null;
+    let dvLevel: number | null = null;
     for (const c of children(b, entry.data, entry.data + entry.size!)) {
       const n = c.size!;
       if (c.id === ID.TrackNumber) number = uint(b, c.data, n);
@@ -270,7 +271,10 @@ function tracks(b: Uint8Array, start: number, end: number): Stream[] {
           if (m.id === ID.BlockAddIDType) kind = uint(b, m.data, m.size!);
           else if (m.id === ID.BlockAddIDExtraData) extra = b.subarray(m.data, m.data + m.size!);
         }
-        if (DOVI.has(kind) && extra && extra.length >= 4) dvProfile = extra[2]! >> 1;
+        if (DOVI.has(kind) && extra && extra.length >= 4) {
+          dvProfile = extra[2]! >> 1;
+          dvLevel = ((extra[2]! & 1) << 5) | (extra[3]! >> 3);
+        }
       }
     }
     // What ffprobe would leave out or number otherwise: only ffprobe's answer keeps its stream numbers.
@@ -285,7 +289,7 @@ function tracks(b: Uint8Array, start: number, end: number): Stream[] {
       if (!codec || !width || !height) throw new Unnamed();
       const depth = bitDepth(codec, priv) ?? (bitsPerChannel || 8);
       Object.assign(s, { codec_type: "video", codec_name: codec, width, height, bits_per_raw_sample: String(depth) });
-      if (dvProfile !== null) s.side_data_list = [{ side_data_type: "DOVI configuration record", dv_profile: dvProfile }];
+      if (dvProfile !== null) s.side_data_list = [{ side_data_type: "DOVI configuration record", dv_profile: dvProfile, dv_level: dvLevel ?? undefined }];
     } else if (type === 2) {
       const codec = audioCodec(codecId, priv, pcmDepth);
       if (!codec) throw new Unnamed();

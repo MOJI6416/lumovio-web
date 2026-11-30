@@ -1,4 +1,5 @@
 import type { LibraryIndexEntry, PlaybackMethod, ProviderKind, ServerHistory } from "@lumovio/contracts";
+import type { DolbyVisionConfig } from "./codecs/dolby-vision";
 import type { AudioRoute } from "./playback-choice";
 import type { VoiceWish } from "./releases";
 import type { FileProbe } from "./torrserver";
@@ -76,8 +77,9 @@ export interface PreparedPlayback {
   /**
    * For "remux": the server's own address and sign-in, which the engine sends itself — not through the service worker
    * that `url` needs for a password (a phone may have none; in Firefox its long streams failed). Never shown or logged.
+   * `dolbyVision`: the MP4 says Dolby Vision 5 (`codecs/dolby-vision.ts`), where Media Source decodes it.
    */
-  remuxSource?: { url: string; headers: Record<string, string>; targetAddressSpace?: "loopback" | "local" };
+  remuxSource?: { url: string; headers: Record<string, string>; targetAddressSpace?: "loopback" | "local"; dolbyVision?: DolbyVisionConfig };
   /**
    * Subtitles the browser can't read itself (`lib/media/subs/engine.ts`): `file` — the video file read by ranges
    * for its own tracks (a Matroska file whose probe lists text or PGS subtitles), with the server's sign-in like

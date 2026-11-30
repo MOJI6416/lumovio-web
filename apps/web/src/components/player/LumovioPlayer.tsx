@@ -256,6 +256,7 @@ function useRemux(ref: RefObject<HTMLVideoElement | null>, prepared: PreparedPla
           url: prepared.remuxSource?.url ?? prepared.url,
           headers: prepared.remuxSource?.headers,
           targetAddressSpace: prepared.remuxSource?.targetAddressSpace,
+          dolbyVision: prepared.remuxSource?.dolbyVision,
           audioPosition: position,
           startAt: start.current,
           durationSec: prepared.durationSec,

@@ -127,11 +127,11 @@ describe("a Matroska file's probe from its head", () => {
     expect(p?.streams?.map((s) => s.disposition?.default)).toEqual([1, 1, 1]);
   });
 
-  it("gives Dolby Vision's profile from the track's block addition mapping", async () => {
-    const dovi = el(M.BlockAdditionMapping, u(M.BlockAddIDType, 0x64766343), el(M.BlockAddIDExtraData, [1, 0, (5 << 1) | 0, 0x10, 0, 0, 0, 0]));
+  it("gives Dolby Vision's profile and level from the track's block addition mapping", async () => {
+    const dovi = el(M.BlockAdditionMapping, u(M.BlockAddIDType, 0x64766343), el(M.BlockAddIDExtraData, [1, 0, (5 << 1) | (6 >> 5), ((6 & 31) << 3) | 0b101, 0, 0, 0, 0]));
     const b = mkv(info(100), el(M.Tracks, video("V_MPEGH/ISO/HEVC", dovi), audio(2, "A_EAC3")));
     const p = await matroskaProbe(reader(b).read, b.length);
-    expect(p?.streams?.[0]?.side_data_list).toEqual([{ side_data_type: "DOVI configuration record", dv_profile: 5 }]);
+    expect(p?.streams?.[0]?.side_data_list).toEqual([{ side_data_type: "DOVI configuration record", dv_profile: 5, dv_level: 6 }]);
   });
 
   it("lists chapters as ffprobe does: one without an end runs to the next, the last to the file's end", async () => {

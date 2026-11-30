@@ -1,4 +1,4 @@
-import { canRemuxInBrowser, detectCapabilities } from "./capabilities";
+import { canRemuxInBrowser, detectCapabilities, uhd10DecodesNow } from "./capabilities";
 import { optional } from "../optional";
 import { joinUrl, MediaNetError, mediaFetch, targetAddressSpace } from "./net";
 import { profileTrack, type VoiceWish, voiceTrack } from "./releases";
@@ -338,7 +338,7 @@ export interface FileProbe {
     pix_fmt?: string;
     width?: number;
     height?: number;
-    side_data_list?: { side_data_type?: string; dv_profile?: number }[];
+    side_data_list?: { side_data_type?: string; dv_profile?: number; dv_level?: number }[];
     color_transfer?: string;
     channels?: number;
   }[];
@@ -521,7 +521,14 @@ export function torrServerClient(base: string, auth: TsAuth, opts: { connectionI
       // `rebuild`: the plain stream already failed to start in this browser (the player asks once).
       // Loaded only now: pages that show copies (home, titles) load this module but never prepare a playback.
       const { choosePlayback } = await import("./playback-choice");
-      let how = await choosePlayback(caps, file0, { otherTrack: otherTrack || Boolean(choice.rebuild), noBridge });
+      // Dolby Vision without an HDR10 base layer: where Media Source decodes it, rebuilt so the MP4 says Dolby Vision —
+      // as a plain stream or a plain rebuild the decoder takes it for HEVC and shows it green and purple.
+      const dv5 = vs?.side_data_list?.some((x) => x.dv_profile === 5) ? (await import("./codecs/dolby-vision")).dolbyVision5(vs) : null;
+      const dvRebuild = dv5 && caps.mseDolbyVision ? dv5 : null;
+      // 4K HEVC in 10 bits: some TVs' browsers say they decode it and fail every frame — tried on a frame once here.
+      if (/hevc|h265/.test(file0.videoCodec ?? "") && ((file0.width ?? 0) > 1920 || (file0.height ?? 0) > 1088) && bitDepth > 8 && uhd10DecodesNow() === null)
+        await optional(import("./uhd10-check").then((m) => m.checkUhd10()), null);
+      let how = await choosePlayback(caps, file0, { otherTrack: otherTrack || Boolean(choice.rebuild) || Boolean(dvRebuild), noBridge });
       // An old AVI: played here only if this device decodes it fast enough, measured on the file's first seconds.
       if (how.path === "legacy") {
         const { probeLegacy } = await import("./legacy");
@@ -573,7 +580,7 @@ export function torrServerClient(base: string, auth: TsAuth, opts: { connectionI
         remuxRoute: route,
         remuxEngine: legacy ? "legacy" : undefined,
         // The engine fetches the server itself, with the password: no service worker in between.
-        remuxSource: remux ? raw : undefined,
+        remuxSource: remux ? { ...raw, dolbyVision: (!legacy && dvRebuild) || undefined } : undefined,
         subtitleSources,
         mime: null,
         method: legacy ? "transcode" : remux ? "remux" : verdict.ok ? "direct" : "external",
@@ -608,8 +615,9 @@ export function torrServerClient(base: string, auth: TsAuth, opts: { connectionI
         sizeBytes: file.length || null,
         fileRead: fresh && probe ? { hash: hash.toLowerCase(), file: file.id, probe, torrentTitle: t.title ?? "", torrentSize: t.torrent_size ?? null } : undefined,
         torrentFile: { hash: hash.toLowerCase(), file: file.id },
-        // Dolby Vision without an HDR10 base layer (profile 5) shows wrong colours where it isn't decoded.
-        warning: vs?.side_data_list?.some((x) => /dovi|dolby vision/i.test(x.side_data_type ?? "") && x.dv_profile === 5) && !caps.dolbyVision ? "dv5" : undefined,
+        // Dolby Vision without an HDR10 base layer (profile 5) shows wrong colours where it isn't decoded: a rebuild
+        // decodes it only when it says Dolby Vision.
+        warning: dv5 && !(remux ? dvRebuild : caps.dolbyVision) ? "dv5" : undefined,
         externalUrl: externalUrl(hash, file),
         incompatibility: verdict.ok ? null : verdict.reason,
         stats: async () => {

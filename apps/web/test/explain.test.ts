@@ -5,7 +5,8 @@ describe("playbackReasons", () => {
   it("reads the engines' notes as facts, never as text to show", () => {
     expect(playbackReasons("container avi")).toEqual([{ kind: "container", value: "AVI" }]);
     expect(playbackReasons("audio dts")).toEqual([{ kind: "audio", value: "DTS" }]);
-    expect(playbackReasons("video hevc 10-bit")).toEqual([{ kind: "video", value: "HEVC 10-bit" }]);
+    expect(playbackReasons("video hevc 10-bit")).toEqual([{ kind: "video", value: "HEVC 10‑bit" }]);
+    expect(playbackReasons("video hevc 4K 10-bit")).toEqual([{ kind: "video", value: "HEVC 4K 10‑bit" }]);
     expect(playbackReasons("audio ac3 → AAC in the browser")).toEqual([{ kind: "audioToAac", value: "AC3" }]);
     expect(playbackReasons("audio eac3 → Opus in the browser")).toEqual([{ kind: "audioToOpus", value: "EAC3" }]);
     // An iPhone without Media Source: the container and the missing rebuild, both said.

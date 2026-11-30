@@ -52,6 +52,42 @@ describe("HEVC this device doesn't decode", () => {
     expect(caps.canRemuxInBrowser(phone, { ...file, width: 1920, height: 800 }).ok).toBe(true);
   });
 
+  it("4K in 10 bits where a decoded frame failed and 4K in 8 bits plays (a TV's WebView): said why, kept a month", async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("window", {});
+    vi.stubGlobal("navigator", { userAgent: "tv" });
+    vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) });
+    const caps = await import("../src/lib/media/capabilities");
+    const tv: PlaybackCapabilities = { ...phone, video: { ...phone.video, hevc10: true }, platform: "chromium/android" };
+    const file = { container: "matroska,webm", videoCodec: "hevc", audioCodec: "aac", width: 3840, height: 1600 };
+    expect(caps.uhd10DecodesNow()).toBeNull();
+    expect(caps.canRemuxInBrowser(tv, { ...file, bitDepth: 10 }).ok).toBe(true);
+    let told = 0;
+    caps.onUhdSmooth(() => told++);
+    caps.rememberUhd10(false);
+    expect(told).toBe(1);
+    expect(caps.canRemuxInBrowser(tv, { ...file, bitDepth: 10 })).toEqual({ ok: false, reason: "video hevc 4K 10-bit" });
+    expect(caps.canDirectPlay(tv, { ...file, bitDepth: 10 })).toEqual({ ok: false, reason: "video hevc 4K 10-bit" });
+    expect(caps.canRemuxInBrowser(tv, { ...file, bitDepth: 8 }).ok).toBe(true);
+    expect(caps.canRemuxInBrowser(tv, { ...file, bitDepth: 10, width: 1920, height: 1080 }).ok).toBe(true);
+    // Read again on the next page: a refusal holds 30 days, then the clip is tried again.
+    vi.resetModules();
+    expect((await import("../src/lib/media/capabilities")).uhd10DecodesNow()).toBe(false);
+    const saved = JSON.parse(store.get("lumovio.uhd-hevc10")!);
+    store.set("lumovio.uhd-hevc10", JSON.stringify({ ...saved, at: Date.now() - 31 * 86_400_000 }));
+    vi.resetModules();
+    expect((await import("../src/lib/media/capabilities")).uhd10DecodesNow()).toBeNull();
+  });
+
+  it("ranks 4K in 10 bits or HDR after what plays where only 4K in 8 bits decodes", () => {
+    const device: ReleasePrefs["device"] = { hevc: true, hdr: false, uhd: false, dolbyVision: false, hevc10: true, uhdDecodes: true, uhd10Decodes: false };
+    expect(fitOf(parseRelease("Dune: Part Two (2024) WEB-DL 2160p HEVC HDR10"), device)).toBe("poor");
+    expect(fitOf(parseRelease("Dune: Part Two (2024) WEB-DL [H.265/2160p] [4K, 10-bit]"), device)).toBe("poor");
+    expect(fitOf(parseRelease("Dune: Part Two (2024) WEB-DL [H.265/2160p] [4K, SDR, 8-bit]"), device)).toBe("ok");
+    expect(fitOf(parseRelease("Frieren [WEB-DL 1080p HEVC 10-bit]"), device)).toBe("ok");
+    expect(fitOf(parseRelease("Dune: Part Two (2024) WEB-DL 2160p HEVC HDR10"), { ...device, uhd10Decodes: null })).toBe("ok");
+  });
+
   it("ranks after what plays: 4K and 10-bit HEVC count as not playing here, in Best too", () => {
     const device: ReleasePrefs["device"] = { hevc: true, hdr: false, uhd: false, dolbyVision: false, uhdSmooth: false, hevc10: false, uhdDecodes: false };
     expect(fitOf(parseRelease("Dune: Part Two (2024) WEB-DL [H.265/2160p] [4K, SDR, 8-bit]"), device)).toBe("poor");

@@ -19,6 +19,8 @@ export interface PlaybackCapabilities {
   hdr: boolean;
   /** Dolby Vision without an HDR10 base layer (profile 5) decodes here; elsewhere it shows wrong colours. */
   dolbyVision: boolean;
+  /** Media Source takes Dolby Vision 5 in MP4 (`dvh1`): the rebuild then says so in the MP4, and the decoder shows its colours. */
+  mseDolbyVision?: boolean;
   maxHeight: number;
   pip: boolean;
   platform: string;
@@ -65,7 +67,10 @@ export function detectCapabilities(): PlaybackCapabilities {
   cached = {
     video: {
       h264: can('video/mp4; codecs="avc1.640028"'),
-      h264High10: can('video/mp4; codecs="avc1.6e0028"'),
+      // Android decodes H.264 with the device's own decoders, and they don't take High 10, yet Media Source says yes to
+      // it: the first frame then fails to decode (Android TV's WebView). Such a file goes to another app, or a media
+      // server converts it, instead of an error.
+      h264High10: can('video/mp4; codecs="avc1.6e0028"') && !/Android/.test(ua),
       hevc: can('video/mp4; codecs="hvc1.1.6.L120.90"') || can('video/mp4; codecs="hev1.1.6.L120.90"'),
       hevc10: can('video/mp4; codecs="hvc1.2.4.L120.90"') || can('video/mp4; codecs="hev1.2.4.L120.90"'),
       av1: can('video/mp4; codecs="av01.0.08M.08"'),
@@ -104,6 +109,7 @@ export function detectCapabilities(): PlaybackCapabilities {
     },
     hdr: typeof matchMedia === "function" && matchMedia("(dynamic-range: high)").matches,
     dolbyVision: can('video/mp4; codecs="dvh1.05.06"') || can('video/mp4; codecs="dvhe.05.06"'),
+    mseDolbyVision: mseCan('video/mp4; codecs="dvh1.05.06"'),
     maxHeight: screenPictureHeight(window.screen.width, window.screen.height, window.devicePixelRatio || 1) >= 1440 ? 2160 : 1080,
     pip: "pictureInPictureEnabled" in document && Boolean(document.pictureInPictureEnabled),
     platform: `${chromium ? "chromium" : safari ? "safari" : /Firefox\//.test(ua) ? "firefox" : "other"}/${/Android/.test(ua) ? "android" : /iPhone|iPad/.test(ua) ? "ios" : /Windows/.test(ua) ? "windows" : /Mac OS/.test(ua) ? "macos" : /Tizen|Web0S|SmartTV/.test(ua) ? "tv" : "other"}`,
@@ -186,6 +192,39 @@ async function probeUhd() {
   for (const l of smoothListeners) l();
 }
 
+/*
+ * Whether 4K HEVC Main 10 (nearly every 4K release, HDR or not) decodes here. MediaCapabilities and Media Source say yes
+ * on Android TVs whose WebView then fails every such frame, while 4K in 8 bits and 1080p in 10 bits play: so it is
+ * found out by decoding a one-frame clip when such a file is first prepared (`uhd10-check.ts`). Kept per browser
+ * version, a refusal for 30 days (asked again after that, in case a WebView update fixed it). null: not known.
+ */
+const UHD10_KEY = "lumovio.uhd-hevc10";
+let uhd10: boolean | null | undefined;
+
+export function uhd10DecodesNow(): boolean | null {
+  if (uhd10 !== undefined) return uhd10;
+  if (typeof window === "undefined") return null;
+  uhd10 = null;
+  try {
+    const saved = JSON.parse(localStorage.getItem(UHD10_KEY) ?? "null") as { ua: string; decodes: boolean; at: number } | null;
+    if (saved && saved.ua === navigator.userAgent && (saved.decodes || Date.now() - saved.at < 30 * 86_400_000)) uhd10 = saved.decodes;
+  } catch {
+    // No storage: asked again on this page.
+  }
+  return uhd10;
+}
+
+/** Keeps the clip's answer and tells `onUhdSmooth` listeners (release search ranks with it). */
+export function rememberUhd10(decodes: boolean) {
+  uhd10 = decodes;
+  try {
+    localStorage.setItem(UHD10_KEY, JSON.stringify({ ua: navigator.userAgent, decodes, at: Date.now() }));
+  } catch {
+    // Kept for this page only.
+  }
+  for (const l of smoothListeners) l();
+}
+
 export type CompatVerdict = { ok: true } | { ok: false; reason: string };
 
 export interface MediaFileFacts {
@@ -251,7 +290,8 @@ export function canDirectPlay(caps: PlaybackCapabilities, file: MediaFileFacts):
 
 const isHevc = (v: string) => v.includes("hevc") || v.includes("h265");
 /** HEVC past 1080p on a device whose browser refuses 4K HEVC but takes 1080p (`uhdDecodesNow`). */
-const hevcTooBig = (v: string, file: MediaFileFacts) => isHevc(v) && ((file.width ?? 0) > 1920 || (file.height ?? 0) > 1088) && uhdDecodesNow() === false;
+const hevcTooBig = (v: string, file: MediaFileFacts) =>
+  isHevc(v) && ((file.width ?? 0) > 1920 || (file.height ?? 0) > 1088) && (uhdDecodesNow() === false || (Boolean(file.bitDepth && file.bitDepth > 8) && uhd10DecodesNow() === false));
 
 function videoPlayable(caps: PlaybackCapabilities, v: string, file: MediaFileFacts): boolean {
   const deep = Boolean(file.bitDepth && file.bitDepth > 8);
@@ -265,7 +305,7 @@ function videoPlayable(caps: PlaybackCapabilities, v: string, file: MediaFileFac
 }
 
 const videoReason = (caps: PlaybackCapabilities, v: string, file: MediaFileFacts) =>
-  `video ${v || "unknown"}${caps.video.hevc && hevcTooBig(v, file) ? " 4K" : file.bitDepth && file.bitDepth > 8 ? ` ${file.bitDepth}-bit` : ""}`;
+  `video ${v || "unknown"}${caps.video.hevc && hevcTooBig(v, file) ? (uhdDecodesNow() === false ? " 4K" : ` 4K ${file.bitDepth}-bit`) : file.bitDepth && file.bitDepth > 8 ? ` ${file.bitDepth}-bit` : ""}`;
 
 /** Containers the rebuild reads (Mediabunny): Matroska/WebM, MP4/MOV and MPEG-TS (also Blu-ray's M2TS). Not AVI or WMV. */
 const REMUX_CONTAINERS = new Set(["mkv", "webm", "mp4", "mov", "ts"]);

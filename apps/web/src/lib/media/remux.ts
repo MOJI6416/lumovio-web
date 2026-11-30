@@ -10,6 +10,7 @@ import type {
 import { background, optional } from "../optional";
 import { detectCapabilities, mediaSourceClass } from "./capabilities";
 import { KNOWN_LAYOUTS, nameTrueHdTracks, enableWasmDecoders, remixed } from "./codecs/audio";
+import { type DolbyVisionConfig, dolbyVisionMime, holdsMoov, withDolbyVision } from "./codecs/dolby-vision";
 import { cutWithinGroups, startsAtKeyFrame } from "./codecs/fragments";
 import { keyAtRecoveryPoints } from "./codecs/h264";
 import { keyLookupFromCues } from "./codecs/matroska";
@@ -78,6 +79,8 @@ export interface RemuxOptions {
   headers?: Record<string, string>;
   /** Local Network Access for a server on this network (`net.ts`), as the other requests to it say. */
   targetAddressSpace?: "loopback" | "local";
+  /** The video is Dolby Vision 5: the MP4 says so where Media Source takes it (`codecs/dolby-vision.ts`). */
+  dolbyVision?: DolbyVisionConfig;
   audioPosition: number;
   startAt: number;
   durationSec: number | null;
@@ -448,6 +451,10 @@ export async function startEngine(video: HTMLVideoElement, opts: RemuxOptions, o
   const writer = (mine: number, from: number, output: { getMimeType(): Promise<string> }, route: AudioRoute, codec: string | null) => {
     let first = true;
     let placed = false;
+    // Dolby Vision for this run: the type says it from the first write (the ftyp alone), the moov gets the record in
+    // its own write; a moov it can't go into plays as plain HEVC (the type changes back).
+    let dolbyVision: string | null | undefined;
+    let moov = false;
     // Resolved when this run is replaced or the engine goes: the output's type is known only with a first packet of
     // every track, and a run stopped before that would wait for it for ever — and keep its own stopping waiting.
     const replaced = new Promise<null>((resolve) => {
@@ -459,7 +466,21 @@ export async function startEngine(video: HTMLVideoElement, opts: RemuxOptions, o
         if (mine !== gen) return;
         const named = await Promise.race([output.getMimeType(), replaced]);
         if (named === null || mine !== gen) return;
-        const type = compatibleMime(named, (t) => MS.isTypeSupported(t));
+        let type = compatibleMime(named, (t) => MS.isTypeSupported(t));
+        let data = chunk.data;
+        if (opts.dolbyVision) {
+          if (dolbyVision === undefined) {
+            const dv = dolbyVisionMime(type, opts.dolbyVision);
+            dolbyVision = dv && MS.isTypeSupported(dv) ? dv : null;
+          }
+          if (dolbyVision && !moov && holdsMoov(data)) {
+            moov = true;
+            const patched = withDolbyVision(data, opts.dolbyVision);
+            if (patched) data = patched;
+            else dolbyVision = null;
+          }
+          if (dolbyVision) type = dolbyVision;
+        }
         if (!sb) {
           sb = ms.addSourceBuffer(type);
           mime = type;
@@ -486,7 +507,7 @@ export async function startEngine(video: HTMLVideoElement, opts: RemuxOptions, o
           sb.timestampOffset = from;
         }
         await waitForRoom(mine, from);
-        await append(chunk.data, mine);
+        await append(data, mine);
         if (mine === gen) appended = mine;
         // Start position: only once there's media there, or the seek would restart the conversion. Once: a step back
         // from there while the run still fills is the viewer's, not to be undone by the next fragment.

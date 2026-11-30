@@ -67,7 +67,7 @@ export interface ReleasePrefs {
    * not known, which changes nothing); decodes AV1, HEVC in 10 bits (`hevc10`), 4K HEVC at all (`uhdDecodesNow`) —
    * left out or null: not known.
    */
-  device: { hevc: boolean; hdr: boolean; uhd: boolean; dolbyVision: boolean; uhdSmooth?: boolean | null; av1?: boolean; hevc10?: boolean; uhdDecodes?: boolean | null };
+  device: { hevc: boolean; hdr: boolean; uhd: boolean; dolbyVision: boolean; uhdSmooth?: boolean | null; av1?: boolean; hevc10?: boolean; uhdDecodes?: boolean | null; uhd10Decodes?: boolean | null };
   /** Trackers whose torrents this device's TorrServer couldn't add lately (`tracker-adds`): their releases come after. */
   failingTrackers?: ReadonlySet<string>;
   /**
@@ -121,7 +121,7 @@ export function pictureKey(info: Pick<ReleaseInfo, "resolution" | "hdrFormats" |
 /**
  * Whether this device plays the picture, as far as the name tells: "poor" when it shows it can't
  * (HEVC or AV1 without a decoder, 10-bit HEVC where it decodes 8 bits only, 4K HEVC — or 4K naming no codec — where it
- * doesn't decode 4K, Dolby Vision alone without support), "unknown" for 4K that names no codec on a device without HEVC
+ * doesn't decode 4K, or 4K in 10 bits or HDR where it decodes 4K in 8 bits only, Dolby Vision alone without support), "unknown" for 4K that names no codec on a device without HEVC
  * (most 4K is HEVC). The file itself is checked only when it is prepared.
  */
 export type Fit = "ok" | "unknown" | "poor";
@@ -130,6 +130,7 @@ export function fitOf(info: ReleaseInfo, device: ReleasePrefs["device"]): Fit {
   if (info.codec === "hevc" && !device.hevc) return "poor";
   if (info.codec === "hevc" && info.tenBit && device.hevc10 === false) return "poor";
   if (info.resolution === 2160 && (info.codec === "hevc" || info.codec === null) && device.uhdDecodes === false) return "poor";
+  if (info.resolution === 2160 && (info.codec === "hevc" || info.codec === null) && (info.tenBit || info.hdrFormats.length > 0) && device.uhd10Decodes === false) return "poor";
   if (info.codec === "av1" && device.av1 === false) return "poor";
   if (rangeOf(info) === "dv" && !device.dolbyVision) return "poor";
   if (info.resolution === 2160 && info.codec === null && !device.hevc) return "unknown";
