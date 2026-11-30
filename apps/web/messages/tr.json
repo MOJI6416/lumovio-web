@@ -2658,7 +2658,14 @@
     "pad": "Dokunmatik yüzey: hareket için kaydırın, OK için dokunun",
     "text": "Metin",
     "nowPlaying": "şu an oynatılıyor",
-    "playKey": "Oynat/duraklat"
+    "playKey": "Oynat/duraklat",
+    "voice": "Ses",
+    "listening": "Dinleniyor…",
+    "micDenied": "Mikrofona erişim yok. Tarayıcı ayarlarından izin verin.",
+    "voiceFailed": "Hiçbir şey algılanamadı. Tekrar deneyin.",
+    "jogHint": "Sarmak için daire çizin",
+    "stopKey": "Durdur",
+    "wheel": "Sarma halkası: hareket için daire çizin, yanlar 10 saniye, orta oynat veya duraklat"
   },
   "cast": {
     "button": "TV’de izle",

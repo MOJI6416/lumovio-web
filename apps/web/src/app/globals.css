@@ -620,6 +620,15 @@
   }
 }
 
+/* A page that is a screen of its own (the TV remote, `data-own-screen`): no header, tab bar or footer around it, and
+ * no room kept for the tab bar. Outside the layers, so it wins over the shell's utilities. */
+body:has([data-own-screen]) :is(header:has(~ #main), #main ~ footer, #main ~ nav) {
+  display: none;
+}
+body:has([data-own-screen]) div:has(> #main) {
+  padding-bottom: 0;
+}
+
 /* A new backdrop of the TV's spotlight (tvui/media/Spotlight): opacity only, nothing to lay out again. */
 .animate-fade-in {
   animation: fade-in var(--dur-slow) var(--ease-base) both;

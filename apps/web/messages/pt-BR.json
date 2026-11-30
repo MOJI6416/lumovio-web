@@ -2658,7 +2658,14 @@
     "pad": "Superfície de toque: deslize para mover, toque para OK",
     "text": "Texto",
     "nowPlaying": "reproduzindo agora",
-    "playKey": "Play/pausa"
+    "playKey": "Play/pausa",
+    "voice": "Voz",
+    "listening": "Ouvindo…",
+    "micDenied": "Sem acesso ao microfone. Permita nas configurações do navegador.",
+    "voiceFailed": "Nada foi reconhecido. Tente novamente.",
+    "jogHint": "Gire em círculo para avançar ou voltar",
+    "stopKey": "Parar",
+    "wheel": "Anel de avanço: gire em círculo para mover, nas laterais 10 segundos, no centro reproduzir ou pausar"
   },
   "cast": {
     "button": "Assistir na TV",

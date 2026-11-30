@@ -2658,7 +2658,14 @@
     "pad": "Touch-Fläche: wischen zum Bewegen, tippen für OK",
     "text": "Text",
     "nowPlaying": "läuft gerade",
-    "playKey": "Play/Pause"
+    "playKey": "Play/Pause",
+    "voice": "Spracheingabe",
+    "listening": "Höre zu…",
+    "micDenied": "Kein Zugriff aufs Mikrofon. Erlaube es in den Browsereinstellungen.",
+    "voiceFailed": "Nichts erkannt. Versuch es erneut.",
+    "jogHint": "Im Kreis wischen zum Spulen",
+    "stopKey": "Stoppen",
+    "wheel": "Spulring: im Kreis wischen zum Spulen, seitlich 10 Sekunden, in der Mitte Wiedergabe oder Pause"
   },
   "cast": {
     "button": "Auf dem Fernseher ansehen",

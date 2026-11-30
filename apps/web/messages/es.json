@@ -2658,7 +2658,14 @@
     "pad": "Superficie táctil: desliza para moverte, toca para OK",
     "text": "Texto",
     "nowPlaying": "reproduciéndose",
-    "playKey": "Play/pausa"
+    "playKey": "Play/pausa",
+    "voice": "Voz",
+    "listening": "Escuchando…",
+    "micDenied": "Sin acceso al micrófono. Permítelo en los ajustes del navegador.",
+    "voiceFailed": "No se reconoció nada. Inténtalo de nuevo.",
+    "jogHint": "Gira en círculo para avanzar o retroceder",
+    "stopKey": "Detener",
+    "wheel": "Anillo de avance: gira en círculo para moverte, a los lados 10 segundos, en el centro reproducir o pausar"
   },
   "cast": {
     "button": "Ver en la TV",

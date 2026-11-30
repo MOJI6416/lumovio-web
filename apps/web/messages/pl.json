@@ -2658,7 +2658,14 @@
     "pad": "Panel dotykowy: przesuń, by się poruszać, dotknij, by OK",
     "text": "Tekst",
     "nowPlaying": "teraz leci",
-    "playKey": "Start/pauza"
+    "playKey": "Start/pauza",
+    "voice": "Głos",
+    "listening": "Słucham…",
+    "micDenied": "Brak dostępu do mikrofonu. Zezwól na niego w ustawieniach przeglądarki.",
+    "voiceFailed": "Nic nie rozpoznano. Spróbuj ponownie.",
+    "jogHint": "Kręć po okręgu, by przewijać",
+    "stopKey": "Zatrzymaj",
+    "wheel": "Pierścień przewijania: kręć po okręgu, by przewijać, po bokach 10 sekund, w środku odtwórz lub wstrzymaj"
   },
   "cast": {
     "button": "Oglądaj na telewizorze",

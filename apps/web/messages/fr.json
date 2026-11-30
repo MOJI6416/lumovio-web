@@ -2658,7 +2658,14 @@
     "pad": "Surface tactile : balayez pour vous déplacer, touchez pour OK",
     "text": "Texte",
     "nowPlaying": "en lecture",
-    "playKey": "Lecture/pause"
+    "playKey": "Lecture/pause",
+    "voice": "Voix",
+    "listening": "Écoute…",
+    "micDenied": "Pas d’accès au micro. Autorisez-le dans les réglages du navigateur.",
+    "voiceFailed": "Rien n’a été reconnu. Réessayez.",
+    "jogHint": "Tournez en cercle pour avancer ou reculer",
+    "stopKey": "Arrêter",
+    "wheel": "Anneau de lecture : tournez en cercle pour vous déplacer, sur les côtés 10 secondes, au centre lecture ou pause"
   },
   "cast": {
     "button": "Regarder sur la TV",

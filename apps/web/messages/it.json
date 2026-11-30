@@ -2658,7 +2658,14 @@
     "pad": "Superficie touch: scorri per muoverti, tocca per OK",
     "text": "Testo",
     "nowPlaying": "in riproduzione",
-    "playKey": "Play/pausa"
+    "playKey": "Play/pausa",
+    "voice": "Voce",
+    "listening": "In ascolto…",
+    "micDenied": "Nessun accesso al microfono. Consentilo nelle impostazioni del browser.",
+    "voiceFailed": "Non è stato riconosciuto nulla. Riprova.",
+    "jogHint": "Ruota in cerchio per andare avanti o indietro",
+    "stopKey": "Interrompi",
+    "wheel": "Anello di scorrimento: ruota in cerchio per muoverti, ai lati 10 secondi, al centro riproduci o metti in pausa"
   },
   "cast": {
     "button": "Guarda sulla TV",
