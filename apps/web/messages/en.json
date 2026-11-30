@@ -3020,6 +3020,8 @@
     "listening": "Listening…",
     "micDenied": "No access to the microphone. Allow it in the browser's settings.",
     "voiceFailed": "Nothing recognised. Try again.",
+    "voiceUnavailable": "Speech recognition isn't available. Type the text.",
+    "noMic": "No microphone found. Type the text.",
     "jogHint": "Circle around to scrub",
     "stopKey": "Stop",
     "wheel": "Scrub ring: circle around to move, the sides for 10 seconds, the middle to play or pause"

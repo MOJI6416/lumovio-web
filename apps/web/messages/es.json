@@ -2663,6 +2663,8 @@
     "listening": "Escuchando…",
     "micDenied": "Sin acceso al micrófono. Permítelo en los ajustes del navegador.",
     "voiceFailed": "No se reconoció nada. Inténtalo de nuevo.",
+    "voiceUnavailable": "El reconocimiento de voz no está disponible. Escribe el texto.",
+    "noMic": "No se encontró ningún micrófono. Escribe el texto.",
     "jogHint": "Gira en círculo para avanzar o retroceder",
     "stopKey": "Detener",
     "wheel": "Anillo de avance: gira en círculo para moverte, a los lados 10 segundos, en el centro reproducir o pausar"

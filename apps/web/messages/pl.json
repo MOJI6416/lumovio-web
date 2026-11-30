@@ -2663,6 +2663,8 @@
     "listening": "Słucham…",
     "micDenied": "Brak dostępu do mikrofonu. Zezwól na niego w ustawieniach przeglądarki.",
     "voiceFailed": "Nic nie rozpoznano. Spróbuj ponownie.",
+    "voiceUnavailable": "Rozpoznawanie mowy jest niedostępne. Wpisz tekst.",
+    "noMic": "Nie znaleziono mikrofonu. Wpisz tekst.",
     "jogHint": "Kręć po okręgu, by przewijać",
     "stopKey": "Zatrzymaj",
     "wheel": "Pierścień przewijania: kręć po okręgu, by przewijać, po bokach 10 sekund, w środku odtwórz lub wstrzymaj"

@@ -2663,6 +2663,8 @@
     "listening": "Dinleniyor…",
     "micDenied": "Mikrofona erişim yok. Tarayıcı ayarlarından izin verin.",
     "voiceFailed": "Hiçbir şey algılanamadı. Tekrar deneyin.",
+    "voiceUnavailable": "Konuşma tanıma kullanılamıyor. Metni yazın.",
+    "noMic": "Mikrofon bulunamadı. Metni yazın.",
     "jogHint": "Sarmak için daire çizin",
     "stopKey": "Durdur",
     "wheel": "Sarma halkası: hareket için daire çizin, yanlar 10 saniye, orta oynat veya duraklat"

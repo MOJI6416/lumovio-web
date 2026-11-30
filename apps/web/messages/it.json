@@ -2663,6 +2663,8 @@
     "listening": "In ascolto…",
     "micDenied": "Nessun accesso al microfono. Consentilo nelle impostazioni del browser.",
     "voiceFailed": "Non è stato riconosciuto nulla. Riprova.",
+    "voiceUnavailable": "Il riconoscimento vocale non è disponibile. Digita il testo.",
+    "noMic": "Nessun microfono trovato. Digita il testo.",
     "jogHint": "Ruota in cerchio per andare avanti o indietro",
     "stopKey": "Interrompi",
     "wheel": "Anello di scorrimento: ruota in cerchio per muoverti, ai lati 10 secondi, al centro riproduci o metti in pausa"

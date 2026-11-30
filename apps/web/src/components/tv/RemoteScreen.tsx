@@ -97,7 +97,13 @@ export function Remote({ devices, tv, onChoose, onFailed }: { devices: TvDevice[
       setText(heard);
     },
     onEnd: (heard) => setText(heard),
-    onError: (why) => setStatus(why === "denied" ? { tone: "error", text: t("micDenied") } : { tone: "warn", text: t("voiceFailed") }),
+    onError: (why) => {
+      if (why === "denied") return setStatus({ tone: "error", text: t("micDenied") });
+      if (why === "failed") return setStatus({ tone: "warn", text: t("voiceFailed") });
+      // Speaking won't work here at all: the keyboard opens instead.
+      setTyping("keys");
+      setStatus({ tone: "warn", text: t(why === "noMic" ? "noMic" : "voiceUnavailable") });
+    },
   });
 
   // The handlers below outlive a render: they call the newest of these.
@@ -194,8 +200,9 @@ export function Remote({ devices, tv, onChoose, onFailed }: { devices: TvDevice[
         {said ?? (tv.online ? t("online") : t("notOpen"))}
       </p>
 
+      {/* Keyed by how it opened: a row opened by voice that turns to the keyboard takes the focus. */}
       {typing && (
-        <form onSubmit={(e) => void submit(e)} className="flex items-center gap-2">
+        <form key={typing} onSubmit={(e) => void submit(e)} className="flex items-center gap-2">
           <Field label={t("textLabel")} hideLabel className="min-w-0 flex-1">
             {(id, d) => (
               <SearchInput

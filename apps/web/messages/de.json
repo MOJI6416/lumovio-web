@@ -2663,6 +2663,8 @@
     "listening": "Höre zu…",
     "micDenied": "Kein Zugriff aufs Mikrofon. Erlaube es in den Browsereinstellungen.",
     "voiceFailed": "Nichts erkannt. Versuch es erneut.",
+    "voiceUnavailable": "Spracherkennung ist nicht verfügbar. Gib den Text ein.",
+    "noMic": "Kein Mikrofon gefunden. Gib den Text ein.",
     "jogHint": "Im Kreis wischen zum Spulen",
     "stopKey": "Stoppen",
     "wheel": "Spulring: im Kreis wischen zum Spulen, seitlich 10 Sekunden, in der Mitte Wiedergabe oder Pause"

@@ -2663,6 +2663,8 @@
     "listening": "Écoute…",
     "micDenied": "Pas d’accès au micro. Autorisez-le dans les réglages du navigateur.",
     "voiceFailed": "Rien n’a été reconnu. Réessayez.",
+    "voiceUnavailable": "La reconnaissance vocale n’est pas disponible. Saisissez le texte.",
+    "noMic": "Aucun micro trouvé. Saisissez le texte.",
     "jogHint": "Tournez en cercle pour avancer ou reculer",
     "stopKey": "Arrêter",
     "wheel": "Anneau de lecture : tournez en cercle pour vous déplacer, sur les côtés 10 secondes, au centre lecture ou pause"

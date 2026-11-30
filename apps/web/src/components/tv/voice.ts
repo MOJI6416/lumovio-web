@@ -37,13 +37,23 @@ const SPEECH_LANG: Record<string, string> = {
   tr: "tr-TR",
 };
 
-export type VoiceFailure = "denied" | "failed";
+export type VoiceFailure = "denied" | "noMic" | "unavailable" | "failed";
+
+/** Why recognition stopped, by the error's code: the user refused the microphone, there is none, or no service. */
+const FAILURE: Record<string, VoiceFailure> = {
+  "not-allowed": "denied",
+  "audio-capture": "noMic",
+  // A Chromium without Google's service (Opera, Brave, an embedded browser) and a lost connection say "network".
+  network: "unavailable",
+  "service-not-allowed": "unavailable",
+  "language-not-supported": "unavailable",
+};
 
 /**
  * Speech to text in the browser — Chrome, Edge and Safari have it, Firefox doesn't (`supported`). The words come as
  * they are heard (`onText`, the whole phrase so far) and once more when the phrase ends (`onEnd`); `onError` says why
- * nothing came: `denied` — no microphone for the site, `failed` — nothing heard or no service. For a component that
- * renders only in the browser (`supported` is read at once).
+ * nothing came: `denied` — the microphone refused, `noMic` — none found, `unavailable` — no recognition service,
+ * `failed` — nothing heard. For a component that renders only in the browser (`supported` is read at once).
  */
 export function useVoice({
   locale,
@@ -81,7 +91,7 @@ export function useVoice({
     };
     r.onerror = (e) => {
       failed = true;
-      if (e.error !== "aborted") on.current.onError(e.error === "not-allowed" || e.error === "service-not-allowed" ? "denied" : "failed");
+      if (e.error !== "aborted") on.current.onError(FAILURE[e.error] ?? "failed");
     };
     r.onend = () => {
       current.current = null;
