@@ -1,7 +1,7 @@
 "use client";
 
 import type { TitleLogoArt, TitleSummary } from "@lumovio/contracts";
-import { ArrowLeft, CircleAlert, Loader2, RotateCcw } from "lucide-react";
+import { ArrowLeft, CircleAlert, Loader2, Play, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef } from "react";
 import { TitleLogo } from "@/components/media/TitleLogo";
@@ -48,7 +48,24 @@ export function Marked({ end }: { end: EndInfo }) {
  * focus on it — "Watch again", and titles like it as a shelf without captions (the name over the poster on hover
  * and focus). "←" stays where it is in the player. Space, arrows and the shortcuts stand down while it shows.
  */
-export function EndScreen({ end, title, logo, backdrop, onReplay, onBack }: { end: EndInfo; title: string; logo: TitleLogoArt | null; backdrop: string | null; onReplay: () => void; onBack: () => void }) {
+export function EndScreen({
+  end,
+  title,
+  logo,
+  backdrop,
+  onReplay,
+  onWatchCredits,
+  onBack,
+}: {
+  end: EndInfo;
+  title: string;
+  logo: TitleLogoArt | null;
+  backdrop: string | null;
+  onReplay: () => void;
+  /** Shown with the credits' start: watch them, in place of "Watch again". */
+  onWatchCredits?: () => void;
+  onBack: () => void;
+}) {
   const t = useTranslations("player");
   const tc = useTranslations("common");
   const main = useRef<HTMLAnchorElement>(null);
@@ -80,9 +97,15 @@ export function EndScreen({ end, title, logo, backdrop, onReplay, onBack }: { en
             <Link ref={main} href={end.titleHref} className={buttonClass("primary", "lg")}>
               {t(end.kind === "movie" ? "toFilm" : "toSeries")}
             </Link>
-            <Button variant="secondary" size="lg" icon={RotateCcw} onClick={onReplay}>
-              {t("watchAgain")}
-            </Button>
+            {onWatchCredits ? (
+              <Button variant="secondary" size="lg" icon={Play} onClick={onWatchCredits}>
+                {t("watchCredits")}
+              </Button>
+            ) : (
+              <Button variant="secondary" size="lg" icon={RotateCcw} onClick={onReplay}>
+                {t("watchAgain")}
+              </Button>
+            )}
           </div>
         </div>
         {related.length > 0 && (

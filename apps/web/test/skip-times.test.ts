@@ -137,3 +137,53 @@ describe("a database's times on a file", () => {
     expect(SLOT).toBe(0.1);
   });
 });
+
+describe("credits, previews and studios' intros", () => {
+  it("keep a second piece of credits only with a scene between them", () => {
+    const pieces = (gap: number) =>
+      asSegments(
+        [
+          { kind: "outro", start: 2700, end: 2760 },
+          { kind: "outro", start: 2760 + gap, end: 2900 },
+        ],
+        2900,
+      ).filter((s) => s.kind === "outro").length;
+    expect(pieces(40)).toBe(2);
+    expect(pieces(2)).toBe(1);
+    expect(pieces(700)).toBe(1);
+  });
+
+  it("keep a preview in the second half and a studio's intro at the start", () => {
+    expect(
+      asSegments(
+        [
+          { kind: "studio", start: 0, end: 13.5 },
+          { kind: "preview", start: 2850, end: 2890 },
+          { kind: "preview", start: 100, end: 140 },
+          { kind: "studio", start: 30, end: 40 },
+        ],
+        2900,
+      ),
+    ).toEqual([
+      { kind: "studio", start: 0, end: 13.5 },
+      { kind: "preview", start: 2850, end: 2890 },
+    ]);
+  });
+
+  it("move a database's cut onto a file that starts with a studio's intro", () => {
+    // The file is the cut with 13.5 s of a studio before it.
+    expect(fittingTimes(times(3211), 3224.6)).toEqual([]);
+    expect(fittingTimes(times(3211), 3224.6, { studio: 13.5 })).toEqual([
+      { kind: "recap", start: 13.5, end: 296.5 },
+      { kind: "intro", start: 296.5, end: 402.5 },
+      { kind: "outro", start: 3154.4, end: 3224.6 },
+    ]);
+  });
+
+  it("give a film a few seconds off its cut its credits by the time left", () => {
+    const film: SkipTimes = { file: null, episode: [{ source: "theintrodb", durationSec: 7200, marks: [{ kind: "intro", start: 30, end: 90 }, { kind: "outro", start: 6900, end: 7200 }] }] };
+    expect(fittingTimes(film, 7206, { film: true })).toEqual([{ kind: "outro", start: 6906, end: 7206 }]);
+    expect(fittingTimes(film, 7206)).toEqual([]);
+    expect(fittingTimes(film, 7230, { film: true })).toEqual([]);
+  });
+});

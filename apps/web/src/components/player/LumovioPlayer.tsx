@@ -145,6 +145,12 @@ export interface PlayerProps extends PlayerEvents {
    * Lumovio knows of the episode and this file, and what a torrent's file's sound says (`use-skip-times`).
    */
   skipEpisode?: SkipEpisode | null;
+  /** The credits began (their first piece): from here the watch counts as finished. Told once a playback. */
+  onCredits?: (positionSec: number) => void;
+  /** The recap skips itself (the episode before was finished a moment ago); a press brings it back. */
+  autoSkipRecap?: boolean;
+  /** The next episode's preview after the credits skips itself (the profile hides unwatched episodes). */
+  autoSkipPreview?: boolean;
 }
 
 const VOLUME_KEY = "lumovio.player.volume";
@@ -616,7 +622,11 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
   const startedRef = useRef(false);
   const lastTick = useRef(0);
   const segments = props.segments;
-  const outro = segments.find((s) => s.kind === "outro");
+  // The credits, and their second piece when a scene stands between the two: the end is where the last piece starts.
+  const outros = segments.filter((s) => s.kind === "outro");
+  const credits = outros[0];
+  const afterScene = outros[1];
+  const outro = afterScene ?? credits;
   const hidden = Boolean(props.hidden);
   const anchors = { tracks: useRef<HTMLButtonElement>(null), settings: useRef<HTMLButtonElement>(null), episodes: useRef<HTMLButtonElement>(null) };
 
@@ -905,18 +915,83 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
     setNextCountdown(null);
   };
 
-  // Skip button for the segment we're in (not for previews / ads, and not when the next-episode card shows).
+  // Skip button for the segment we're in (not for previews / ads, and not when the next-episode card shows). The credits'
+  // first piece before a scene skips to the scene, not to the next episode.
   const segment: MediaSegment | undefined = segments.find((s) => s.kind !== "preview" && currentTime >= s.start && currentTime < s.end - 1);
+  const toScene = segment !== undefined && segment === credits && afterScene !== undefined;
   const cornerCard = still || sleep.soon !== null;
-  const showSkip = Boolean(segment) && !(segment?.kind === "outro" && props.next && nextCountdown !== null) && !cornerCard;
+  const showSkip = Boolean(segment) && !(segment?.kind === "outro" && !toScene && props.next && nextCountdown !== null) && !cornerCard;
   const skip = () => {
     if (!segment) return;
-    if (segment.kind === "outro" && props.next) props.next.go();
+    if (segment.kind === "outro" && !toScene && props.next) props.next.go();
     else void store.seek(segment.end);
   };
+  const skipLabel = !segment
+    ? ""
+    : segment.kind === "studio"
+      ? t("skipStudio")
+      : segment.kind === "intro"
+        ? t("skipIntro")
+        : segment.kind === "recap"
+          ? t("skipRecap")
+          : segment.kind === "outro" && !toScene && props.next
+            ? t("nextEpisode")
+            : t("skipCredits");
 
-  // The end of a film (or of a series' last episode): its own screen.
-  const endShown = ended && !props.next && Boolean(props.end);
+  // The credits began: the watch is finished from here (told once a playback).
+  const creditsTold = useRef(false);
+  useEffect(() => {
+    if (!credits || creditsTold.current || !started || currentTime < credits.start) return;
+    creditsTold.current = true;
+    props.onCredits?.(currentTime);
+  }, [credits, currentTime, started, props]);
+
+  // The recap (the episode before finished a moment ago) and the next episode's preview (spoilers hidden) skip themselves;
+  // for 6 s the corner offers to watch it after all — then it stays.
+  const [undo, setUndo] = useState<{ kind: "recap" | "preview"; to: number } | null>(null);
+  const kept = useRef(new Set<string>());
+  useEffect(() => {
+    if (!started || hidden || ended) return;
+    const auto = segments.find(
+      (s) =>
+        ((s.kind === "recap" && props.autoSkipRecap) || (s.kind === "preview" && props.autoSkipPreview)) &&
+        !kept.current.has(s.kind) &&
+        currentTime >= s.start &&
+        currentTime < s.end - 1,
+    );
+    if (!auto || (auto.kind !== "recap" && auto.kind !== "preview")) return;
+    const toEnd = duration > 0 && auto.end >= duration - 1;
+    void store.seek(toEnd ? Math.max(0, duration - 0.2) : auto.end);
+    if (!toEnd) setUndo({ kind: auto.kind, to: auto.start });
+  }, [segments, currentTime, started, hidden, ended, duration, props.autoSkipRecap, props.autoSkipPreview, store]);
+  useEffect(() => {
+    if (!undo) return;
+    const id = setTimeout(() => setUndo(null), 6000);
+    return () => clearTimeout(id);
+  }, [undo]);
+  const undoSkip = () => {
+    if (!undo) return;
+    kept.current.add(undo.kind);
+    void store.seek(undo.to);
+    setUndo(null);
+  };
+  const undoLabel = undo ? t(undo.kind === "recap" ? "watchRecap" : "watchPreview") : null;
+
+  // The end of a film (or of a series' last episode): its own screen — from the credits' start where they are known
+  // ("Watch the credits" puts it away until the file ends), else at the file's end. Shown early, the playback pauses.
+  const [creditsOn, setCreditsOn] = useState(false);
+  const pastEnd = Boolean(outro && currentTime >= outro.start && !creditsOn);
+  const endShown = (ended || pastEnd) && !props.next && Boolean(props.end);
+  const endEarly = endShown && !ended;
+  useEffect(() => {
+    if (endEarly) void store.pause();
+  }, [endEarly, store]);
+  const watchCredits = endEarly
+    ? () => {
+        setCreditsOn(true);
+        void store.play();
+      }
+    : undefined;
 
   // A panel keeps the controls up: they'd fade after 2 s without movement with the panel still open.
   const layerOpen = panel !== "none";
@@ -1499,6 +1574,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
   };
   const off = inputOff;
   const replay = () => {
+    setCreditsOn(false);
     void store.seek(0);
     void store.play();
   };
@@ -1561,6 +1637,10 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
             segment={segment}
             showSkip={showSkip}
             skip={skip}
+            skipLabel={skipLabel}
+            sceneNote={toScene}
+            undo={undo && undoLabel ? { label: undoLabel, onClick: undoSkip } : null}
+            onWatchCredits={watchCredits}
             endShown={endShown}
             startOver={startOver}
             onStartOver={() => {
@@ -1599,7 +1679,8 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
       ? { icon: Captions, text: ts("timingHint", { value: t("seconds", { value: signedSeconds.format(offsetHint) }) }) }
       : noteHint;
   const corner = cornerBottom(showChrome);
-  const leftSec = known ? Math.max(0, duration - currentTime) : 0;
+  // Until the credits where they are known: that's when it ends.
+  const leftSec = known ? Math.max(0, (credits && currentTime < credits.start ? credits.start : duration) - currentTime) : 0;
 
   return (
     // Menus and hints open inside the player: in fullscreen only the player is shown.
@@ -1803,13 +1884,23 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
           </div>
         )}
 
-        {showSkip && segment && !endShown && !layerOpen && !locked && (
-          <Button variant="secondary" size="lg" icon={FastForward} onClick={skip} className={CORNER} style={corner}>
-            {segment.kind === "intro" ? t("skipIntro") : segment.kind === "recap" ? t("skipRecap") : segment.kind === "outro" && props.next ? t("nextEpisode") : t("skipCredits")}
-          </Button>
+        {((showSkip && segment) || undo) && !endShown && !layerOpen && !locked && (
+          <div className={clsx(CORNER, "flex flex-col items-end gap-2")} style={corner}>
+            {undo && undoLabel && (
+              <Button variant="secondary" size="lg" icon={SkipBack} onClick={undoSkip}>
+                {undoLabel}
+              </Button>
+            )}
+            {showSkip && segment && toScene && <p className="text-body-s text-text-2">{t("afterCreditsScene")}</p>}
+            {showSkip && segment && (
+              <Button variant="secondary" size="lg" icon={FastForward} onClick={skip}>
+                {skipLabel}
+              </Button>
+            )}
+          </div>
         )}
 
-        {startOver === "show" && !showSkip && nextCountdown === null && !layerOpen && !locked && !cornerCard && (
+        {startOver === "show" && !showSkip && !undo && nextCountdown === null && !layerOpen && !locked && !cornerCard && (
           <Button
             variant="secondary"
             size="lg"
@@ -1832,7 +1923,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
           <NextCard next={props.next} seconds={nextCountdown} total={nextTotal} ended={ended} onDismiss={dismissNext} style={corner} />
         )}
 
-        {endShown && props.end && <EndScreen end={props.end} title={props.title} logo={props.logo ?? null} backdrop={props.poster} onReplay={replay} onBack={props.onBack} />}
+        {endShown && props.end && <EndScreen end={props.end} title={props.title} logo={props.logo ?? null} backdrop={props.poster} onReplay={replay} onWatchCredits={watchCredits} onBack={props.onBack} />}
 
         <PlayerMenus {...panels} anchors={anchors} onExternal={props.onExternal} view={props.view} sound={sound} />
       </Controls.Root>

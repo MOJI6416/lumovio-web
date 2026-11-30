@@ -11,8 +11,13 @@ import { api } from "@/lib/api";
 /** A file's length that tells it is the database's cut: within two seconds. */
 const SAME_LENGTH = 2;
 
-export async function fetchSkipTimes(q: { title: string; season: number; episode: number; torrent?: string | null; file?: number | null }, signal?: AbortSignal): Promise<SkipTimes | null> {
-  const p = new URLSearchParams({ title: q.title, season: String(q.season), episode: String(q.episode) });
+export async function fetchSkipTimes(q: { title: string; season: number | null; episode: number | null; torrent?: string | null; file?: number | null }, signal?: AbortSignal): Promise<SkipTimes | null> {
+  const p = new URLSearchParams({ title: q.title });
+  // A film has neither.
+  if (q.season !== null && q.episode !== null) {
+    p.set("season", String(q.season));
+    p.set("episode", String(q.episode));
+  }
   if (q.torrent && q.file !== null && q.file !== undefined) {
     p.set("torrent", q.torrent);
     p.set("file", String(q.file));
@@ -44,9 +49,36 @@ export async function shareMarks(input: ReleaseFileMarks): Promise<void> {
   }
 }
 
-/** The databases' times that fit this file as they are: its length is their cut's. The first database that has some. */
-export function fittingTimes(t: SkipTimes | null, duration: number): SkipMark[] {
-  for (const e of t?.episode ?? []) if (e.durationSec !== null && Math.abs(e.durationSec - duration) <= SAME_LENGTH) return e.marks;
+/** A film's file a few seconds off its cut (a studio's logo before it): its credits are placed by the time left. */
+const FILM_LOGO = 10;
+
+/** A database's marks moved onto a file by `shift` seconds: credits to the cut's end go to the file's end. */
+function moved(e: SkipTimes["episode"][number], marks: readonly SkipMark[], shift: number, duration: number): SkipMark[] {
+  return marks
+    .map((m) => ({
+      kind: m.kind,
+      // A recap from the cut's very start starts at the file's, whichever way the file is moved.
+      start: Math.max(0, m.start + shift),
+      end: (m.kind === "outro" || m.kind === "preview") && e.durationSec !== null && m.end >= e.durationSec - 1 ? duration : Math.min(duration, m.end + shift),
+    }))
+    .filter((m) => m.end - m.start >= 3);
+}
+
+/**
+ * The databases' times that fit this file: its length is their cut's (as they are), or their cut's with a dubbing
+ * studio's intro before it (`studio`: its end, seconds — moved by it); a film a few seconds off its cut gets its credits
+ * and preview by the time left before the end. The first database that has some.
+ */
+export function fittingTimes(t: SkipTimes | null, duration: number, { studio = 0, film = false }: { studio?: number; film?: boolean } = {}): SkipMark[] {
+  for (const e of t?.episode ?? []) {
+    if (e.durationSec === null) continue;
+    if (Math.abs(e.durationSec - duration) <= SAME_LENGTH) return [...e.marks];
+    if (studio > 0 && Math.abs(e.durationSec + studio - duration) <= SAME_LENGTH) return moved(e, e.marks, studio, duration);
+    if (film && Math.abs(e.durationSec - duration) <= FILM_LOGO) {
+      const late = e.marks.filter((m) => m.kind === "outro" || m.kind === "preview");
+      if (late.length) return moved(e, late, duration - e.durationSec, duration);
+    }
+  }
   return [];
 }
 
@@ -76,14 +108,7 @@ export function alignedTimes(t: SkipTimes | null, intro: SkipMark, duration: num
       theirs.start + k >= intro.start - 6 && theirs.start + k <= intro.start + 1.5 && theirs.end + k >= intro.end - 16 && theirs.end + k <= intro.end + 2.5;
     const shift = shifts.filter(fits).sort((x, y) => Math.abs(theirs.start + x - (intro.start - 3)) - Math.abs(theirs.start + y - (intro.start - 3)))[0];
     if (shift === undefined) continue;
-    return e.marks
-      .map((m) => ({
-        kind: m.kind,
-        // A recap from the cut's very start starts at the file's, whichever way the file is moved.
-        start: Math.max(0, m.start + shift),
-        end: m.kind === "outro" && e.durationSec !== null && m.end >= e.durationSec - 1 ? duration : Math.min(duration, m.end + shift),
-      }))
-      .filter((m) => m.end - m.start >= 3);
+    return moved(e, e.marks, shift, duration);
   }
   return null;
 }

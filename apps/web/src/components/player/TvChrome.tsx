@@ -37,6 +37,14 @@ export interface TvChromeProps {
   segment: MediaSegment | undefined;
   showSkip: boolean;
   skip: () => void;
+  /** What the corner's button says for this segment. */
+  skipLabel: string;
+  /** The credits' first piece, a scene after it: said over the button. */
+  sceneNote: boolean;
+  /** A part that skipped itself (a recap, a preview), to watch after all — for a few seconds. */
+  undo: { label: string; onClick: () => void } | null;
+  /** The end screen came with the credits: watch them instead (in place of "Watch again"). */
+  onWatchCredits?: () => void;
   endShown: boolean;
   startOver: "wait" | "show" | "gone";
   onStartOver: () => void;
@@ -242,13 +250,23 @@ export function TvChrome(v: TvChromeProps) {
         </div>
       )}
 
-      {v.showSkip && segment && !v.endShown && !menu && (
-        <Button variant="secondary" size="lg" icon={FastForward} onClick={v.skip} className={CORNER}>
-          {segment.kind === "intro" ? t("skipIntro") : segment.kind === "recap" ? t("skipRecap") : segment.kind === "outro" && props.next ? t("nextEpisode") : t("skipCredits")}
-        </Button>
+      {((v.showSkip && segment) || v.undo) && !v.endShown && !menu && (
+        <div className={`${CORNER} flex flex-col items-end gap-3`}>
+          {v.undo && (
+            <Button variant="secondary" size="lg" icon={SkipBack} onClick={v.undo.onClick}>
+              {v.undo.label}
+            </Button>
+          )}
+          {v.showSkip && segment && v.sceneNote && <p className="text-body text-text-2">{t("afterCreditsScene")}</p>}
+          {v.showSkip && segment && (
+            <Button variant="secondary" size="lg" icon={FastForward} onClick={v.skip}>
+              {v.skipLabel}
+            </Button>
+          )}
+        </div>
       )}
 
-      {v.startOver === "show" && !v.showSkip && v.nextCountdown === null && !menu && !v.card && (
+      {v.startOver === "show" && !v.showSkip && !v.undo && v.nextCountdown === null && !menu && !v.card && (
         <Button variant="secondary" size="lg" icon={SkipBack} onClick={v.onStartOver} className={CORNER}>
           {t("startOver")}
         </Button>
@@ -271,7 +289,7 @@ export function TvChrome(v: TvChromeProps) {
         </section>
       )}
 
-      {v.endShown && props.end && <TvEndScreen end={props.end} title={props.title} onReplay={v.onReplay} />}
+      {v.endShown && props.end && <TvEndScreen end={props.end} title={props.title} onReplay={v.onReplay} onWatchCredits={v.onWatchCredits} />}
 
       <PlayerPanels {...v.panels} anchors={anchors} />
     </>
@@ -293,7 +311,7 @@ function Control({ icon, label, onClick, filled, tvPlay, pressed, ref }: { icon:
  * The end of a film in the TV shell, as the site's was in older versions: "Watch again"
  * (the focus), "To the film", whether it went into the history, a few titles like it.
  */
-function TvEndScreen({ end, title, onReplay }: { end: EndInfo; title: string; onReplay: () => void }) {
+function TvEndScreen({ end, title, onReplay, onWatchCredits }: { end: EndInfo; title: string; onReplay: () => void; onWatchCredits?: () => void }) {
   const t = useTranslations("player");
   const again = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -309,9 +327,15 @@ function TvEndScreen({ end, title, onReplay }: { end: EndInfo; title: string; on
           </h2>
           <Marked end={end} />
           <div className="mt-2 flex flex-wrap gap-3 max-sm:flex-col">
-            <Button ref={again} size="lg" icon={RotateCcw} onClick={onReplay}>
-              {t("watchAgain")}
-            </Button>
+            {onWatchCredits ? (
+              <Button ref={again} size="lg" icon={Play} onClick={onWatchCredits}>
+                {t("watchCredits")}
+              </Button>
+            ) : (
+              <Button ref={again} size="lg" icon={RotateCcw} onClick={onReplay}>
+                {t("watchAgain")}
+              </Button>
+            )}
             <Link href={end.titleHref} className={buttonClass("secondary", "lg")}>
               {t(end.kind === "movie" ? "toFilm" : "toSeries")}
             </Link>

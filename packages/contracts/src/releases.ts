@@ -59,9 +59,12 @@ export const ReleaseFileLookup = z.object({
 });
 export type ReleaseFileLookup = z.infer<typeof ReleaseFileLookup>;
 
-/** A part of an episode the player offers to skip, in seconds: an intro, a recap or the credits. */
+/**
+ * A part of an episode or film the player knows, in seconds: an intro, a recap, the credits (two pieces when a scene
+ * stands between them), the next episode's preview after them, a dubbing studio's intro at the file's start.
+ */
 export const SkipMark = z.object({
-  kind: z.enum(["intro", "recap", "outro"]),
+  kind: z.enum(["intro", "recap", "outro", "preview", "studio"]),
   start: z.number().min(0).max(36_000),
   end: z.number().min(0).max(36_000),
 });
@@ -82,7 +85,7 @@ export type ReleaseFileMarks = z.infer<typeof ReleaseFileMarks>;
 /** The open databases of skip times Lumovio keeps a copy of, by episode. */
 export type SkipSource = "theintrodb" | "introdb" | "aniskip";
 
-/** What Lumovio knows to skip in an episode's file. */
+/** What Lumovio knows to skip in an episode's (or a film's) file. */
 export interface SkipTimes {
   /** Confirmed in this very file by a device that played it (null: none has). */
   file: SkipMark[] | null;

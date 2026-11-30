@@ -3,7 +3,7 @@ import { bandEdges, bandLevels, locate, Printer, SLOT, sharedStretches } from ".
 import { withKinds } from "./skip-segments";
 
 /*
- * The intro and credits of a torrent's episodes found by their sound, on this device: while a file plays, the print of
+ * The intro, credits and a dubbing studio's intro of a torrent's episodes found by their sound, on this device: while a file plays, the print of
  * its first minutes and its last (`audio-print`) — from what it plays, nothing read for it — kept on the device with
  * the episode it is. Two episodes of a season share their intro and credits: where their prints agree for 15 seconds or
  * more, that is where those are in each file. An episode whose intro is known in another one is placed in the first
@@ -23,6 +23,9 @@ const MAX_INTRO = 200;
  * middle) still joins it until then.
  */
 const SETTLED = 350;
+/** A dubbing studio's intro ends within the file's first minute, and lasts 2 s or more (slots). */
+const STUDIO_WITHIN = 60;
+const STUDIO_MIN = 20;
 /**
  * An intro's shared sound often outlasts its picture (the music's last note over the episode's first shot): the skip
  * lands this much before where the sound stops agreeing (seconds).
@@ -321,8 +324,25 @@ export class SkipFinder {
       for (const o of this.others) {
         const needIntro = !row.marks.some((m) => m.kind === "intro") && slotOf(playhead) > MIN_SLOTS;
         const needOutro = !row.marks.some((m) => m.kind === "outro") && playhead > row.tailFrom + 15;
-        if (!needIntro && !needOutro) break;
+        const needStudio = !row.marks.some((m) => m.kind === "studio") && playhead > STUDIO_WITHIN + 15;
+        if (!needIntro && !needOutro && !needStudio) break;
         let changed = false;
+        if (needStudio) {
+          // A dubbing studio's intro: the same few seconds at the same place from the start of both files, nearly the same
+          // sound (unrelated sounds agree by chance only for a moment, and elsewhere).
+          const head = slotOf(STUDIO_WITHIN);
+          const found = await sharedStretches(row.head.subarray(0, head), o.head.subarray(0, head), { minLen: STUDIO_MIN, gap: 10, max: 3, breathe });
+          const s = found.find((x) => Math.abs(x.a - x.b) <= 5 && x.ber <= 0.12 && x.a * SLOT <= 5);
+          if (s) {
+            const studio = mark("studio", 0, (s.a + s.len) * SLOT);
+            row.marks = withKinds([studio], row.marks);
+            mine.push(studio);
+            if (!o.marks.some((m) => m.kind === "studio")) {
+              o.marks = withKinds([mark("studio", 0, (s.b + s.len) * SLOT)], o.marks);
+              changed = true;
+            }
+          }
+        }
         if (needIntro) {
           const found = await sharedStretches(row.head, o.head, { minLen: MIN_SLOTS, breathe });
           const s = found.find((x) => x.len * SLOT <= MAX_INTRO && (slotOf(playhead) >= row.head.length || slotOf(playhead) - (x.a + x.len) >= SETTLED));

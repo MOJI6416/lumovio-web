@@ -819,8 +819,12 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
     };
   }, [report]);
 
-  // The end of the film: the watch goes into the history, and the end screen says whether it did.
+  // The end of the film (or episode) — its credits' start, else the file's end: the watch goes into the history, once a
+  // playback, and the end screen says whether it did.
+  const finished = useRef(false);
   const complete = (pos: number, dur: number | null) => {
+    if (finished.current) return;
+    finished.current = true;
     const sent = report("complete", pos, dur);
     if (!sent) return;
     setMarked("pending");
@@ -855,6 +859,20 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
   // The episode playing, named under the title (the same season query, usually cached by the title page).
   const thisSeason = useQuery({ ...seasonQuery(d.tmdbId, season ?? 0, locale), enabled: season !== null });
   const episodeName = season !== null ? thisSeason.data?.episodes.find((e) => e.episodeNumber === episode)?.name : undefined;
+  // The next episode's preview after the credits skips itself for a profile that hides unwatched episodes (pictures or
+  // texts), while that episode is unwatched.
+  const skipPreview = Boolean(nextEp) && (spoilers.stills || spoilers.overviews) && !nextOpen;
+  // The recap skips itself when the episode before this one was finished in the last two hours, on any device.
+  const skipRecap = useMemo(() => {
+    if (season === null || episode === null) return false;
+    const before =
+      episode > 1 ? { season, episode: episode - 1 } : (() => {
+        const prev = d.seasons.find((s) => s.seasonNumber === season - 1 && s.episodeCount > 0);
+        return prev ? { season: prev.seasonNumber, episode: prev.episodeCount } : null;
+      })();
+    const row = before ? progress.data?.progress.find((p) => p.season === before.season && p.episode === before.episode) : undefined;
+    return Boolean(row?.completed && Date.now() - Date.parse(row.updatedAt) < 2 * 3_600_000);
+  }, [season, episode, d.seasons, progress.data]);
   /** A progress report in the background: the next beat carries the position again. */
   const send = (...args: Parameters<typeof report>) => {
     const p = report(...args);
@@ -1108,7 +1126,10 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
       poster={tmdbImage(d.backdropPath, "w1280")}
       corsStream={active.candidate.provider === "torrserver"}
       onPictureFallback={() => dv5Toast(active.candidate, active.prepared)}
-      skipEpisode={season !== null && episode !== null ? { title: memoryId(d), season, episode, share: !isKids } : null}
+      skipEpisode={{ title: memoryId(d), season, episode, share: !isKids }}
+      onCredits={(pos) => complete(pos, last.current.dur)}
+      autoSkipRecap={skipRecap}
+      autoSkipPreview={skipPreview}
       mediaSession={{ line: publicLine, artwork: tmdbImage(d.posterPath, "w500") ?? tmdbImage(d.backdropPath, "w780") }}
       startAt={resumeAt}
       resumed={resumeOverride.current === null && resumeAt > 0}
@@ -1167,6 +1188,8 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
       }
       onTime={(pos, dur, paused) => {
         last.current = { pos, dur };
+        // Watched again from the start ("Watch again", a jump back): its end counts once more.
+        if (finished.current && pos < 60) finished.current = false;
         send("progress", pos, dur);
         active.prepared.reportProgress?.(pos, paused);
       }}

@@ -11,8 +11,9 @@ import { soundProcessable } from "./sound";
 /** The episode a playback is, as Lumovio numbers it (the title's code or "tv:<id>"): its skip times are kept by it. */
 export interface SkipEpisode {
   title: string;
-  season: number;
-  episode: number;
+  /** Null for a film: only the databases' times and the file's, no sound to compare with. */
+  season: number | null;
+  episode: number | null;
   /** What this file's sound confirmed goes to Lumovio for the file's next viewers (not from a kids profile). */
   share: boolean;
 }
@@ -41,6 +42,7 @@ export function useSkipTimes(ref: RefObject<HTMLVideoElement | null>, prepared: 
   useEffect(() => {
     const video = ref.current;
     if (hasOwn || !video || title === undefined || season === undefined || number === undefined) return;
+    const film = season === null || number === null;
     let stopped = false;
     const ctl = new AbortController();
     let times: SkipTimes | null = null;
@@ -59,7 +61,10 @@ export function useSkipTimes(ref: RefObject<HTMLVideoElement | null>, prepared: 
     // file, then what this device found.
     const current = (): SkipMark[] => {
       const d = duration();
-      let marks: SkipMark[] = d && lib ? lib.fittingTimes(times, d) : [];
+      // A studio's intro the file is known to start with moves a database's cut onto it.
+      const known = withKinds(times?.file ?? [], row?.marks ?? []);
+      const studio = known.find((m) => m.kind === "studio")?.end ?? 0;
+      let marks: SkipMark[] = d && lib ? lib.fittingTimes(times, d, { studio, film }) : [];
       marks = withKinds(marks, times?.file ?? []);
       if (row) marks = withKinds(marks, row.marks);
       return marks;
@@ -109,8 +114,8 @@ export function useSkipTimes(ref: RefObject<HTMLVideoElement | null>, prepared: 
       times = await lib.fetchSkipTimes({ title, season, episode: number, torrent: digest, file }, ctl.signal);
       if (stopped) return;
       show();
-      // The sound is printed for a torrent's file (the print is kept by the file), where the browser hands it over.
-      if (!listen || !digest || file === undefined) return;
+      // The sound is printed for a torrent's episode (the print is kept by the file), where the browser hands it over.
+      if (!listen || film || !digest || file === undefined || season === null || number === null) return;
       const d = duration();
       if (!d || d < 300) return;
       const key = `${digest}:${file}`;
@@ -120,6 +125,9 @@ export function useSkipTimes(ref: RefObject<HTMLVideoElement | null>, prepared: 
       row = kept && Math.abs(kept.duration - d) <= 1 ? kept : prints.newPrint({ key, title, season, episode: number, torrent: digest, file, duration: d });
       const others = await prints.seasonPrints(row);
       if (stopped) return;
+      // The same release's files start with the same studio's intro.
+      const sibling = others.find((o) => o.torrent === row?.torrent && o.marks.some((m) => m.kind === "studio"))?.marks.find((m) => m.kind === "studio");
+      if (sibling && !row.marks.some((m) => m.kind === "studio")) row.marks = withKinds([sibling], row.marks);
       finder = new prints.SkipFinder(row, others);
       align();
       show();

@@ -30,9 +30,12 @@ export interface AudioOption {
   isDefault: boolean;
 }
 
-/** A marked part of the timeline (from Jellyfin media segments or Plex markers). */
+/**
+ * A marked part of the timeline (Jellyfin's media segments, Plex's markers, a file's chapters, skip times): "outro" is the
+ * credits (two pieces where a scene stands between them), "studio" a dubbing studio's intro at the file's start.
+ */
 export interface MediaSegment {
-  kind: "intro" | "recap" | "outro" | "preview" | "commercial";
+  kind: "intro" | "recap" | "outro" | "preview" | "commercial" | "studio";
   start: number;
   end: number;
 }
