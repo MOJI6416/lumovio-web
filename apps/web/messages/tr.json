@@ -466,6 +466,8 @@
     "budget": "Bütçe",
     "boxOffice": "Dünya geneli hasılat",
     "moneyAsOf": "{year} itibarıyla",
+    "basedOn": "Uyarlandığı eser",
+    "workKind": "{kind, select, book {Kitap} manga {Manga} comic {Çizgi roman} game {Oyun} play {Tiyatro oyunu} film {Film} series {Dizi} author {Yazarın eserleri} other {Eser}}",
     "status": "Durum",
     "released": "Çıkış tarihi",
     "firstAired": "İlk yayın",

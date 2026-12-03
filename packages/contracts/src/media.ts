@@ -230,6 +230,20 @@ export interface AwardGroup {
   }[];
 }
 
+/**
+ * A work a title is based on: a book, a manga, a comic, a game, a play, another film or series (`title`: the
+ * catalog's, with its page), another kind (`other`); or, where the title names only whose work it is after, that
+ * author's work (`author`: no name, the authors say it).
+ */
+export interface BasedOnWork {
+  kind: "book" | "manga" | "comic" | "game" | "play" | "film" | "series" | "other" | "author";
+  name: string | null;
+  year: number | null;
+  /** Its authors in order; `code` — the person's page, where the catalog has them. */
+  authors: { name: string; code: string | null }[];
+  title?: { code: string; kind: MediaKind; name: string } | null;
+}
+
 export interface TitleDetails extends TitleSummary {
   tagline: string | null;
   runtime: number | null;
@@ -293,6 +307,8 @@ export interface TitleDetails extends TitleSummary {
   money?: { budget?: MoneyFact; revenue?: MoneyFact };
   /** Film and television awards, the most won first (absent where it has none). */
   awards?: AwardGroup[];
+  /** What it is based on (absent where no source says). */
+  basedOn?: BasedOnWork[];
 }
 
 /** The catalog's section a title belongs to: its trait pages are that section's. */

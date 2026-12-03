@@ -466,6 +466,8 @@
     "budget": "Orçamento",
     "boxOffice": "Bilheteria mundial",
     "moneyAsOf": "em {year}",
+    "basedOn": "Baseado em",
+    "workKind": "{kind, select, book {Livro} manga {Mangá} comic {Quadrinhos} game {Jogo} play {Peça de teatro} film {Filme} series {Série} author {Obras do autor} other {Obra}}",
     "status": "Status",
     "released": "Lançamento",
     "firstAired": "Estreia",

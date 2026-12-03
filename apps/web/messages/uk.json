@@ -466,6 +466,8 @@
     "budget": "Бюджет",
     "boxOffice": "Збори у світі",
     "moneyAsOf": "на {year} рік",
+    "basedOn": "За мотивами",
+    "workKind": "{kind, select, book {Книга} manga {Манга} comic {Комікс} game {Гра} play {П’єса} film {Фільм} series {Серіал} author {Твори автора} other {Твір}}",
     "status": "Статус",
     "released": "Прем’єра",
     "firstAired": "Початок показу",

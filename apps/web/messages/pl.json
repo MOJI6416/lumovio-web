@@ -466,6 +466,8 @@
     "budget": "Budżet",
     "boxOffice": "Wpływy na świecie",
     "moneyAsOf": "stan na {year}",
+    "basedOn": "Na podstawie",
+    "workKind": "{kind, select, book {Książka} manga {Manga} comic {Komiks} game {Gra} play {Sztuka teatralna} film {Film} series {Serial} author {Twórczość autora} other {Utwór}}",
     "status": "Status",
     "released": "Premiera",
     "firstAired": "Pierwsza emisja",

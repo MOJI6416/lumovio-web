@@ -1,4 +1,4 @@
-import type { MoneyFact, TitleDetails } from "@lumovio/contracts";
+import type { BasedOnWork, MoneyFact, TitleDetails } from "@lumovio/contracts";
 import { ExternalLink } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -6,6 +6,7 @@ import { Link } from "@/components/ui/Link";
 import { companyHref, hubHref, titleSection } from "@/lib/hub-href";
 import { capitalize, formatDate, languageName, regionName } from "@/lib/format";
 import { tmdbImage } from "@/lib/images";
+import { personHref, titleHref } from "@/lib/slug";
 import { TvdbCredit } from "@/components/ui/SourceCredit";
 import { ExternalLinks, FactsInfo } from "./parts";
 import { titleKey } from "@/lib/slug";
@@ -23,8 +24,8 @@ const LINK = "inline-flex min-h-8 items-center gap-1 text-body text-text-1 under
  * "Details" (the reference at the foot of the page, not a
  * tab): one grid of what the hero doesn't say — the genres, countries, studios, networks and themes as links to their
  * own pages (one with too few titles to be worth a page is plain text), the status in the interface language, the full
- * release date, the number of episodes and their numbering, languages and, last, the title on other sites (TMDB, IMDb,
- * Wikidata, its own site, Letterboxd, Kinopoisk…). The credits for the data and the art (TMDB, Fanart.tv) are in the "i" by the heading.
+ * release date, the number of episodes and their numbering, languages, what it is based on and, last, the title on
+ * other sites (TMDB, IMDb, Wikidata, its own site, Letterboxd, Kinopoisk…). The credits for the data and the art (TMDB, Fanart.tv) are in the "i" by the heading.
  * The ratings, the people and the soundtrack are sections of their own on the page.
  */
 export async function TitleFacts({ details: d, locale }: { details: TitleDetails; locale: string }) {
@@ -96,6 +97,61 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
   // Studios: the company pages of those with enough titles; the rest as their names.
   const studios = (traits?.companies ?? []).filter((c) => c.role === "production").slice(0, 3);
   if (studios.length) rows.push([t("studios"), traitLinks(studios.map((c) => ({ key: c.code, name: c.name, href: c.page ? companyHref(c) : null })))]);
+  // What it is based on: the work's name (the catalog's title by its page), under it what it is, its year and authors
+  // (their pages where the catalog has them); a title after an author's works names the author, under it what that is.
+  const authorLinks = (authors: BasedOnWork["authors"], className: string) =>
+    authors.map((a, i) => (
+      <span key={`${a.code ?? a.name}-${i}`} className="inline-flex items-center">
+        {a.code ? (
+          <Link href={personHref({ code: a.code, id: 0 })} className={className}>
+            {a.name}
+          </Link>
+        ) : (
+          <span>{a.name}</span>
+        )}
+        {i < authors.length - 1 && ","}
+      </span>
+    ));
+  const basedOn = (w: BasedOnWork, i: number) => {
+    const byAuthor = w.kind === "author";
+    // A work of no known kind (a character, a legend) says only its year and authors.
+    const caption = [
+      ...(w.kind === "other" ? [] : [<span key="k">{t("workKind", { kind: w.kind })}</span>]),
+      ...(w.year ? [<span key="y">{w.year}</span>] : []),
+      ...(!byAuthor && w.authors.length
+        ? [
+            <span key="a" className="inline-flex flex-wrap gap-x-1">
+              {authorLinks(w.authors, SOURCE_LINK)}
+            </span>,
+          ]
+        : []),
+    ];
+    return (
+      <span key={`${w.title?.code ?? w.name ?? w.kind}-${i}`} className="flex flex-col">
+        {byAuthor ? (
+          <span className="flex flex-wrap gap-x-1">{authorLinks(w.authors, "inline-flex min-h-11 items-center md:min-h-8")}</span>
+        ) : w.title ? (
+          <Link href={titleHref({ code: w.title.code, kind: w.title.kind, tmdbId: 0 }, w.title.name)} className="inline-flex min-h-11 items-center md:min-h-8">
+            {w.title.name}
+          </Link>
+        ) : (
+          <span>{w.name}</span>
+        )}
+        {caption.length > 0 && (
+          <span className="flex flex-wrap items-center gap-x-1 text-caption text-text-2">
+            {caption.flatMap((c, j) => (j ? [<span key={`d${j}`} aria-hidden>·</span>, c] : [c]))}
+          </span>
+        )}
+      </span>
+    );
+  };
+  if (d.basedOn?.length)
+    rows.push([
+      t("basedOn"),
+      <span key="b" className="flex flex-col gap-2">
+        {d.basedOn.map(basedOn)}
+      </span>,
+    ]);
   // A film's money in its own currency, short in the page's language («160 млн $», «$160M»), its source under it.
   const tc = await getTranslations("credit");
   const sourceName = (s: string) => (s === "kinopoisk" ? tc("kinopoisk") : s === "wikidata" ? "Wikidata" : s === "tmdb" ? "TMDB" : s);
