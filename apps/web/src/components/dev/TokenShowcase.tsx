@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Flag, Mark } from "@/components/ui/Mark";
 import { ControlsSections } from "./sections/Controls";
 import { LayersSections } from "./sections/Layers";
 
@@ -19,6 +20,16 @@ const SECTIONS = [
   "layers",
   "motion",
   "stage",
+  "marks",
+] as const;
+
+// Logos of each tone (TMDB's files of four companies; NHK's has a ground of its own), each the way the site draws it.
+const MARKS = [
+  { name: "Columbia Pictures", logoPath: "/71BqEFAF4V3qjjMPCpLuyJFB9A.png", logoTone: "mono" },
+  { name: "Marvel Studios", logoPath: "/mIkZDuulwMPzESbzF9lg3rD8CcO.png", logoTone: "on-light" },
+  { name: "Imagine Entertainment", logoPath: "/bJOFo2ufq7iFC1F4qZm8aLxF5aS.png", logoTone: "on-dark" },
+  { name: "NHK G", logoPath: "/3E5bxm9VfOU9LkAX545jtpKAe6Z.png", logoTone: "on-dark" },
+  { name: "Peters Creek Entertainment", logoPath: null, logoTone: null },
 ] as const;
 
 const COLOR_GROUPS = [
@@ -485,6 +496,30 @@ export function TokenShowcase({ initialTheme, siteTv }: { initialTheme: Theme; s
               <p className="text-h3">{t("stageTitle")}</p>
               <p className="max-w-xs text-body-s text-text-2">{t("stageText")}</p>
             </div>
+          </div>
+        </Section>
+        <Section id="marks" title={t("marks")}>
+          <div className="flex flex-col gap-6">
+            {(["sm", "md", "lg"] as const).map((size) => (
+              <div key={size} className="flex flex-wrap items-center gap-x-8 gap-y-3">
+                <span className="w-8 text-body-s text-text-2">{size}</span>
+                {MARKS.map((m) => (
+                  <Mark key={m.name} {...m} size={size} nameClassName="text-body text-text-1" />
+                ))}
+              </div>
+            ))}
+            <div className="stage flex max-w-3xl flex-wrap items-center gap-x-8 gap-y-3 rounded-sm bg-stage p-6">
+              {MARKS.map((m) => (
+                <Mark key={m.name} {...m} size="md" nameClassName="text-body text-text-1" />
+              ))}
+            </div>
+            <p className="flex items-center gap-1.5 text-body">
+              <Flag code="UA" />
+              <Flag code="US" />
+              <Flag code="JP" />
+              <Flag code="SU" />
+              <span className="text-body-s text-text-2">{t("marksNote")}</span>
+            </p>
           </div>
         </Section>
         <ControlsSections />

@@ -6,6 +6,7 @@ import { PosterCard } from "@/components/media/PosterCard";
 import { Row } from "@/components/media/Row";
 import { withNameLang } from "@/components/media/recommendation-copy";
 import { collectionHref } from "@/lib/hub-href";
+import { SeriesBanner } from "./SeriesBanner";
 
 /** How titles are linked, each said under the card of the linked one. */
 const RELATION_WORDS = new Set(["sequel", "prequel", "spin_off", "side_story", "alternative", "summary", "parent"]);
@@ -17,8 +18,8 @@ const SERIES_MIN = 2;
 
 /**
  * "More like this" on the title page (shelves, not grids):
- * the film series the title belongs to — named without TMDB's "(Collection)" and without the title itself, its heading
- * leading to the series' page — then what is
+ * the film series the title belongs to — a banner (SeriesBanner) named without TMDB's "(Collection)", its parts around
+ * this one and the way to the series' page — then what is
  * like it in the same form, then in another form, then the director's (a series': its creator's) other titles. Each is a
  * shelf of PosterCards; one with fewer than three cards doesn't stand alone: the collection's parts lead "More like
  * this" (as on the TV), another form's follow it. A title shows once: "More by" leaves out what the shelves above show.
@@ -31,7 +32,8 @@ export function RelatedShelves({
   relatedOther: allOther,
   moreBy,
 }: {
-  collection: { name: string; code?: string; parts: TitleSummary[] } | null;
+  /** `parts` — the other parts; `all` — every part in order, this one (`currentId`) too. */
+  collection: { name: string; code?: string; parts: TitleSummary[]; all: TitleSummary[]; currentId: string; backdropPath: string | null } | null;
   /** Linked titles (a sequel, a spin-off, another version) and how each is linked. */
   relations?: (TitleSummary & { relation: string })[];
   related: TitleSummary[];
@@ -57,11 +59,13 @@ export function RelatedShelves({
   return (
     <div className="flex flex-col gap-8 md:gap-12">
       {collection && ownCollection && (
-        <Row id="collection" title={t("collection", { name: collection.name })} href={collection.code ? collectionHref({ code: collection.code, name: collection.name }) : null}>
-          {parts.map((p) => (
-            <PosterCard key={p.id} title={p} />
-          ))}
-        </Row>
+        <SeriesBanner
+          name={collection.name}
+          href={collection.code ? collectionHref({ code: collection.code, name: collection.name }) : null}
+          backdropPath={collection.backdropPath}
+          parts={collection.all}
+          currentId={collection.currentId}
+        />
       )}
       {ownRelations && (
         <Row id="linked" title={t("linked")}>

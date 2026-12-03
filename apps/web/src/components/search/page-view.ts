@@ -1,6 +1,6 @@
 "use client";
 
-import type { SearchPage } from "@lumovio/contracts";
+import type { LogoTone, SearchPage } from "@lumovio/contracts";
 import { useLocale, useTranslations } from "next-intl";
 import { capitalize } from "@/lib/format";
 import { collectionHref, companyHref, hubHref } from "@/lib/hub-href";
@@ -12,6 +12,8 @@ export interface PageView {
   name: string;
   art: string | null;
   size: string | null;
+  /** A studio's or a network's mark, where the catalog has one it knows how to draw. */
+  logo: { path: string; tone: LogoTone } | null;
 }
 
 /** How the search's pages are shown, on the search page and in the header's list alike. */
@@ -23,10 +25,10 @@ export function usePageView(): (p: SearchPage) => PageView {
     if (p.type === "hub") {
       const h = p.hub;
       const name = h.facet === "decade" ? t("hub.decade", { decade: String(Number.parseInt(h.value, 10)) }) : (h.name ?? h.value);
-      return { href: hubHref(h.section, h.facet, h.value), caption: section[h.section], name: capitalize(name, locale), art: h.backdropPath ?? null, size: t("hub.count", { section: h.section, count: h.n }) };
+      return { href: hubHref(h.section, h.facet, h.value), caption: section[h.section], name: capitalize(name, locale), art: h.backdropPath ?? null, size: t("hub.count", { section: h.section, count: h.n }), logo: null };
     }
-    if (p.type === "collection") return { href: collectionHref(p), caption: t("search.filmSeries"), name: p.name, art: p.backdropPath, size: t("filmSeries.parts", { count: p.parts }) };
+    if (p.type === "collection") return { href: collectionHref(p), caption: t("search.filmSeries"), name: p.name, art: p.backdropPath, size: t("filmSeries.parts", { count: p.parts }), logo: null };
     const role = p.roles.length > 1 ? t("company.both") : p.roles[0] === "network" ? t("company.network") : t("company.studio");
-    return { href: companyHref(p), caption: role, name: p.name, art: p.backdropPath, size: null };
+    return { href: companyHref(p), caption: role, name: p.name, art: p.backdropPath, size: null, logo: p.logoPath && p.logoTone ? { path: p.logoPath, tone: p.logoTone } : null };
   };
 }

@@ -327,12 +327,6 @@ function Streaming({ title: d, locale }: { title: TitleCore; locale: string }) {
   const tp = useTranslations("titlePage");
   const { me } = useSession();
   const wp = d.watchProviders;
-  // Who gave the offers shown: TMDB (JustWatch's data), Apple's store, both; an older answer names none — TMDB's.
-  const credit = (sources: string[] | undefined) => {
-    const apple = sources?.includes("itunes");
-    const tmdb = !sources || sources.includes("tmdb");
-    return tmdb && apple ? t("streamingAttributionApple") : apple ? t("streamingAttributionAppleOnly") : t("streamingAttribution");
-  };
   const region = regionName(wp?.region ?? me?.activeProfile?.region ?? null, locale);
   const title = region ? tp("streamingIn", { region }) : tp("streaming");
   // The region is the profile's to change; a kids profile's is set by an adult.
@@ -398,16 +392,15 @@ function Streaming({ title: d, locale }: { title: TitleCore; locale: string }) {
               </ul>
             </section>
           ))}
-          {/* The data's sources in a quiet line — JustWatch's through TMDB, Apple's store — and TMDB's page of every offer. */}
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-text-3">
-            {credit(wp?.sources)}
-            {wp?.link && (
+          {/* TMDB's page of every offer in the region (the data's sources are credited on the Credits page). */}
+          {wp?.link && (
+            <p className="text-caption text-text-3">
               <a href={wp.link} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-6 items-center gap-1 underline underline-offset-3 hover:text-text-1 max-sm:min-h-11">
                 {tp("allOffersTmdb")}
                 <ExternalLink aria-hidden className="size-3.5" />
               </a>
-            )}
-          </p>
+            </p>
+          )}
         </>
       )}
     </section>

@@ -75,6 +75,11 @@
   /* Floating layers' frosted glass (.material): --surface-2 letting the blurred page through; text-2 keeps 4.5:1 on
    * it even over a white frame */
   --float: rgb(31 31 34 / 0.9);
+  /* Logos drawn as marks (ui/Mark) in one colour, white: a one-colour logo's shape; a colour one's dark or light parts
+   * (the filters MarkFilters puts in the page) */
+  --mark-mono: brightness(0) invert(1);
+  --mark-on-light: url(#mark-dark-parts-white);
+  --mark-on-dark: url(#mark-light-parts-white);
 }
 
 [data-theme="light"] {
@@ -121,6 +126,10 @@
   /* Depth: floating layers only */
   --shadow-float: 0 16px 40px -12px rgb(10 12 16 / 0.25);
   --float: rgb(255 255 255 / 0.9);
+  /* Marks in black */
+  --mark-mono: brightness(0);
+  --mark-on-light: url(#mark-dark-parts-black);
+  --mark-on-dark: url(#mark-light-parts-black);
 }
 
 /* References between roles, re-resolved on every themed element (a variable keeps the value it had where it was
@@ -131,6 +140,11 @@
   --info: var(--text-2);
   --info-soft: var(--surface-2);
 }
+
+/* A logo as a mark (ui/Mark): in its theme's one colour, by its tone (the roles above). */
+.mark-mono { filter: var(--mark-mono); }
+.mark-on-light { filter: var(--mark-on-light); }
+.mark-on-dark { filter: var(--mark-on-dark); }
 
 /* Text on a stage inside the light theme takes the stage's colour, not the page's. */
 .stage {

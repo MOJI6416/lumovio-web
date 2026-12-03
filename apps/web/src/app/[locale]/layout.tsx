@@ -12,6 +12,7 @@ import { Providers } from "@/components/providers/Providers";
 import { ThemeSync } from "@/components/shell/ThemeSync";
 import { ThemeScript } from "@/components/shell/ThemeScript";
 import { DragScroll } from "@/components/ui/DragScroll";
+import { MarkFilters } from "@/components/ui/Mark";
 import { localeInfo } from "@/i18n/locales";
 import { BRAND_LIME, OG_IMAGE } from "@/lib/brand";
 import { APPLE_STARTUP_IMAGES } from "@/lib/brand-startup.gen";
@@ -117,6 +118,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <NextIntlClientProvider locale={locale} messages={clientMessages}>
           <Providers me={me} apiDown={meState === "unavailable"} locale={locale} tv={tv}>
             {children}
+            <MarkFilters />
             <ThemeSync />
             <DragScroll />
             {/* The launch of a viewing: one scene from "Watch" to the first frame, over the pages it passes. */}

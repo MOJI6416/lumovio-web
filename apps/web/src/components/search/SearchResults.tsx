@@ -10,6 +10,7 @@ import { PersonCard } from "@/components/media/PersonCard";
 import { PosterCard, PosterCardSkeleton, useCardMark, useRatingText } from "@/components/media/PosterCard";
 import { Row } from "@/components/media/Row";
 import { cn } from "@/components/ui/cn";
+import { Mark } from "@/components/ui/Mark";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Link } from "@/i18n/navigation";
 import { latinLang } from "@/lib/format";
@@ -106,8 +107,14 @@ function BestPage({ page, titles, heading }: { page: SearchPage; titles: TitleSu
     <section aria-labelledby="best-h">
       {heading}
       <div className="grid items-center gap-4 md:grid-cols-[minmax(0,28rem)_1fr] md:gap-8">
-        <Link href={v.href} tabIndex={-1} aria-hidden className="group/link group/card block rounded-md focus-visible:outline-none">
-          <Artwork shape="landscape" src={tmdbImage(v.art, "w780")} placeholder="movie" priority className="rounded-md" />
+        <Link href={v.href} tabIndex={-1} aria-hidden className={cn("group/link group/card relative block rounded-md focus-visible:outline-none", v.logo && "stage")}>
+          <Artwork shape="landscape" src={tmdbImage(v.art, "w780")} placeholder="movie" priority className={cn("rounded-md", v.logo && "opacity-50")} />
+          {/* A studio's or a network's mark over its best known title's picture. */}
+          {v.logo && (
+            <span className="absolute inset-0 grid place-items-center">
+              <Mark logoPath={v.logo.path} logoTone={v.logo.tone} name={v.name} size="xl" decorative />
+            </span>
+          )}
         </Link>
         <div className="min-w-0">
           <p className="text-body-s text-text-3">{v.caption}</p>

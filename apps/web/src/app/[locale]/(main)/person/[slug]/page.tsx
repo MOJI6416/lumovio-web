@@ -18,7 +18,7 @@ import { PersonMuteSlot } from "@/components/person/PersonMuteSlot";
 import { ReportMistake } from "@/components/report/ReportMistake";
 import { BelowFold } from "@/components/shell/BelowFold";
 import { PendingDetails } from "@/components/ui/PendingDetails";
-import { commonsFile, PhotoCredit, TextCredit } from "@/components/ui/SourceCredit";
+import { commonsFile } from "@/lib/commons";
 import { MaturityBlocked } from "@/components/title/MaturityBlocked";
 import { Link } from "@/i18n/navigation";
 import { ApiRequestError } from "@/lib/api";
@@ -156,8 +156,10 @@ export default async function PersonPage({ params }: { params: Params }) {
   };
   const links = p.links ?? [];
   const jsonLd = personJsonLd(p, localizedPath(canonicalLocale(locale), personHref(p)), bio);
-  // A Wikimedia Commons photo where TMDB has none: Commons' own thumbnails, shown only with its credit (below).
+  // A Wikimedia Commons photo where TMDB has none: Commons' own thumbnails. Its author and licence are in the picture's
+  // tooltip — not a line on the page; the site's Credits page says where such photos come from.
   const commons = !p.profilePath && p.photo ? { ...p.photo, file: commonsFile(p.photo.path) } : null;
+  const commonsTitle = commons ? [commons.author, commons.license, "Wikimedia Commons"].filter(Boolean).join(" · ") : undefined;
 
   return (
     <div className="flex flex-col gap-10 pt-20 md:gap-12 md:pt-28">
@@ -166,22 +168,24 @@ export default async function PersonPage({ params }: { params: Params }) {
       {/* The catalog is loading the person's details: the page asks again and shows them as they come. */}
       {/* Who: the circle and the name side by side, the biography under them on a phone and beside the circle from md. */}
       <header className="page-x mx-auto grid w-full max-w-media grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-5 md:grid-cols-[10rem_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:items-start md:gap-x-8 xl:grid-cols-[12rem_minmax(0,1fr)] xl:gap-x-10">
-        <Artwork
-          shape="person"
-          src={commons ? commons.file.thumb(250) : tmdbImage(p.profilePath, "w185")}
-          srcSet={
-            p.profilePath
-              ? `${tmdbImage(p.profilePath, "w185")} 185w, ${tmdbImage(p.profilePath, "h632")} 421w`
-              : commons
-                ? `${commons.file.thumb(250)} 250w, ${commons.file.thumb(500)} 500w`
-                : undefined
-          }
-          sizes="(min-width: 1280px) 192px, (min-width: 768px) 160px, 112px"
-          alt={p.name}
-          placeholder="person"
-          priority
-          className="w-full md:row-span-2"
-        />
+        <div title={commonsTitle} className="w-full md:row-span-2">{/* ui-lint-ignore title-attr: an extra the Credits page covers, not a name */}
+          <Artwork
+            shape="person"
+            src={commons ? commons.file.thumb(250) : tmdbImage(p.profilePath, "w185")}
+            srcSet={
+              p.profilePath
+                ? `${tmdbImage(p.profilePath, "w185")} 185w, ${tmdbImage(p.profilePath, "h632")} 421w`
+                : commons
+                  ? `${commons.file.thumb(250)} 250w, ${commons.file.thumb(500)} 500w`
+                  : undefined
+            }
+            sizes="(min-width: 1280px) 192px, (min-width: 768px) 160px, 112px"
+            alt={p.name}
+            placeholder="person"
+            priority
+            className="w-full"
+          />
+        </div>
         {/* Without a biography the name stands by the circle's middle, as it does on a phone. */}
         <div className={clsx("min-w-0", !bio && "md:row-span-2 md:self-center")}>
           {professions.length > 0 && <p className="text-body-s font-semibold text-text-2">{professions.join(" · ")}</p>}
@@ -240,16 +244,13 @@ export default async function PersonPage({ params }: { params: Params }) {
         {bio && (
           <div className="col-span-2 mt-4 min-w-0 md:col-span-1 md:col-start-2">
             <Bio text={bio} />
-            {/* A source that asks to be named beside its text (Wikipedia). */}
-            {p.biographyCredit && <TextCredit credit={p.biographyCredit} className="mt-1 md:mt-2" />}
             {p.id > 0 && <PersonMuteSlot id={p.id} name={p.name} />}
           </div>
         )}
-        {(p.pending || commons) && (
+        {p.pending && (
           <div className={clsx("col-span-2 min-w-0 md:col-span-1 md:col-start-2", bio ? "mt-2" : "mt-4")}>
             {/* The catalog is loading the rest: the page asks again by itself. */}
-            {p.pending && <PendingDetails />}
-            {commons && <PhotoCredit photo={commons} className={p.pending ? "mt-2" : undefined} />}
+            <PendingDetails />
           </div>
         )}
       </header>

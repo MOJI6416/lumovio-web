@@ -7,7 +7,6 @@ import { TvBackButton } from "@/components/tvui/shell/TvBackButton";
 import { TvState } from "@/components/tvui/shell/TvState";
 import { PendingDetails } from "@/components/ui/PendingDetails";
 import { TitleScreen } from "@/components/tvui/title/TitleScreen";
-import { TextCredit } from "@/components/ui/SourceCredit";
 import { trimOverview } from "@/components/tvui/media/types";
 import { ApiRequestError } from "@/lib/api";
 import { formatRuntime } from "@/lib/format";
@@ -78,7 +77,7 @@ export default async function TvTitlePage({ params }: { params: Params }) {
   const slim: TitleDetails = { ...d, cast: d.cast.slice(0, 20), crew: [], creators: [], related: [], relatedOther: [], videos: [], keywords: [], collection: null };
   return (
     <>
-      <TitleScreen details={slim} core={core} related={related} facts={facts} credit={d.overviewCredit ? <TextCredit credit={d.overviewCredit} tv /> : null} />
+      <TitleScreen details={slim} core={core} related={related} facts={facts} />
       {/* The catalog is loading the rest: the screen asks again by itself. */}
       {d.pending && <PendingDetails quiet />}
     </>

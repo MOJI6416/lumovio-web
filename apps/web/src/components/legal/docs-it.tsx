@@ -113,8 +113,7 @@ export const DOCS_IT: Record<LegalDoc, () => ReactNode> = {
         <A href="https://www.themoviedb.org">The Movie Database (TMDB)</A>.
       </P>
       <P>
-        Alcuni loghi e sfondi dei titoli provengono da <A href="https://fanart.tv">fanart.tv</A> e sono realizzati dalla sua community; quando fanart.tv indica un titolare dei diritti, è
-        citato nei Dettagli del titolo. Lumovio li usa quando TMDB non ha un logo nella tua lingua o un’immagine di sfondo.
+        Alcuni loghi e sfondi dei titoli provengono da <A href="https://fanart.tv">fanart.tv</A> e sono realizzati dalla sua community; le immagini appartengono ai rispettivi titolari dei diritti. Lumovio li usa quando TMDB non ha un logo nella tua lingua o un’immagine di sfondo.
       </P>
       <P>
         Gli album delle colonne sonore provengono da <A href="https://musicbrainz.org">MusicBrainz</A> (dati principali CC0) e da Wikidata, solo quando uno dei due collega l’album al
@@ -122,7 +121,16 @@ export const DOCS_IT: Record<LegalDoc, () => ReactNode> = {
       </P>
       <P>Lumovio usa Trakt ma non è approvato né certificato da Trakt. Il collegamento a Simkl usa l’API di Simkl; Lumovio non è affiliato a Simkl.</P>
       <P>
-        La disponibilità in streaming è fornita da <A href="https://www.justwatch.com">JustWatch</A> tramite TMDB.
+        La disponibilità in streaming è fornita da <A href="https://www.justwatch.com">JustWatch</A> tramite TMDB e, per Apple TV, da Apple.
+      </P>
+      <P>
+        Parte delle descrizioni di titoli e persone proviene da <A href="https://www.wikipedia.org">Wikipedia</A>: gli autori sono elencati nella cronologia di ogni voce e i testi sono sotto licenza <A href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</A>, che vale anche su Lumovio (possono essere abbreviati o tradotti automaticamente). Altre descrizioni provengono da <A href="https://shikimori.io">Shikimori</A> e <A href="https://www.kinopoisk.ru">Kinopoisk</A> (tramite kinopoisk.dev). Budget e incassi provengono da TMDB, Kinopoisk e Wikidata. Metadati forniti da <A href="https://thetvdb.com">TheTVDB</A>. Lumovio non è affiliato a loro né approvato da loro.
+      </P>
+      <P>
+        Parte delle foto delle persone proviene da <A href="https://commons.wikimedia.org">Wikimedia Commons</A>, ciascuna con la propria licenza (CC BY, CC BY-SA o pubblico dominio): passando il puntatore su una foto ne vedi autore e licenza. I loghi e le statuette dei premi provengono da Wikimedia Commons o dai siti dei premi stessi e appartengono ai rispettivi titolari dei diritti.
+      </P>
+      <P>
+        I loghi di studi e canali provengono da TMDB; come i nomi delle società, sono marchi dei rispettivi proprietari, mostrati in un solo colore solo per riconoscere la società. Lumovio non è affiliato a loro né approvato da loro. Le bandiere dei paesi provengono da <A href="https://github.com/lipis/flag-icons">flag-icons</A> (MIT).
       </P>
       <P>
         I tempi di sigle, riassunti e titoli di coda provengono da <A href="https://theintrodb.org">TheIntroDB</A>, <A href="https://aniskip.com">AniSkip</A> e <A href="https://introdb.app">IntroDB</A>. Contains data from IntroDB (introdb.app), available under the <A href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</A>.

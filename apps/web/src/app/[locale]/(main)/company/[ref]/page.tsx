@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
 import { TitleGrid } from "@/components/browse/TitleGrid";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Mark } from "@/components/ui/Mark";
 import { parseCodeSlug } from "@/lib/address-read";
 import { regionName } from "@/lib/format";
 import { companyHref } from "@/lib/hub-href";
@@ -113,12 +114,8 @@ export default async function CompanyRoute({ params }: { params: Params }) {
   return (
     <div className="page-x mx-auto max-w-media">
       <div className="flex flex-col gap-3 pt-6 pb-8 sm:pt-8">
-        {logo && (
-          // Logos are drawn for a light background: on a plate in the light theme, as they are in the dark one.
-          <span className="w-fit rounded-sm in-data-[theme=light]:bg-surface-2 in-data-[theme=light]:px-3 in-data-[theme=light]:py-2">
-            <img src={logo} alt="" className="h-8 w-auto max-w-60 object-contain object-left md:h-10" loading="eager" decoding="async" />
-          </span>
-        )}
+        {/* Its mark drawn for the theme (the name is the heading under it); none where the catalog has none. */}
+        <Mark logoPath={c.logoPath} logoTone={c.logoTone} name={shownName(c)} size="lg" decorative eager className="self-start object-left" />
         <h1 className="text-balance text-h1 text-text-1">{shownName(c)}</h1>
         <p className="text-body text-text-2">{await factsOf(c, locale)}</p>
       </div>

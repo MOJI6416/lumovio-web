@@ -1,13 +1,13 @@
-import type { BasedOnWork, MoneyFact, TitleDetails } from "@lumovio/contracts";
+import type { BasedOnWork, LogoTone, MoneyFact, TitleDetails } from "@lumovio/contracts";
 import { ExternalLink } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Link } from "@/components/ui/Link";
 import { companyHref, hubHref, titleSection } from "@/lib/hub-href";
 import { capitalize, formatDate, languageName, regionName } from "@/lib/format";
-import { tmdbImage } from "@/lib/images";
+import { cn } from "@/components/ui/cn";
+import { Flag, Mark } from "@/components/ui/Mark";
 import { personHref, titleHref } from "@/lib/slug";
-import { TvdbCredit } from "@/components/ui/SourceCredit";
 import { ExternalLinks, FactsInfo } from "./parts";
 import { titleKey } from "@/lib/slug";
 
@@ -20,19 +20,52 @@ const SOURCE_LINK = "inline-flex min-h-6 items-center underline-offset-3 hover:u
 // "Elsewhere": quiet links that leave the site (↗), 44 px tall on a phone.
 const LINK = "inline-flex min-h-8 items-center gap-1 text-body text-text-1 underline decoration-1 underline-offset-3 hover:decoration-2 max-sm:min-h-11";
 
+type Named = { key: string; name: string; logoPath: string | null; logoTone?: LogoTone | null; href: string | null };
+const hasMark = (c: { logoPath: string | null; logoTone?: LogoTone | null }) => Boolean(c.logoPath && c.logoTone);
+
+// Studios or networks as their marks in a row, quiet until pointed at; one without a mark is its name. Each its own
+// target, 44 px tall on a phone and 32 from a tablet.
+const marks = (items: Named[]) => (
+  <span className="flex flex-wrap items-center gap-x-6 gap-y-1">
+    {items.map((x) => {
+      const mark = (
+        <Mark
+          logoPath={x.logoPath}
+          logoTone={x.logoTone}
+          name={x.name}
+          size="md"
+          className="opacity-80 transition-opacity duration-base ease-base group-hover:opacity-100 group-focus-visible:opacity-100"
+        />
+      );
+      return x.href ? (
+        <Link key={x.key} href={x.href} className="group inline-flex min-h-11 items-center md:min-h-8">
+          {mark}
+        </Link>
+      ) : (
+        <span key={x.key} className="inline-flex min-h-11 items-center md:min-h-8">
+          {mark}
+        </span>
+      );
+    })}
+  </span>
+);
+
 /**
  * "Details" (the reference at the foot of the page, not a
  * tab): one grid of what the hero doesn't say — the genres, countries, studios, networks and themes as links to their
  * own pages (one with too few titles to be worth a page is plain text), the status in the interface language, the full
  * release date, the number of episodes and their numbering, languages, what it is based on and, last, the title on
- * other sites (TMDB, IMDb, Wikidata, its own site, Letterboxd, Kinopoisk…). The credits for the data and the art (TMDB, Fanart.tv) are in the "i" by the heading.
+ * other sites (TMDB, IMDb, Wikidata, its own site, Letterboxd, Kinopoisk…). Studios and networks are their marks where
+ * the catalog has one (their names otherwise), countries have their flags. The data's sources are credited on the
+ * site's Credits page, not here.
  * The ratings, the people and the soundtrack are sections of their own on the page.
  */
 export async function TitleFacts({ details: d, locale }: { details: TitleDetails; locale: string }) {
   const t = await getTranslations("title");
   const tp = await getTranslations("titlePage");
   const tb = await getTranslations("browse");
-  const rows: [string, ReactNode][] = [];
+  // A row's label, its value, and whether it takes two columns (a row of marks).
+  const rows: [string, ReactNode, boolean?][] = [];
   // The title's traits with their pages (its section's: anime has its own); an older answer without them links the grid.
   const traits = d.traits;
   const section = traits?.section ?? titleSection(d);
@@ -43,16 +76,20 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
     return traits ? null : `/browse/${d.kind}?genres=${g.id}`;
   };
   // Two lines of links never take each other's presses: each its own target, 44 px tall on a phone and 32 from a tablet.
-  const traitLinks = (items: { key: string; name: string; href: string | null }[]) => (
+  const traitLinks = (items: { key: string; name: string; href: string | null; lead?: ReactNode }[]) => (
     <span className="flex flex-wrap gap-x-1">
       {items.map((x, i) => (
         <span key={x.key} className="inline-flex items-center whitespace-nowrap">
           {x.href ? (
-            <Link href={x.href} className="inline-flex min-h-11 items-center md:min-h-8">
+            <Link href={x.href} className="inline-flex min-h-11 items-center gap-1.5 md:min-h-8">
+              {x.lead}
               {x.name}
             </Link>
           ) : (
-            <span className="inline-flex min-h-11 items-center md:min-h-8">{x.name}</span>
+            <span className="inline-flex min-h-11 items-center gap-1.5 md:min-h-8">
+              {x.lead}
+              {x.name}
+            </span>
           )}
           {i < items.length - 1 && ","}
         </span>
@@ -88,15 +125,21 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
       traitLinks(
         d.countries.map((c) => {
           const hub = traits?.countries.find((x) => x.code === c)?.hub;
-          return { key: c, name: regionName(c, locale) ?? c, href: hub ? hubHref(section, "country", c) : null };
+          return { key: c, name: regionName(c, locale) ?? c, href: hub ? hubHref(section, "country", c) : null, lead: <Flag code={c} /> };
         }),
       ),
     ]);
   const langs = [d.originalLanguage, ...d.spokenLanguages].filter((v, i, a): v is string => Boolean(v) && a.indexOf(v) === i);
   if (langs.length) rows.push([t("languages"), langs.slice(0, 5).map((l) => languageName(l, locale)).join(", ")]);
-  // Studios: the company pages of those with enough titles; the rest as their names.
+  // Studios: their marks (names where there is none), the company pages of those with enough titles; names alone as a
+  // list.
   const studios = (traits?.companies ?? []).filter((c) => c.role === "production").slice(0, 3);
-  if (studios.length) rows.push([t("studios"), traitLinks(studios.map((c) => ({ key: c.code, name: c.name, href: c.page ? companyHref(c) : null })))]);
+  if (studios.length)
+    rows.push(
+      studios.some(hasMark)
+        ? [t("studios"), marks(studios.map((c) => ({ key: c.code, name: c.name, logoPath: c.logoPath, logoTone: c.logoTone, href: c.page ? companyHref(c) : null }))), true]
+        : [t("studios"), traitLinks(studios.map((c) => ({ key: c.code, name: c.name, href: c.page ? companyHref(c) : null })))],
+    );
   // What it is based on: the work's name (the catalog's title by its page), under it what it is, its year and authors
   // (their pages where the catalog has them); a title after an author's works names the author, under it what that is.
   const authorLinks = (authors: BasedOnWork["authors"], className: string) =>
@@ -152,9 +195,7 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
         {d.basedOn.map(basedOn)}
       </span>,
     ]);
-  // A film's money in its own currency, short in the page's language («160 млн $», «$160M»), its source under it.
-  const tc = await getTranslations("credit");
-  const sourceName = (s: string) => (s === "kinopoisk" ? tc("kinopoisk") : s === "wikidata" ? "Wikidata" : s === "tmdb" ? "TMDB" : s);
+  // A film's money in its own currency, short in the page's language («160 млн $», «$160M»), the year it is as of under it.
   const money = (m: MoneyFact) => {
     let amount: string;
     try {
@@ -162,65 +203,23 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
     } catch {
       amount = `${new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(m.amount)} ${m.currency}`;
     }
-    const name = sourceName(m.source);
-    const source = m.url ? (
-      <a href={m.url} target="_blank" rel="noreferrer noopener" className={SOURCE_LINK}>
-        {name}
-      </a>
-    ) : (
-      <span>{name}</span>
-    );
     return (
       <span key={m.source} className="flex flex-col">
         <span>{amount}</span>
-        <span className="flex flex-wrap items-center gap-x-1 text-caption text-text-2">
-          {source}
-          {m.year ? (
-            <>
-              <span aria-hidden>·</span>
-              <span>{t("moneyAsOf", { year: m.year })}</span>
-            </>
-          ) : null}
-        </span>
+        {m.year ? <span className="text-caption text-text-2">{t("moneyAsOf", { year: m.year })}</span> : null}
       </span>
     );
   };
   if (d.money?.budget) rows.push([t("budget"), money(d.money.budget)]);
   if (d.money?.revenue) rows.push([t("boxOffice"), money(d.money.revenue)]);
   const networkPages = new Map((traits?.companies ?? []).filter((c) => c.role === "network" && c.page).map((c) => [c.name, c]));
-  if (d.networks.length)
-    rows.push([
-      t("networks"),
-      <span key="n" className="flex flex-wrap items-center gap-2">
-        {d.networks.map((n) => {
-          const page = networkPages.get(n.name);
-          const shown = n.logoPath ? (
-            // A white plate in both themes: network logos are drawn for a light background.
-            <span key="logo" className="rounded-sm bg-white px-2 py-1">
-              <img src={tmdbImage(n.logoPath, "w92") ?? undefined} alt={n.name} className="h-5 w-auto" loading="lazy" />
-            </span>
-          ) : (
-            <span key="name">{n.name}</span>
-          );
-          return page ? (
-            <Link key={n.id} href={companyHref(page)} className="inline-flex min-h-11 items-center md:min-h-8">
-              {shown}
-            </Link>
-          ) : (
-            <span key={n.id} className="inline-flex min-h-11 items-center md:min-h-8">
-              {shown}
-            </span>
-          );
-        })}
-      </span>,
-    ]);
-
-  // Art shown from Fanart.tv is credited with the rights holder it records — in the "i" of the facts.
-  const fanart = [
-    d.logo?.source === "fanart" ? { what: t("artLogo"), art: d.logo } : null,
-    !d.backdropPath && d.altBackdrop ? { what: t("artBackground"), art: d.altBackdrop } : null,
-  ].filter((x) => x !== null);
-  const credits = [tp("tmdbCredit"), ...fanart.map((f) => `${f.what}: fanart.tv${f.art.copyright ? ` · © ${f.art.copyright}` : ""}`)].join(" ");
+  if (d.networks.length) {
+    const networks = d.networks.map((n) => {
+      const page = networkPages.get(n.name);
+      return { key: String(n.id), name: n.name, logoPath: n.logoPath, logoTone: n.logoTone, href: page ? companyHref(page) : null };
+    });
+    rows.push(networks.some(hasMark) ? [t("networks"), marks(networks), true] : [t("networks"), traitLinks(networks)]);
+  }
 
   let homepageHost: string | null = null;
   try {
@@ -238,15 +237,12 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
 
   return (
     <section id="details" aria-labelledby="details-h" className="page-x scroll-mt-24">
-      <div className="mb-3 flex items-center gap-1 md:mb-4">
-        <h2 id="details-h" className="text-h2 text-text-1">
-          {t("details")}
-        </h2>
-        <FactsInfo title={t("details")} note={credits} />
-      </div>
+      <h2 id="details-h" className="mb-3 text-h2 text-text-1 md:mb-4">
+        {t("details")}
+      </h2>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-        {rows.map(([k, v]) => (
-          <div key={k} className="min-w-0">
+        {rows.map(([k, v, wide]) => (
+          <div key={k} className={cn("min-w-0", wide && "col-span-2")}>
             <dt className="text-body-s text-text-2">{k}</dt>
             <dd className="mt-1 text-body text-text-1">{v}</dd>
           </div>
@@ -278,8 +274,6 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
           </dd>
         </div>
       </dl>
-      {/* TheTVDB's data among the title's (names, overviews, episodes' dates and order): its credit, as it asks. */}
-      {d.tvdb && <TvdbCredit url={d.externalIds.tvdb ? `https://thetvdb.com/dereferrer/${d.kind === "tv" ? "series" : "movie"}/${d.externalIds.tvdb}` : null} className="mt-5" />}
     </section>
   );
 }

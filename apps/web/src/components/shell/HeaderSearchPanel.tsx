@@ -14,6 +14,7 @@ import { departmentKey } from "@/components/search/search-helpers";
 import { DEBOUNCE_MS, groupResults, isEmpty, looksDescriptive, MIN_CHARS, QUERY_MAX, searchUrl } from "@/components/search/search-model";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
+import { Mark } from "@/components/ui/Mark";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useRouter } from "@/i18n/navigation";
@@ -296,12 +297,17 @@ export function HeaderSearchPanel({ onClose }: { onClose: () => void }) {
       );
     }
     if (o.kind === "page") {
-      // A film series, a studio, a genre's page: a small 16:9 picture, its name, and what it is.
+      // A film series, a studio, a genre's page: a small 16:9 picture (a studio's or a network's mark where it has one),
+      // its name, and what it is.
       const v = pageView(o.page);
       return (
         <>
-          <span aria-hidden className={cn("shrink-0 overflow-hidden rounded-xs bg-surface-3", o.best ? "h-14 w-25" : "h-10 w-18")}>
-            {v.art && <img src={tmdbImage(v.art, "w300") ?? undefined} alt="" className="size-full object-cover" loading="lazy" />}
+          <span aria-hidden className={cn("grid shrink-0 place-items-center overflow-hidden rounded-xs", v.logo ? "bg-surface-2" : "bg-surface-3", o.best ? "h-14 w-25" : "h-10 w-18")}>
+            {v.logo ? (
+              <Mark logoPath={v.logo.path} logoTone={v.logo.tone} name={v.name} size="sm" decorative className="max-w-[80%]" />
+            ) : (
+              v.art && <img src={tmdbImage(v.art, "w300") ?? undefined} alt="" className="size-full object-cover" loading="lazy" />
+            )}
           </span>
           <span className="min-w-0">
             <span className={cn("block truncate font-semibold text-text-1", o.best ? "text-title" : "text-body")} lang={latinLang(v.name, locale)}>

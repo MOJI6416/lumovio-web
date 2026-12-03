@@ -9,6 +9,7 @@ import { Artwork } from "@/components/media/Artwork";
 import { Tag } from "@/components/ui/Badge";
 import { buttonClass } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Mark } from "@/components/ui/Mark";
 import { QueryState } from "@/components/ui/QueryState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useSpoilerPrefs } from "@/hooks/useSpoilers";
@@ -117,15 +118,6 @@ function Timeline({ events, today, zone }: { events: CalendarEvent[]; today: str
           <Lines entries={later} zone={zone} dated />
         </section>
       )}
-      {events.some((e) => e.source === "tvmaze") && (
-        // TVmaze's licence asks for the credit; one quiet line at the end.
-        <p className="text-body-s text-text-2">
-          {t("scheduleCredit")}{" "}
-          <a href="https://www.tvmaze.com" target="_blank" rel="noreferrer noopener" className="inline-flex min-h-6 items-center underline underline-offset-3 hover:text-text-1 max-sm:min-h-11">
-            TVmaze
-          </a>
-        </p>
-      )}
     </div>
   );
 }
@@ -196,7 +188,15 @@ function Lines({ entries: list, zone, dated }: { entries: Entry[]; zone: Zone; d
                       {at}
                     </time>
                   )}
-                  {f.channel && <span className="line-clamp-2">{f.channel}</span>}
+                  {f.channel &&
+                    // The channel's mark where the catalog has one (its name is in the row's label), else its name.
+                    (f.channelLogo ? (
+                      <span className="mt-1 flex justify-end">
+                        <Mark logoPath={f.channelLogo.path} logoTone={f.channelLogo.tone} name={f.channel} size="sm" decorative />
+                      </span>
+                    ) : (
+                      <span className="line-clamp-2">{f.channel}</span>
+                    ))}
                 </span>
               )}
             </Link>

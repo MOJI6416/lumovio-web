@@ -22,7 +22,7 @@ import { formatDate } from "@/lib/format";
 import { pageSeo } from "@/lib/seo";
 
 /** When each document last changed (the privacy policy: the Spotify button got its current name). */
-const UPDATED: Record<LegalDoc, string> = { terms: "2026-10-24", privacy: "2026-10-25", credits: "2026-10-25", copyright: "2026-10-24" };
+const UPDATED: Record<LegalDoc, string> = { terms: "2026-10-24", privacy: "2026-10-25", credits: "2026-12-03", copyright: "2026-10-24" };
 
 /** Translations of the legal pages; every other language reads the English original. */
 const TRANSLATED: Partial<Record<string, Record<LegalDoc, () => ReactNode>>> = { ru: DOCS_RU, uk: DOCS_UK, de: DOCS_DE, fr: DOCS_FR, it: DOCS_IT,es: DOCS_ES, "pt-BR": DOCS_PT_BR, pl: DOCS_PL, tr: DOCS_TR };

@@ -114,8 +114,7 @@ export const DOCS_RU: Record<LegalDoc, () => ReactNode> = {
         <A href="https://www.themoviedb.org">The Movie Database (TMDB)</A>.
       </P>
       <P>
-        Некоторые логотипы и фоны тайтлов взяты с <A href="https://fanart.tv">fanart.tv</A> и созданы его сообществом; если fanart.tv указывает правообладателя, он назван на вкладке
-        «Подробности» тайтла. Lumovio использует их, когда у TMDB нет логотипа на вашем языке или нет фонового изображения.
+        Некоторые логотипы и фоны тайтлов взяты с <A href="https://fanart.tv">fanart.tv</A> и созданы его сообществом; изображения принадлежат их правообладателям. Lumovio использует их, когда у TMDB нет логотипа на вашем языке или нет фонового изображения.
       </P>
       <P>
         Альбомы саундтреков берутся из <A href="https://musicbrainz.org">MusicBrainz</A> (основные данные — CC0) и Wikidata, только если один из них связывает альбом с тайтлом;
@@ -123,7 +122,16 @@ export const DOCS_RU: Record<LegalDoc, () => ReactNode> = {
       </P>
       <P>Lumovio использует Trakt, но не одобрен и не сертифицирован Trakt. Привязка Simkl использует Simkl API; Lumovio не связан с Simkl.</P>
       <P>
-        Сведения о доступности в стриминге предоставляет <A href="https://www.justwatch.com">JustWatch</A> через TMDB.
+        Сведения о доступности в стриминге предоставляет <A href="https://www.justwatch.com">JustWatch</A> через TMDB, а для Apple TV — Apple.
+      </P>
+      <P>
+        Часть описаний тайтлов и людей взята из <A href="https://www.wikipedia.org">Википедии</A>: их авторы указаны в истории каждой статьи, тексты доступны по лицензии <A href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</A>, и она же действует для них на Lumovio (тексты могут быть сокращены или переведены машинным переводом). Другие описания — с <A href="https://shikimori.io">Shikimori</A> и <A href="https://www.kinopoisk.ru">Кинопоиска</A> (через kinopoisk.dev). Бюджеты и сборы — из TMDB, Кинопоиска и Wikidata. Метаданные предоставлены <A href="https://thetvdb.com">TheTVDB</A>. Lumovio не связан с этими сервисами и не одобрен ими.
+      </P>
+      <P>
+        Часть фотографий людей взята из <A href="https://commons.wikimedia.org">Викисклада</A> (Wikimedia Commons), у каждой своя лицензия (CC BY, CC BY-SA или общественное достояние): автор и лицензия видны, если навести на фото. Логотипы и статуэтки премий взяты из Викисклада или с сайтов самих премий и принадлежат их правообладателям.
+      </P>
+      <P>
+        Логотипы студий и каналов взяты из TMDB; как и названия компаний, это товарные знаки их владельцев, они показаны в один цвет только для того, чтобы было видно, какая это компания. Lumovio не связан с ними и не одобрен ими. Флаги стран — из <A href="https://github.com/lipis/flag-icons">flag-icons</A> (MIT).
       </P>
       <P>
         Время заставок, пересказов и титров — от <A href="https://theintrodb.org">TheIntroDB</A>, <A href="https://aniskip.com">AniSkip</A> и <A href="https://introdb.app">IntroDB</A>. Contains data from IntroDB (introdb.app), available under the <A href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</A>.

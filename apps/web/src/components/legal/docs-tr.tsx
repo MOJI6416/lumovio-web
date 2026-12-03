@@ -113,8 +113,7 @@ export const DOCS_TR: Record<LegalDoc, () => ReactNode> = {
         sahipleri, sağlayan: <A href="https://www.themoviedb.org">The Movie Database (TMDB)</A>.
       </P>
       <P>
-        Bazı içerik logoları ve arka planlar <A href="https://fanart.tv">fanart.tv</A> sitesinden gelir ve topluluğu tarafından hazırlanmıştır; fanart.tv bir hak sahibi kaydetmişse
-        bu, içeriğin “Ayrıntılar” bölümünde belirtilir. Lumovio bunları, TMDB’de sizin dilinizde logo veya arka plan görseli olmadığında kullanır.
+        Bazı içerik logoları ve arka planlar <A href="https://fanart.tv">fanart.tv</A> sitesinden gelir ve topluluğu tarafından hazırlanmıştır; görseller hak sahiplerine aittir. Lumovio bunları, TMDB’de sizin dilinizde logo veya arka plan görseli olmadığında kullanır.
       </P>
       <P>
         Film müziği albümleri <A href="https://musicbrainz.org">MusicBrainz</A> (temel veriler CC0) ve Wikidata’dan, yalnızca bunlardan biri albümü içerikle ilişkilendirdiğinde
@@ -122,7 +121,16 @@ export const DOCS_TR: Record<LegalDoc, () => ReactNode> = {
       </P>
       <P>Lumovio Trakt’ı kullanır ancak Trakt tarafından onaylanmış veya sertifikalandırılmış değildir. Simkl bağlantısı Simkl API’sini kullanır; Lumovio’nun Simkl ile bir bağı yoktur.</P>
       <P>
-        Yayın platformlarındaki erişilebilirlik bilgilerini TMDB üzerinden <A href="https://www.justwatch.com">JustWatch</A> sağlar.
+        Yayın platformlarındaki erişilebilirlik bilgilerini TMDB üzerinden <A href="https://www.justwatch.com">JustWatch</A>, Apple TV için ise Apple sağlar.
+      </P>
+      <P>
+        İçeriklerin ve kişilerin açıklamalarının bir kısmı <A href="https://www.wikipedia.org">Vikipedi</A>’den gelir: yazarları her maddenin geçmişinde listelenir ve metinler <A href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</A> lisansıyla sunulur; Lumovio’da da bu lisans geçerlidir (metinler kısaltılmış veya makine çevirisiyle çevrilmiş olabilir). Diğer açıklamalar <A href="https://shikimori.io">Shikimori</A> ve <A href="https://www.kinopoisk.ru">Kinopoisk</A>’ten (kinopoisk.dev üzerinden) gelir. Bütçe ve hasılat bilgileri TMDB, Kinopoisk ve Wikidata’dan gelir. Meta veriler <A href="https://thetvdb.com">TheTVDB</A> tarafından sağlanır. Lumovio’nun bunlarla bir bağı yoktur ve bunlar tarafından onaylanmamıştır.
+      </P>
+      <P>
+        Kişi fotoğraflarının bir kısmı <A href="https://commons.wikimedia.org">Wikimedia Commons</A>’tan gelir ve her biri kendi lisansıyla sunulur (CC BY, CC BY-SA veya kamu malı): bir fotoğrafın üzerine gelindiğinde yazarı ve lisansı görünür. Ödüllerin logoları ve heykelcikleri Wikimedia Commons’tan veya ödüllerin kendi sitelerinden gelir ve hak sahiplerine aittir.
+      </P>
+      <P>
+        Stüdyo ve kanal logoları TMDB’den gelir; şirket adları gibi bunlar da sahiplerinin ticari markalarıdır ve yalnızca şirketin hangisi olduğunu göstermek için tek renkle gösterilir. Lumovio’nun bunlarla bir bağı yoktur ve bunlar tarafından onaylanmamıştır. Ülke bayrakları <A href="https://github.com/lipis/flag-icons">flag-icons</A>’tan (MIT) gelir.
       </P>
       <P>
         Jenerik, özet ve kapanış jeneriği süreleri <A href="https://theintrodb.org">TheIntroDB</A>, <A href="https://aniskip.com">AniSkip</A> ve <A href="https://introdb.app">IntroDB</A> kaynaklıdır. Contains data from IntroDB (introdb.app), available under the <A href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</A>.

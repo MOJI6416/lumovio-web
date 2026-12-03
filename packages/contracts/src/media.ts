@@ -285,7 +285,8 @@ export interface TitleDetails extends TitleSummary {
   related: TitleSummary[];
   /** Recommendations of another form (live action for an anime, anime for a film…) with shared genres. */
   relatedOther: TitleSummary[];
-  collection: { id: number; name: string; parts: TitleSummary[]; code?: string } | null;
+  /** The film series the title is a part of: all its parts (this one too) and its own picture, when it has one. */
+  collection: { id: number; name: string; parts: TitleSummary[]; code?: string; backdropPath?: string | null } | null;
   seasons: SeasonSummary[];
   nextEpisode: EpisodeSummary | null;
   lastEpisode: EpisodeSummary | null;

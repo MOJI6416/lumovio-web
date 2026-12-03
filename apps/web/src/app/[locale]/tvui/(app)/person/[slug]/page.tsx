@@ -3,7 +3,6 @@ import { SearchX } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { PendingDetails } from "@/components/ui/PendingDetails";
 import { PersonScreen } from "@/components/tvui/screens/PersonScreen";
-import { TextCredit } from "@/components/ui/SourceCredit";
 import { TvBackButton } from "@/components/tvui/shell/TvBackButton";
 import { TvState } from "@/components/tvui/shell/TvState";
 import { optional } from "@/lib/optional";
@@ -39,7 +38,7 @@ export default async function TvPersonPage({ params }: { params: Promise<{ slug:
     .map(({ role: _r, as: _a, jobs: _j, characters: _c, overview: _o, ...x }) => ({ ...x, overview: null }));
   return (
     <>
-      <PersonScreen person={{ ...p, credits: [] }} credits={credits} credit={p.biographyCredit ? <TextCredit credit={p.biographyCredit} tv /> : null} />
+      <PersonScreen person={{ ...p, credits: [] }} credits={credits} />
       {p.pending && <PendingDetails quiet />}
     </>
   );

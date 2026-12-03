@@ -1,4 +1,4 @@
-import type { CatalogRow, CatalogSearch, Genre, PersonSummary, SearchPage, TitleSummary } from "@lumovio/contracts";
+import type { CatalogRow, CatalogSearch, Genre, LogoTone, PersonSummary, SearchPage, TitleSummary } from "@lumovio/contracts";
 import { capitalize } from "@/lib/format";
 
 /*
@@ -86,6 +86,8 @@ export interface GenreTile {
   art: string | null;
   /** What kind of page it opens, above the name («Films», «Film series», «Studio»). */
   caption?: string;
+  /** A studio's or a network's mark, over its picture. */
+  logo?: { path: string; tone: LogoTone } | null;
 }
 
 /**

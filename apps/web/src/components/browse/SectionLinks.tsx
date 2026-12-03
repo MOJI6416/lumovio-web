@@ -3,12 +3,13 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Row } from "@/components/media/Row";
 import { GenreTile } from "@/components/search/GenreTile";
 import { LinkChip } from "@/components/ui/Chip";
+import { Flag } from "@/components/ui/Mark";
 import { hubHref } from "@/lib/hub-href";
 
 /**
  * The foot of a section and of each of its trait pages: rows of links to the section's trait pages worth having —
- * genres as tiles with a popular title's art, themes, countries and decades as link pills — the way a person and a
- * search engine reach them without a menu. The page it stands on is left out of its row.
+ * genres as tiles with a popular title's art, themes, countries (with their flags) and decades as link pills — the way
+ * a person and a search engine reach them without a menu. The page it stands on is left out of its row.
  */
 export async function SectionLinks({ section, hubs, current }: { section: HubSection; hubs: HubList | null; current?: { facet: string; value: string } }) {
   if (!hubs) return null;
@@ -42,7 +43,10 @@ export async function SectionLinks({ section, hubs, current }: { section: HubSec
             <ul className="scroll-row flex gap-2 max-md:-m-2 max-md:overflow-x-auto max-md:p-2 md:flex-wrap">
               {p.links.map((l) => (
                 <li key={l.value} className="shrink-0">
-                  <LinkChip href={hubHref(section, l.facet, l.value)}>{cap(p.name(l))}</LinkChip>
+                  <LinkChip href={hubHref(section, l.facet, l.value)}>
+                    {l.facet === "country" && <Flag code={l.value} className="me-0.5" />}
+                    {cap(p.name(l))}
+                  </LinkChip>
                 </li>
               ))}
             </ul>
