@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
+import { BelowFold } from "@/components/shell/BelowFold";
 import { ServiceUnavailable } from "@/components/shell/ServiceUnavailable";
 import { collectionName, notOutYet, titleCore, utcToday } from "@/components/title/core";
 import { MaturityBlocked } from "@/components/title/MaturityBlocked";
@@ -170,15 +171,6 @@ export default async function TitlePage({ params, searchParams }: { params: Para
   const jsonLd = titleJsonLd(d, localizedPath(canonicalLocale(locale), canonical));
   const core = titleCore(d, locale.slice(0, 2));
 
-  // The collection without TMDB's "(Collection)" and without this title.
-  const collection = d.collection ? { name: collectionName(d.collection.name), code: d.collection.code, parts: d.collection.parts.filter((p) => p.id !== d.id) } : null;
-  // Each title once on the page: what the collection shows isn't repeated in the recommendations.
-  const shown = new Set([d.id, ...(collection?.parts.map((p) => p.id) ?? [])]);
-  const related = d.related.filter((p) => !shown.has(p.id));
-  const relatedOther = d.relatedOther.filter((p) => !shown.has(p.id));
-  const moreBy = await moreByLoad;
-  const anyRelated = related.length > 0 || relatedOther.length > 0 || (collection && collection.parts.length > 0) || (moreBy?.items.length ?? 0) > 0;
-
   return (
     <article>
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data */}
@@ -195,30 +187,49 @@ export default async function TitlePage({ params, searchParams }: { params: Para
           </h2>
           <Availability title={core} />
         </section>
-        {d.videos.length > 0 && (
-          <div id="videos" className={SECTION}>
-            <VideoShelf videos={d.videos} title={d.title} />
-          </div>
-        )}
-        {anyRelated && (
-          <div id="related" className={SECTION}>
-            <RelatedShelves collection={collection} relations={d.relations} related={related} relatedOther={relatedOther} moreBy={moreBy} />
-          </div>
-        )}
-        {(d.cast.length > 0 || d.crew.length > 0 || d.creators.length > 0) && (
-          <div id="people" className={SECTION}>
-            <PeopleRows cast={d.cast} crew={d.crew} creators={d.creators} />
-          </div>
-        )}
-        {/* No ratings for a title not out yet (as in the hero). */}
-        {!notOutYet(d, utcToday()) && <RatingsSection kind={d.kind} tmdbId={d.tmdbId} tmdbRating={d.tmdbRating} tmdbVotes={d.tmdbVotes} />}
-        <Awards awards={d.awards} of="title" />
-        <TitleFacts details={d} locale={locale} />
-        <div className="page-x">
-          <Soundtrack kind={d.kind} tmdbId={d.tmdbId} searchQuery={`${d.originalTitle ?? d.title} soundtrack`} />
-        </div>
-        <TitleChanges details={d} locale={locale} />
+        <BelowFold>
+          <TitleLower d={d} locale={locale} moreByLoad={moreByLoad} />
+        </BelowFold>
       </div>
     </article>
+  );
+}
+
+/** The page under its first screen; the hero doesn't wait for "More by …". */
+async function TitleLower({ d, locale, moreByLoad }: { d: TitleDetails; locale: string; moreByLoad: Promise<MoreBy | null> }) {
+  // The collection without TMDB's "(Collection)" and without this title.
+  const collection = d.collection ? { name: collectionName(d.collection.name), code: d.collection.code, parts: d.collection.parts.filter((p) => p.id !== d.id) } : null;
+  // Each title once on the page: what the collection shows isn't repeated in the recommendations.
+  const shown = new Set([d.id, ...(collection?.parts.map((p) => p.id) ?? [])]);
+  const related = d.related.filter((p) => !shown.has(p.id));
+  const relatedOther = d.relatedOther.filter((p) => !shown.has(p.id));
+  const moreBy = await moreByLoad;
+  const anyRelated = related.length > 0 || relatedOther.length > 0 || (collection && collection.parts.length > 0) || (moreBy?.items.length ?? 0) > 0;
+  return (
+    <>
+      {d.videos.length > 0 && (
+        <div id="videos" className={SECTION}>
+          <VideoShelf videos={d.videos} title={d.title} />
+        </div>
+      )}
+      {anyRelated && (
+        <div id="related" className={SECTION}>
+          <RelatedShelves collection={collection} relations={d.relations} related={related} relatedOther={relatedOther} moreBy={moreBy} />
+        </div>
+      )}
+      {(d.cast.length > 0 || d.crew.length > 0 || d.creators.length > 0) && (
+        <div id="people" className={SECTION}>
+          <PeopleRows cast={d.cast} crew={d.crew} creators={d.creators} />
+        </div>
+      )}
+      {/* No ratings for a title not out yet (as in the hero). */}
+      {!notOutYet(d, utcToday()) && <RatingsSection kind={d.kind} tmdbId={d.tmdbId} tmdbRating={d.tmdbRating} tmdbVotes={d.tmdbVotes} />}
+      <Awards awards={d.awards} of="title" />
+      <TitleFacts details={d} locale={locale} />
+      <div className="page-x">
+        <Soundtrack kind={d.kind} tmdbId={d.tmdbId} searchQuery={`${d.originalTitle ?? d.title} soundtrack`} />
+      </div>
+      <TitleChanges details={d} locale={locale} />
+    </>
   );
 }

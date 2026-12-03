@@ -16,7 +16,10 @@ export function Shell({ children, overlay, top }: { children: ReactNode; overlay
       {/* Above the header (announcements): a page's art slides under the header, never over this. */}
       {top}
       <ShellHeader overlay={overlay} />
-      <main id="main" className="min-h-[60vh]">
+      {/* A page opening on art pulls it up under the header (-mt-16). Without the empty table box before it, that margin
+          would collapse through main and move main itself 64 px up the moment a streamed page replaces its loader — a
+          layout shift of the whole window; with it, main stays put and only the new content lies under the header. */}
+      <main id="main" className="min-h-[60vh] has-[[data-hero]]:before:table">
         {children}
         <NavigationLoading />
       </main>

@@ -16,6 +16,7 @@ import { age, character, countGroups, GROUPS, type Group, knownFor, mainGroup, t
 import { Filmography } from "@/components/person/Filmography";
 import { PersonMuteSlot } from "@/components/person/PersonMuteSlot";
 import { ReportMistake } from "@/components/report/ReportMistake";
+import { BelowFold } from "@/components/shell/BelowFold";
 import { PendingDetails } from "@/components/ui/PendingDetails";
 import { commonsFile, PhotoCredit, TextCredit } from "@/components/ui/SourceCredit";
 import { MaturityBlocked } from "@/components/title/MaturityBlocked";
@@ -251,42 +252,44 @@ export default async function PersonPage({ params }: { params: Params }) {
           ))}
         </Row>
       )}
-      <div className="mx-auto w-full max-w-media">
-        <Filmography credits={rows} main={main} gender={gender} />
-      </div>
-      <div className="mx-auto w-full max-w-media">
-        <Awards awards={p.awards} of="person" />
-      </div>
-      {/* People with three or more titles in common: from one person to the others they make films with. */}
-      {(p.colleagues?.length ?? 0) >= 3 && (
-        <Row title={t("personPage.colleagues")} id="colleagues" kind="person">
-          {p.colleagues!.map((c) => (
-            <PersonCard key={c.code ?? c.id} person={c} subtitle={t("personPage.sharedWorks", { count: c.shared })} />
-          ))}
-        </Row>
-      )}
-      {links.length > 0 && (
-        <section aria-labelledby="elsewhere-h" className="page-x mx-auto w-full max-w-media">
-          <h2 id="elsewhere-h" className="text-h2 text-text-1">
-            {t("title.externalLinks")}
-          </h2>
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
-            {links.map((l) => (
-              <li key={l.url}>
-                <a href={l.url} target="_blank" rel="noreferrer noopener" className={LINK}>
-                  {l.site === "homepage" ? host(l.url) : (SITE_NAMES[l.site] ?? BRAND_NAMES[l.site as keyof typeof BRAND_NAMES])}
-                  <ExternalLink aria-hidden className="size-4" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {p.code && (
-        <div className="page-x mx-auto w-full max-w-media">
-          <ReportMistake kind="person" code={p.code} name={p.name} />
+      <BelowFold>
+        <div className="mx-auto w-full max-w-media">
+          <Filmography credits={rows} main={main} gender={gender} />
         </div>
-      )}
+        <div className="mx-auto w-full max-w-media">
+          <Awards awards={p.awards} of="person" />
+        </div>
+        {/* People with three or more titles in common: from one person to the others they make films with. */}
+        {(p.colleagues?.length ?? 0) >= 3 && (
+          <Row title={t("personPage.colleagues")} id="colleagues" kind="person">
+            {p.colleagues!.map((c) => (
+              <PersonCard key={c.code ?? c.id} person={c} subtitle={t("personPage.sharedWorks", { count: c.shared })} />
+            ))}
+          </Row>
+        )}
+        {links.length > 0 && (
+          <section aria-labelledby="elsewhere-h" className="page-x mx-auto w-full max-w-media">
+            <h2 id="elsewhere-h" className="text-h2 text-text-1">
+              {t("title.externalLinks")}
+            </h2>
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+              {links.map((l) => (
+                <li key={l.url}>
+                  <a href={l.url} target="_blank" rel="noreferrer noopener" className={LINK}>
+                    {l.site === "homepage" ? host(l.url) : (SITE_NAMES[l.site] ?? BRAND_NAMES[l.site as keyof typeof BRAND_NAMES])}
+                    <ExternalLink aria-hidden className="size-4" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {p.code && (
+          <div className="page-x mx-auto w-full max-w-media">
+            <ReportMistake kind="person" code={p.code} name={p.name} />
+          </div>
+        )}
+      </BelowFold>
     </div>
   );
 }

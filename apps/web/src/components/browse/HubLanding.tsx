@@ -7,6 +7,7 @@ import { cardRow } from "@/components/media/card-data";
 import { PosterCard } from "@/components/media/PosterCard";
 import { Row } from "@/components/media/Row";
 import { Top10Card } from "@/components/media/Top10Card";
+import { BelowFold } from "@/components/shell/BelowFold";
 import { LinkChip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { buttonClass } from "@/components/ui/button-class";
@@ -88,19 +89,22 @@ export async function HubLanding({ page, name, genres, hubs }: { page: HubPage; 
         )}
         {top && top.items.length > 0 && (
           <Row title={t("rows.top10Section", { section: cap(name) })} id="top10" kind="top10" min={3}>
+            {/* Under a billboard its art is the page's largest picture: the posters don't take its bandwidth first. */}
             {top.items.slice(0, 10).map((item, i) => (
-              <Top10Card key={item.id} title={item} rank={i + 1} priority={i < 4} />
+              <Top10Card key={item.id} title={item} rank={i + 1} priority={!featured && i < 4} />
             ))}
           </Row>
         )}
-        {rest.map((row) => (
-          <Row key={row.key} id={row.key} min={3} title={heading(row)} href={row.href}>
-            {row.items.map((item) => (
-              <PosterCard key={item.id} title={item} />
-            ))}
-          </Row>
-        ))}
-        <SectionLinks section={section} hubs={hubs} current={{ facet: hub.facet, value: hub.value }} />
+        <BelowFold>
+          {rest.map((row) => (
+            <Row key={row.key} id={row.key} min={3} title={heading(row)} href={row.href}>
+              {row.items.map((item) => (
+                <PosterCard key={item.id} title={item} />
+              ))}
+            </Row>
+          ))}
+          <SectionLinks section={section} hubs={hubs} current={{ facet: hub.facet, value: hub.value }} />
+        </BelowFold>
       </div>
     </div>
   );

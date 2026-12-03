@@ -6,6 +6,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import "../globals.css";
+import { IMAGE_SOURCES } from "@lumovio/contracts/images";
 import { LaunchHost } from "@/components/player/launch";
 import { Providers } from "@/components/providers/Providers";
 import { ThemeSync } from "@/components/shell/ThemeSync";
@@ -106,6 +107,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     >
       <head>
         <ThemeScript nonce={nonce} />
+        {/* A page's largest picture (a billboard's art, a title's backdrop, a poster) is on TMDB's image CDN: its
+            connection opens with the document instead of once the markup reaches the picture. */}
+        <link rel="preconnect" href={new URL(IMAGE_SOURCES.tmdb.base).origin} />
       </head>
       <body className="font-sans antialiased">
         <NextIntlClientProvider locale={locale} messages={clientMessages}>

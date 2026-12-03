@@ -9,7 +9,8 @@ const TAKE_OVER = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
 /**
  * Opens the section a link asked for: `?tab=episodes` and the other tabs' older addresses (the
  * calendar, the library, the player) and `#episodes` (a card's "Mark episodes"). The section comes to the top at once;
- * while the parts above it settle (where to watch, the shelves) it is kept there, until the person scrolls or 3 s pass.
+ * while the parts above it settle (where to watch, the shelves) it is kept there, until the person scrolls or 3 s pass; one
+ * under the first screen is brought up once it has come.
  * The address loses the old parameter, so Back to this page returns to where it was left, not to the section again.
  * `#ratings` and `#lumovio-score` are the ratings' own (./RatingsSection). Renders nothing.
  */
@@ -24,11 +25,11 @@ export function SectionArrival() {
       if (asked && asked === hash) url.hash = "";
       window.history.replaceState(window.history.state, "", url);
     }
-    const el = asked ? document.getElementById(asked) : null;
-    if (!el) return;
+    if (!asked) return;
     let done = false;
+    // Looked up each time: a section under the first screen may come a moment after the page's top (it streams apart).
     const align = () => {
-      if (!done) el.scrollIntoView({ block: "start" });
+      if (!done) document.getElementById(asked)?.scrollIntoView({ block: "start" });
     };
     const ro = new ResizeObserver(align);
     const stop = () => {

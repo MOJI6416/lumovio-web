@@ -17,6 +17,7 @@ import { StarterRow } from "@/components/media/StarterRow";
 import { Top10Card } from "@/components/media/Top10Card";
 import { TorrentFindsRow } from "@/components/media/TorrentFindsRow";
 import { SetupShelfLazy } from "@/components/setup/SetupShelfLazy";
+import { BelowFold } from "@/components/shell/BelowFold";
 import { GuestGateLinks } from "@/components/shell/GuestGate";
 import { ServiceUnavailable } from "@/components/shell/ServiceUnavailable";
 import { Link } from "@/components/ui/Link";
@@ -210,12 +211,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         {starter && <StarterRow likedGenres={recs?.likedGenres ?? []} />}
         {top10.length > 0 && (
           <Row title={t("rows.top10")} note={t("rows.top10Note")} id="top10" kind="top10" min={3}>
+            {/* Under a billboard its art is the page's largest picture: the posters don't take its bandwidth first. */}
             {top10.map((item, i) => (
-              <Top10Card key={item.id} title={item} rank={i + 1} priority={i < 4} />
+              <Top10Card key={item.id} title={item} rank={i + 1} priority={!featured && i < 4} />
             ))}
           </Row>
         )}
-        {rest.map((row) => ("titleKey" in row ? shelf(row) : <PersonalShelf key={row.key} shelf={row} genres={genres} seeds={seeds} />))}
+        <BelowFold>
+          {rest.map((row) => ("titleKey" in row ? shelf(row) : <PersonalShelf key={row.key} shelf={row} genres={genres} seeds={seeds} />))}
+        </BelowFold>
       </div>
     </>
   );

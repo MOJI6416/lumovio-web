@@ -7,6 +7,7 @@ import { PosterCard } from "@/components/media/PosterCard";
 import { Row } from "@/components/media/Row";
 import { shelfHref, shelfInfo } from "@/components/media/shelf-copy";
 import { Top10Card } from "@/components/media/Top10Card";
+import { BelowFold } from "@/components/shell/BelowFold";
 import { LinkTabPanel, LinkTabs } from "@/components/ui/Tabs";
 import { optional } from "@/lib/optional";
 import { getMe, serverApi } from "@/lib/server-api";
@@ -89,19 +90,22 @@ export async function SectionLanding({
       >
         {popular && (
           <Row title={t("rows.top10Section", { section: title })} note={t("rows.top10SectionNote")} id="top10" kind="top10" min={3}>
+            {/* Under a billboard its art is the page's largest picture: the posters don't take its bandwidth first. */}
             {popular.items.slice(0, 10).map((item, i) => (
-              <Top10Card key={item.id} title={item} rank={i + 1} priority={i < 4} />
+              <Top10Card key={item.id} title={item} rank={i + 1} priority={!featured && i < 4} />
             ))}
           </Row>
         )}
-        {rest.map((row) => (
-          <Row key={row.key} id={row.key} min={3} title={heading(row)} href={shelfHref(row.key, row.href)} {...shelfInfo(row.key, (k) => t(k as "rows.topRatedNote"))}>
-            {row.items.map((item) => (
-              <PosterCard key={item.id} title={item} />
-            ))}
-          </Row>
-        ))}
-        <SectionLinks section={anime ? "anime" : kind} hubs={hubs} />
+        <BelowFold>
+          {rest.map((row) => (
+            <Row key={row.key} id={row.key} min={3} title={heading(row)} href={shelfHref(row.key, row.href)} {...shelfInfo(row.key, (k) => t(k as "rows.topRatedNote"))}>
+              {row.items.map((item) => (
+                <PosterCard key={item.id} title={item} />
+              ))}
+            </Row>
+          ))}
+          <SectionLinks section={anime ? "anime" : kind} hubs={hubs} />
+        </BelowFold>
       </LinkTabPanel>
     </div>
   );
