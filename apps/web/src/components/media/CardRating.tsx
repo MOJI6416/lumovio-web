@@ -20,15 +20,16 @@ const formatter = (locale: string, style: "one" | "percent") => {
 };
 
 /**
- * The one score of a card: in a grid sorted by a score (IMDb's, Rotten Tomatoes', Metacritic's) that score, so the card
+ * The one score of a card: in a grid sorted by a score (IMDb's, Kinopoisk's, Rotten Tomatoes', Metacritic's) that score, so the card
  * says what the order is by; else the Lumovio Score (null here: it draws itself, ScoreBadge), else IMDb's, else
  * TMDB's. Decimals in the locale's style (7,8 in ru/uk, 7.8 in en); the Tomatometer in per cent, also in the
  * locale's style ("84%", "84 %" in fr and de, "%84" in tr, as the title page's ratings say it), the Metascore as a number
  * of 100.
  */
-function cardScore(t: Rated, locale: string): { brand: "imdb" | "rotten_tomatoes" | "metacritic" | "tmdb"; value: string; rotten?: boolean } | null {
+function cardScore(t: Rated, locale: string): { brand: "imdb" | "kinopoisk" | "rotten_tomatoes" | "metacritic" | "tmdb"; value: string; rotten?: boolean } | null {
   const one = (v: number) => formatter(locale, "one").format(v);
   const s = t.sortScore;
+  if (s?.source === "kinopoisk") return { brand: s.source, value: one(s.value) };
   if (s?.source === "rotten_tomatoes") return { brand: s.source, value: formatter(locale, "percent").format(s.value / 100), rotten: s.value < 60 };
   if (s?.source === "metacritic") return { brand: s.source, value: String(s.value) };
   if (t.lumovioScore && !s) return null;

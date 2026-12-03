@@ -1,10 +1,22 @@
 // Types only: a value from @lumovio/contracts brings its zod schemas into every page's first load (bundle budget).
 import type { IndexSort, MediaKind, Mood } from "@lumovio/contracts";
 
-export const SORTS = ["popularity", "rating", "release_desc", "release_asc", "title", "votes", "imdb", "imdb_votes", "lumovio", "rt", "metacritic"] as const;
+export const SORTS = ["popularity", "release_desc", "release_asc", "title", "votes", "imdb", "imdb_votes", "kinopoisk", "lumovio", "rt", "metacritic", "revenue", "awards"] as const;
 
-/** Sorts on Lumovio's own catalog index, offered only where `GET /api/catalog/sorts` says so, and the score each one is. */
-export const INDEX_SORTS: Record<IndexSort, string> = { imdb: "IMDb", imdb_votes: "IMDb", lumovio: "Lumovio", rt: "Rotten Tomatoes", metacritic: "Metacritic" };
+/**
+ * Sorts on Lumovio's own catalog index, offered only where `GET /api/catalog/sorts` says so, and the score each one is
+ * (null: the box office and the awards, which say their coverage in their own words; Kinopoisk's name is translated).
+ */
+export const INDEX_SORTS: Record<IndexSort, string | null> = {
+  imdb: "IMDb",
+  imdb_votes: "IMDb",
+  kinopoisk: null,
+  lumovio: "Lumovio",
+  rt: "Rotten Tomatoes",
+  metacritic: "Metacritic",
+  revenue: null,
+  awards: null,
+};
 export const isIndexSort = (s: string): s is IndexSort => s in INDEX_SORTS;
 
 /** A mood's name (a chip, a smart list's condition): its shelf's heading, rows.*. */
@@ -104,7 +116,8 @@ export function browseState(get: (k: string) => string | null | undefined, anime
   // A range written backwards ("from 2020 to 2010", an old link) means the same years, not an empty grid.
   const [yearFrom, yearTo] = [num(get("yearFrom")), num(get("yearTo"))].sort((a, b) => (a && b ? Number(a) - Number(b) : 0));
   return {
-    sort: SORTS.includes(sort as BrowseState["sort"]) ? (sort as BrowseState["sort"]) : "popularity",
+    // TMDB's rating is no longer a sort: an older link's `sort=rating` opens IMDb's order.
+    sort: sort === "rating" ? "imdb" : SORTS.includes(sort as BrowseState["sort"]) ? (sort as BrowseState["sort"]) : "popularity",
     genres: keys(get("genres"), genreKeyOf),
     yearFrom: yearFrom ?? "",
     yearTo: yearTo ?? "",

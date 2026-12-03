@@ -374,10 +374,10 @@ function Conditions({
           className="w-auto"
           value={f.sort}
           onValueChange={(sort) => edit({ sort })}
-          // The catalog's names for the same orders.
+          // The catalog's names for the same orders: the search's "rating" is IMDb's, weighted by its votes.
           options={[
             { value: "popularity", label: tb("sortPopularity") },
-            { value: "rating", label: tb("sortRating") },
+            { value: "rating", label: tb("sortImdb") },
             { value: "release_desc", label: tb("sortNewest") },
           ]}
         />

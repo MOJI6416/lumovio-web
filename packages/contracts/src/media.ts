@@ -64,9 +64,9 @@ export interface TitleSummary {
   lumovioScore?: CardScore | null;
   /**
    * The score a catalog grid is sorted by (catalog index sorts): the card shows it in place of its usual one — IMDb's
-   * rating 0–10, Rotten Tomatoes' Tomatometer or Metacritic's Metascore 0–100.
+   * rating 0–10, Kinopoisk's 0–10, Rotten Tomatoes' Tomatometer or Metacritic's Metascore 0–100.
    */
-  sortScore?: { source: "imdb" | "rotten_tomatoes" | "metacritic"; value: number } | null;
+  sortScore?: { source: "imdb" | "kinopoisk" | "rotten_tomatoes" | "metacritic"; value: number } | null;
   /** Minutes, attached where a length limit chose the title (e.g. "For one evening"). */
   runtime?: number | null;
   /** Cinema release in the profile's region ("In theaters", "Coming soon") or a first digital release ("New in digital"). */
@@ -698,7 +698,7 @@ export interface Paged<T> {
 }
 
 /** The catalog grid's sorts on Lumovio's own index (DiscoverQuery `sort`). */
-export type IndexSort = "imdb" | "imdb_votes" | "lumovio" | "rt" | "metacritic";
+export type IndexSort = "imdb" | "imdb_votes" | "kinopoisk" | "lumovio" | "rt" | "metacritic" | "revenue" | "awards";
 
 /**
  * `GET /api/catalog/sorts?<the grid's filters>`: each index sort offered for these filters with how many of the
@@ -757,12 +757,13 @@ export const DiscoverQuery = z.object({
   page: z.coerce.number().int().min(1).max(500).default(1),
   /**
    * "votes" — most TMDB votes. On Lumovio's own catalog index (`IndexSort`; `GET /api/catalog/sorts` says which are
-   * offered for the filters): "imdb" IMDb rating, "imdb_votes" most IMDb votes, "lumovio" Lumovio Score, "rt" Rotten
-   * Tomatoes, "metacritic" Metacritic. Without the index, or with a filter it lacks (keywords, episodesMax, providers,
-   * country), those are TMDB's "rating" ("imdb_votes": TMDB's "votes").
+   * offered for the filters): "imdb" IMDb rating, "imdb_votes" most IMDb votes, "kinopoisk" Kinopoisk's rating,
+   * "lumovio" Lumovio Score, "rt" Rotten Tomatoes, "metacritic" Metacritic, "revenue" worldwide box office (in US
+   * dollars), "awards" most awards won (then most nominations). "rating" — TMDB's rating once, no longer offered — is
+   * read as "imdb", so older links and clients keep an order.
    */
   sort: z
-    .enum(["popularity", "rating", "release_desc", "release_asc", "title", "votes", "imdb", "imdb_votes", "lumovio", "rt", "metacritic"])
+    .enum(["popularity", "rating", "release_desc", "release_asc", "title", "votes", "imdb", "imdb_votes", "kinopoisk", "lumovio", "rt", "metacritic", "revenue", "awards"])
     .default("popularity"),
   /**
    * Genres, all of them (`,`) or any of them (`|`): the catalog's own genre keys ("action", "science_fiction"), or TMDB's

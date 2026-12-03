@@ -94,14 +94,16 @@ export function GridScreen({
     { value: "popularity", label: t("sortPopularity") },
     { value: "release_desc", label: t("sortNewest") },
     { value: "release_asc", label: t("sortOldest") },
-    { value: "rating", label: t("sortRating") },
     { value: "votes", label: t("sortVotes") },
     ...indexOption("imdb", t("sortImdb")),
     ...indexOption("imdb_votes", t("sortImdbVotes")),
+    ...indexOption("kinopoisk", t("sortKinopoisk")),
     ...indexOption("lumovio", t("sortLumovio")),
     ...indexOption("rt", t("sortRt")),
     ...indexOption("metacritic", t("sortMetacritic")),
     { value: "title", label: t("sortTitle") },
+    ...indexOption("revenue", t("sortRevenue")),
+    ...indexOption("awards", t("sortAwards")),
   ];
   // A genre by the catalog's own key (the grid's address names genres by it; an older one's id reads as its key).
   const genreKey = (g: Genre) => g.key ?? String(g.id);

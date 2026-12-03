@@ -11,7 +11,8 @@ export function useTitleSorts() {
     { value: first.value, label: first.label ?? t("sortAdded") },
     { value: "title" as const, label: tb("sortTitle") },
     { value: "year" as const, label: tb("sortNewest") },
-    { value: "rating" as const, label: tb("sortRating") },
+    // The card's own rating (the Lumovio Score, else IMDb's, else TMDB's), not one service's.
+    { value: "rating" as const, label: t("sortRating") },
   ];
 }
 
