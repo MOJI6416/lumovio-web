@@ -107,4 +107,21 @@ describe("robots.txt and sitemap.xml", () => {
     expect(set).toContain('<xhtml:link rel="alternate" hreflang="ru" href="https://x.test/ru/a"/>');
     expect(set).toContain("<lastmod>2026-11-27</lastmod>");
   });
+
+  it("serves no index rather than one without the catalog's files when the API doesn't answer", async () => {
+    const { GET } = await import("../src/app/sitemap.xml/route");
+    const fetchBefore = globalThis.fetch;
+    try {
+      globalThis.fetch = (async () => new Response("{}", { status: 503 })) as typeof fetch;
+      const down = await GET();
+      expect(down.status).toBe(503);
+      expect(down.headers.get("retry-after")).toBe("120");
+      globalThis.fetch = (async () => Response.json({ titles: 2, people: 1, awards: 1 })) as typeof fetch;
+      const up = await GET();
+      expect(up.status).toBe(200);
+      expect(await up.text()).toContain("/sitemaps/awards-1.xml");
+    } finally {
+      globalThis.fetch = fetchBefore;
+    }
+  });
 });
