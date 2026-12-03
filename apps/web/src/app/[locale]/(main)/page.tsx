@@ -15,7 +15,7 @@ import { Row } from "@/components/media/Row";
 import { shelfHref, shelfInfo } from "@/components/media/shelf-copy";
 import { StarterRow } from "@/components/media/StarterRow";
 import { Top10Card } from "@/components/media/Top10Card";
-import { TorrentFindsRow } from "@/components/media/TorrentFindsRow";
+import { TorrentFindsRowLazy } from "@/components/media/TorrentFindsRowLazy";
 import { SetupShelfLazy } from "@/components/setup/SetupShelfLazy";
 import { BelowFold } from "@/components/shell/BelowFold";
 import { GuestGateLinks } from "@/components/shell/GuestGate";
@@ -203,7 +203,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </Row>
         )}
         {/* Watchlist titles this device found on the profile's TorrServer in its languages (client-side, device-local). */}
-        {profile && !profile.isKids && <TorrentFindsRow />}
+        {profile && !profile.isKids && <TorrentFindsRowLazy />}
         {personal.lead.map((s) => (
           <PersonalShelf key={s.key} shelf={s} genres={genres} seeds={seeds} />
         ))}

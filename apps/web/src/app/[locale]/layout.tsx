@@ -20,10 +20,12 @@ import { routing } from "@/i18n/routing";
 import { getMeState } from "@/lib/server-api";
 import { TV_SHELL_HEADER } from "@/lib/tv";
 
-// Every interface language is Latin or Cyrillic: latin-ext carries the letters of pl, tr, de, fr,
-// es, it and pt-BR (ł ş ğ ı İ ä ß œ ç ã…). CJK names in the data fall back to the system fonts of --font-sans.
+// Every interface language is Latin or Cyrillic. `subsets` are the files preloaded with every page: latin (with the
+// letters of de, fr, es, it and pt-BR: ä ß œ ç ã ı) and cyrillic. latin-ext (pl and tr: ł ą ś ş ğ İ) is in the same
+// stylesheet and loads when a page has such a letter, so it no longer takes 28 KB of every page's first bandwidth. CJK
+// names in the data fall back to the system fonts of --font-sans.
 const ui = Onest({
-  subsets: ["latin", "latin-ext", "cyrillic"],
+  subsets: ["latin", "cyrillic"],
   variable: "--font-ui",
   display: "swap",
 });
