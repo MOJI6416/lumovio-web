@@ -2959,6 +2959,7 @@
     "title": "Récompenses",
     "wins": "{count, plural, one {# récompense} many {# récompenses} other {# récompenses}}",
     "nominations": "{count, plural, one {# nomination} many {# nominations} other {# nominations}}",
+    "winsOf": "{wins, plural, one {# récompense} many {# récompenses} other {# récompenses}} pour {count, plural, one {# nomination} many {# nominations} other {# nominations}}",
     "won": "Lauréat",
     "showAll": "Tout afficher · {count}",
     "allAwards": "Toutes les récompenses · {count}"

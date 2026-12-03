@@ -3316,6 +3316,7 @@
     "title": "Награды",
     "wins": "{count, plural, one {# победа} few {# победы} many {# побед} other {# победы}}",
     "nominations": "{count, plural, one {# номинация} few {# номинации} many {# номинаций} other {# номинации}}",
+    "winsOf": "{wins, plural, one {# победа} few {# победы} many {# побед} other {# победы}} из {count, plural, one {# номинации} few {# номинаций} many {# номинаций} other {# номинации}}",
     "won": "Победа",
     "showAll": "Показать все · {count}",
     "allAwards": "Все награды · {count}"

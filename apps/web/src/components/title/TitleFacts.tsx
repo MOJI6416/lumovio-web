@@ -1,4 +1,4 @@
-import type { TitleDetails } from "@lumovio/contracts";
+import type { MoneyFact, TitleDetails } from "@lumovio/contracts";
 import { ExternalLink } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -11,6 +11,9 @@ import { ExternalLinks, FactsInfo } from "./parts";
 
 // TMDB's statuses, said in the interface language.
 const STATUSES = ["Rumored", "Planned", "In Production", "Post Production", "Released", "Canceled", "Returning Series", "Ended", "Pilot"];
+
+// The source under a figure: a quiet link (no ↗), as a source's credit; 44 px tall on a phone.
+const SOURCE_LINK = "inline-flex min-h-6 items-center underline-offset-3 hover:underline focus-visible:underline max-sm:min-h-11 max-sm:min-w-11";
 
 // "Elsewhere": quiet links that leave the site (↗), 44 px tall on a phone.
 const LINK = "inline-flex min-h-8 items-center gap-1 text-body text-text-1 underline decoration-1 underline-offset-3 hover:decoration-2 max-sm:min-h-11";
@@ -92,6 +95,41 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
   // Studios: the company pages of those with enough titles; the rest as their names.
   const studios = (traits?.companies ?? []).filter((c) => c.role === "production").slice(0, 3);
   if (studios.length) rows.push([t("studios"), traitLinks(studios.map((c) => ({ key: c.code, name: c.name, href: c.page ? companyHref(c) : null })))]);
+  // A film's money in its own currency, short in the page's language («160 млн $», «$160M»), its source under it.
+  const tc = await getTranslations("credit");
+  const sourceName = (s: string) => (s === "kinopoisk" ? tc("kinopoisk") : s === "wikidata" ? "Wikidata" : s === "tmdb" ? "TMDB" : s);
+  const money = (m: MoneyFact) => {
+    let amount: string;
+    try {
+      amount = new Intl.NumberFormat(locale, { style: "currency", currency: m.currency, currencyDisplay: "narrowSymbol", notation: "compact", maximumFractionDigits: 1 }).format(m.amount);
+    } catch {
+      amount = `${new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(m.amount)} ${m.currency}`;
+    }
+    const name = sourceName(m.source);
+    const source = m.url ? (
+      <a href={m.url} target="_blank" rel="noreferrer noopener" className={SOURCE_LINK}>
+        {name}
+      </a>
+    ) : (
+      <span>{name}</span>
+    );
+    return (
+      <span key={m.source} className="flex flex-col">
+        <span>{amount}</span>
+        <span className="flex flex-wrap items-center gap-x-1 text-caption text-text-2">
+          {source}
+          {m.year ? (
+            <>
+              <span aria-hidden>·</span>
+              <span>{t("moneyAsOf", { year: m.year })}</span>
+            </>
+          ) : null}
+        </span>
+      </span>
+    );
+  };
+  if (d.money?.budget) rows.push([t("budget"), money(d.money.budget)]);
+  if (d.money?.revenue) rows.push([t("boxOffice"), money(d.money.revenue)]);
   const networkPages = new Map((traits?.companies ?? []).filter((c) => c.role === "network" && c.page).map((c) => [c.name, c]));
   if (d.networks.length)
     rows.push([
