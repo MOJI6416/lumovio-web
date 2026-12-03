@@ -10,6 +10,7 @@ import { useSpoilerPrefs } from "@/hooks/useSpoilers";
 import { useRouter } from "@/i18n/navigation";
 import { seasonQuery } from "@/lib/season-query";
 import { episodesOpen } from "@/lib/spoilers";
+import { titleKey } from "@/lib/slug";
 
 /**
  * Which episode the sources screen is for: two pills of "Where to watch" —
@@ -28,7 +29,7 @@ export function EpisodePick({ details: d, season, episode, href }: { details: Ti
   const seasons = d.seasons.filter((s) => s.episodeCount > 0).sort((a, b) => (a.seasonNumber === 0 ? 1 : b.seasonNumber === 0 ? -1 : a.seasonNumber - b.seasonNumber));
   const current = seasons.find((s) => s.seasonNumber === season);
   // The same query as the title's season browser and the player's episodes panel (usually cached).
-  const names = useQuery(seasonQuery(d.tmdbId, season, locale));
+  const names = useQuery(seasonQuery(titleKey(d), season, locale));
   const nameOf = (e: number) => (spoilers.names && !open(season, e) ? null : (names.data?.episodes.find((x) => x.episodeNumber === e)?.name ?? null));
   const seasonName = (n: number) => (n === 0 ? (seasons.find((s) => s.seasonNumber === 0)?.name ?? tt("season", { n })) : tt("season", { n }));
   const go = (s: number, e: number) => router.replace(href(s, e), { scroll: false });

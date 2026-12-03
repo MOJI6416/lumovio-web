@@ -261,7 +261,7 @@ function Sources({ items, apart, className }: { items: RatingItem[]; apart: bool
  * number drawn on a meter of its own scale so "8.4/10", "92%" and "4.4/5" read alike. "How it's calculated" opens the
  * shares; the hero's ratings line opens this section (#ratings), a link to #lumovio-score opens the shares too.
  */
-export function RatingsSection({ kind, tmdbId, tmdbRating, tmdbVotes }: { kind: MediaKind; tmdbId: number; tmdbRating: number | null; tmdbVotes: number | null }) {
+export function RatingsSection({ kind, tmdbId, tmdbRating, tmdbVotes }: { kind: MediaKind; tmdbId: number | string; tmdbRating: number | null; tmdbVotes: number | null }) {
   const t = useTranslations("titlePage");
   const tr = useTranslations("ratings");
   const q = useTitleExternal(kind, tmdbId);
@@ -304,7 +304,7 @@ export function RatingsSection({ kind, tmdbId, tmdbRating, tmdbVotes }: { kind: 
         {items.length > 0 && <Sources items={items} apart={!score} className={score ? "lg:col-start-2 lg:row-start-1" : undefined} />}
       </div>
       {/* Who delivered the scores, in a quiet line. */}
-      <p className="mt-4 text-caption text-text-3">{tr("sources", { sources: creditLine(q.data) })}</p>
+      <p className="mt-4 text-caption text-text-3">{tr("sources", { sources: creditLine(q.data, typeof tmdbId === "number") })}</p>
     </section>
   );
 }

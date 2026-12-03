@@ -97,11 +97,10 @@ export function SearchScreen({
     enabled: active && Boolean(kind),
     staleTime: 5 * 60_000,
   });
-  // Titles of the own sources only (no TMDB's key) have no TV page yet: the TV's answer goes without them.
-  const data = useMemo(() => (active && lead.data ? onTv(lead.data) : undefined), [active, lead.data]);
+  const data = active ? lead.data : undefined;
   const groups = useMemo(() => (data ? groupResults(data) : null), [data]);
   const empty = Boolean(data && isEmpty(data) && !lead.isPlaceholderData);
-  const typedTitles = useMemo(() => [...new Map((typed.data?.pages ?? []).flatMap((p) => p.titles.results.filter((x) => x.tmdbId > 0)).map((x) => [x.id, x])).values()], [typed.data]);
+  const typedTitles = useMemo(() => [...new Map((typed.data?.pages ?? []).flatMap((p) => p.titles.results).map((x) => [x.id, x])).values()], [typed.data]);
   const hidden = Boolean(data?.hidden) || (typed.data?.pages ?? []).some((p) => p.hidden);
   const tiles = tilesFor(allTiles, kids);
 
@@ -292,9 +291,6 @@ export function SearchScreen({
     </div>
   );
 }
-
-/** An answer without the titles a TV can't open yet (no TMDB's key). */
-const onTv = (r: CatalogSearch): CatalogSearch => ({ ...r, titles: { ...r.titles, results: r.titles.results.filter((x) => x.tmdbId > 0) } });
 
 /** The best match on a TV: a wide card (the poster without a backdrop, or the person's photo) with its name and facts beside it. */
 function TvBestMatch({ best, heading }: { best: Exclude<NonNullable<ReturnType<typeof groupResults>["best"]>, { type: "page" }>; heading: string }) {

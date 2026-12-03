@@ -17,6 +17,7 @@ import { seasonQuery } from "@/lib/season-query";
 import { episodesOpen } from "@/lib/spoilers";
 import { TvArt } from "../media/TvCard";
 import { watchHref } from "@/lib/slug";
+import { titleKey } from "@/lib/slug";
 
 const key = (s: number, e: number) => `s${s}e${e}`;
 
@@ -53,7 +54,7 @@ export function Episodes({ title: d, zoneDown }: { title: TitleCore; zoneDown?: 
   }, [state?.progress?.season, d.seasons]);
 
   const q = useQuery({
-    ...seasonQuery(d.tmdbId, season, locale),
+    ...seasonQuery(titleKey(d), season, locale),
     // The row keeps the season it shows until the next one arrives: it is never empty under the remote.
     placeholderData: (prev) => prev,
   });

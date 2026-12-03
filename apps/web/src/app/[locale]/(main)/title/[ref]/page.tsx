@@ -25,7 +25,7 @@ import { titleJsonLd } from "@/lib/json-ld";
 import { canonicalLocale, localizedPath, ogBase, seoAlternatesIn } from "@/lib/seo";
 import { getMeState, serverApi } from "@/lib/server-api";
 import { parseCodeSlug } from "@/lib/address-read";
-import { titleHref } from "@/lib/slug";
+import { titleHref, titleKey } from "@/lib/slug";
 import { codeTitleHref } from "@/lib/v2-cards";
 
 type Params = Promise<{ locale: string; ref: string }>;
@@ -113,6 +113,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title,
     description: d.overview ?? undefined,
     alternates: seoAlternatesIn(locale, (l) => titlePath(d, locale, l)),
+    // A title of the own sources only (no TMDB's key) is worth an index with a picture and an overview.
+    ...(d.tmdbId === 0 && !((d.posterPath || d.backdropPath) && d.overview) ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       ...ogBase(locale, path),
       title,
@@ -158,7 +160,7 @@ export default async function TitlePage({ params, searchParams }: { params: Para
   if (d === "blocked") return <MaturityBlocked from={`/title/${ref}`} />;
   if (d === "unavailable") return <TitleUnavailable />;
   // "More by …" (the director's or creator's other titles), from a cache.
-  const moreByLoad = optional(serverApi<MoreBy | null>(`/api/catalog/title/${d.kind}/${d.tmdbId}/more-by`), null);
+  const moreByLoad = optional(serverApi<MoreBy | null>(`/api/catalog/title/${d.kind}/${titleKey(d)}/more-by`), null);
   // One address per title and language: a merged code, an old or foreign slug (or none) goes to the one with its own
   // code and name, for good, with the whole query (a section to open).
   const canonical = titleHref(d);
@@ -223,11 +225,11 @@ async function TitleLower({ d, locale, moreByLoad }: { d: TitleDetails; locale: 
         </div>
       )}
       {/* No ratings for a title not out yet (as in the hero). */}
-      {!notOutYet(d, utcToday()) && <RatingsSection kind={d.kind} tmdbId={d.tmdbId} tmdbRating={d.tmdbRating} tmdbVotes={d.tmdbVotes} />}
+      {!notOutYet(d, utcToday()) && <RatingsSection kind={d.kind} tmdbId={titleKey(d)} tmdbRating={d.tmdbRating} tmdbVotes={d.tmdbVotes} />}
       <Awards awards={d.awards} of="title" />
       <TitleFacts details={d} locale={locale} />
       <div className="page-x">
-        <Soundtrack kind={d.kind} tmdbId={d.tmdbId} searchQuery={`${d.originalTitle ?? d.title} soundtrack`} />
+        <Soundtrack kind={d.kind} tmdbId={titleKey(d)} searchQuery={`${d.originalTitle ?? d.title} soundtrack`} />
       </div>
       <TitleChanges details={d} locale={locale} />
     </>

@@ -24,7 +24,7 @@ export const CREDIT_NAMES: Record<RatingProvider, string> = {
   shikimori: "Shikimori",
 };
 
-export function useTitleExternal(kind: MediaKind, tmdbId: number) {
+export function useTitleExternal(kind: MediaKind, tmdbId: number | string) {
   return useQuery({
     queryKey: ["title-external", kind, tmdbId],
     queryFn: () => api<TitleExternal>(`/api/catalog/title/${kind}/${tmdbId}/external`),
@@ -42,7 +42,7 @@ export type RatingItem =Omit<ExternalRating, "source" | "via"> & { source: Exter
 export type TitleScore = NonNullable<TitleExternal["score"]>;
 
 /** The sources' scores plus TMDB's own, which the details already carry. */
-export function ratingItems(data: TitleExternal | undefined, kind: MediaKind, tmdbId: number, tmdbRating: number | null, tmdbVotes: number | null): RatingItem[] {
+export function ratingItems(data: TitleExternal | undefined, kind: MediaKind, tmdbId: number | string, tmdbRating: number | null, tmdbVotes: number | null): RatingItem[] {
   const items: RatingItem[] = [...(data?.ratings ?? [])];
   if (tmdbRating && tmdbRating > 0) {
     items.push({ source: "tmdb", via: "tmdb", score: Math.round(tmdbRating * 10), display: tmdbRating.toFixed(1), count: tmdbVotes, asOf: null, fetchedAt: null, url: `https://www.themoviedb.org/${kind}/${tmdbId}` });
@@ -119,4 +119,5 @@ export function useScoreNotes() {
 }
 
 /** Who the scores come from, for the foot of "Ratings". */
-export const creditLine = (data: TitleExternal | undefined) => [...(data?.credits ?? []).map((c) => CREDIT_NAMES[c]), "TMDB"].join(" · ");
+/** The ratings' sources in words; TMDB too where the title has TMDB's data (`tmdb`). */
+export const creditLine = (data: TitleExternal | undefined, tmdb = true) => [...(data?.credits ?? []).map((c) => CREDIT_NAMES[c]), ...(tmdb ? ["TMDB"] : [])].join(" · ");

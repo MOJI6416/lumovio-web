@@ -74,6 +74,7 @@ const TvSources = dynamic<TvSourcesProps>(() => import("@/components/tvui/source
 // "Watch on TV" in the player's corner: only on the site, after the picture is there.
 const CastButton = dynamic(() => import("@/components/tv/CastButton").then((m) => m.CastButton), { ssr: false });
 import { useWhy } from "./use-why";
+import { titleKey } from "@/lib/slug";
 
 interface Candidate {
   key: string;
@@ -849,7 +850,7 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
     return ns ? { season: season + 1, episode: 1 } : null;
   }, [d, season, episode]);
   // The next episode's name for its card: the same query as the title page's season browser and the episodes panel.
-  const nextSeason = useQuery({ ...seasonQuery(d.tmdbId, nextEp?.season ?? 0, locale), enabled: nextEp !== null });
+  const nextSeason = useQuery({ ...seasonQuery(titleKey(d), nextEp?.season ?? 0, locale), enabled: nextEp !== null });
   // A profile that hides the names (or stills) of unwatched episodes gets the number only (the still blurred).
   const spoilers = useSpoilerPrefs();
   const watched = useLibraryState(d.id).data?.watchedEpisodes;
@@ -857,7 +858,7 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
   const nextData = nextEp ? nextSeason.data?.episodes.find((e) => e.episodeNumber === nextEp.episode) : undefined;
   const nextName = nextEp && !(spoilers.names && !nextOpen) ? nextData?.name : undefined;
   // The episode playing, named under the title (the same season query, usually cached by the title page).
-  const thisSeason = useQuery({ ...seasonQuery(d.tmdbId, season ?? 0, locale), enabled: season !== null });
+  const thisSeason = useQuery({ ...seasonQuery(titleKey(d), season ?? 0, locale), enabled: season !== null });
   const episodeName = season !== null ? thisSeason.data?.episodes.find((e) => e.episodeNumber === episode)?.name : undefined;
   // The next episode's preview after the credits skips itself for a profile that hides unwatched episodes (pictures or
   // texts), while that episode is unwatched.
@@ -1170,7 +1171,7 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
       }
       episodes={
         d.kind === "tv" && season !== null && episode !== null
-          ? { titleId: d.id, tmdbId: d.tmdbId, seasons: d.seasons.filter((s) => s.episodeCount > 0), season, episode, href: epHref }
+          ? { titleId: d.id, tmdbId: titleKey(d), seasons: d.seasons.filter((s) => s.episodeCount > 0), season, episode, href: epHref }
           : null
       }
       sources={candidates.length > 1 || sourcesInfo.onSearch ? sourcesInfo : null}

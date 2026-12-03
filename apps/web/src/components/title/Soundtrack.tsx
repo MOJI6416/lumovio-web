@@ -17,7 +17,7 @@ const POLLS = 6;
  * Spotify" opens its search. No "Looking…" line: while MusicBrainz is asked (up to half a minute) only the search is
  * offered, and an album that turns up takes its place. Where the albums come from is in the "i".
  */
-export function Soundtrack({ kind, tmdbId, searchQuery }: { kind: MediaKind; tmdbId: number; searchQuery: string }) {
+export function Soundtrack({ kind, tmdbId, searchQuery }: { kind: MediaKind; tmdbId: number | string; searchQuery: string }) {
   const t = useTranslations("title");
   const tp = useTranslations("titlePage");
   const q = useQuery({

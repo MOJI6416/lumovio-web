@@ -22,7 +22,7 @@ export function Ratings({
   tmdbVotes,
 }: {
   kind: MediaKind;
-  tmdbId: number;
+  tmdbId: number | string;
   tmdbRating: number | null;
   tmdbVotes: number | null;
 }) {

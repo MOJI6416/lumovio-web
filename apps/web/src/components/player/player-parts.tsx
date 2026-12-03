@@ -34,7 +34,8 @@ export type PlayerPanel = "none" | "tracks" | "settings" | "info" | "episodes" |
 /** Every season of a series, for the in-player episode list (not only the current season). */
 export interface EpisodesInfo {
   titleId: string;
-  tmdbId: number;
+  /** The older routes' key (TMDB's id, or the code of a title without it). */
+  tmdbId: number | string;
   seasons: { seasonNumber: number; name: string; episodeCount: number }[];
   season: number;
   episode: number;

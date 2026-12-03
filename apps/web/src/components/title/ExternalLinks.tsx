@@ -7,7 +7,7 @@ import { useHydrated } from "./hydrated";
 import { useTitleExternal } from "./ratings";
 
 /** Cross-links to other film databases (Letterboxd, Kinopoisk, MyAnimeList…) found via Wikidata, beside TMDB's own. */
-export function ExternalLinks({ kind, tmdbId, exclude, className }: { kind: MediaKind; tmdbId: number; exclude: string[]; className: string }) {
+export function ExternalLinks({ kind, tmdbId, exclude, className }: { kind: MediaKind; tmdbId: number | string; exclude: string[]; className: string }) {
   const q = useTitleExternal(kind, tmdbId);
   const hydrated = useHydrated();
   const links = hydrated ? (q.data?.links ?? []).filter((l) => !exclude.includes(l.source)) : [];

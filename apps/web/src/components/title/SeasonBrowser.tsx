@@ -34,6 +34,7 @@ import { chooseSeason } from "./chosen-season";
 import type { TitleCore } from "./core";
 import { useHydrated } from "./hydrated";
 import { watchHref } from "@/lib/slug";
+import { titleKey } from "@/lib/slug";
 
 type Ep = { season: number; episode: number };
 const key = (e: Ep) => `s${e.season}e${e.episode}`;
@@ -91,10 +92,10 @@ export function SeasonBrowser({ title: d }: { title: TitleCore }) {
   // A picked season lives while the page does.
   useEffect(() => () => chooseSeason(d.id, null), [d.id]);
 
-  const seasonQ = useQuery({ ...seasonQuery(d.tmdbId, season, locale), enabled: season !== null });
+  const seasonQ = useQuery({ ...seasonQuery(titleKey(d), season, locale), enabled: season !== null });
   // The episodes Lumovio's release database has in a studio of the profile's: "Your voice-over · LostFilm" on them.
   const voices = useEpisodeVoices(d.id, hydrated && signedIn);
-  const asked = useQueryClient().getQueryState(seasonQuery(d.tmdbId, season, locale).queryKey)?.dataUpdateCount ?? 0;
+  const asked = useQueryClient().getQueryState(seasonQuery(titleKey(d), season, locale).queryKey)?.dataUpdateCount ?? 0;
   const { data } = seasonQ;
   const watchedSet = new Set(state?.watchedEpisodes ?? []);
   const today = new Date().toISOString().slice(0, 10);

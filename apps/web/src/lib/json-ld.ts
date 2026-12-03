@@ -20,7 +20,7 @@ export function titleJsonLd(d: TitleDetails, path: string) {
   const sameAs = [
     d.externalIds.imdb ? `https://www.imdb.com/title/${d.externalIds.imdb}/` : null,
     d.externalIds.wikidata ? `https://www.wikidata.org/wiki/${d.externalIds.wikidata}` : null,
-    `https://www.themoviedb.org/${d.kind}/${d.tmdbId}`,
+    d.tmdbId > 0 ? `https://www.themoviedb.org/${d.kind}/${d.tmdbId}` : null,
   ].filter((x): x is string => x !== null);
   return {
     "@context": "https://schema.org",

@@ -18,6 +18,7 @@ import { useAction } from "@/lib/use-action";
 import { randomId } from "@/lib/random-id";
 import type { TitleLibraryState } from "@lumovio/contracts";
 import { isOngoing, showWatched, type TitleCore } from "./core";
+import { titleKey } from "@/lib/slug";
 
 // The picture chooser and the report dialog load when they are opened, not with the title page (bundle budget).
 const ArtChooser = lazy(() => import("./ArtChooser").then((m) => ({ default: m.ArtChooser })));
@@ -162,7 +163,7 @@ export function TitleMore({
       {a.signedIn && <CreateListDialog open={newList} onOpenChange={setNewList} onCreated={a.addToNewList} />}
       {a.signedIn && art && (
         <Suspense fallback={null}>
-          <ArtChooser kind={d.kind} tmdbId={d.tmdbId} title={d.title} open onOpenChange={setArt} />
+          <ArtChooser kind={d.kind} tmdbId={titleKey(d)} title={d.title} open onOpenChange={setArt} />
         </Suspense>
       )}
       {a.signedIn && report && d.code && (

@@ -16,6 +16,7 @@ import { HeroRatings } from "./HeroRatings";
 import { PendingDetails } from "@/components/ui/PendingDetails";
 import { TitleActions } from "./TitleActions";
 import { YourRating } from "./YourRating";
+import { titleKey } from "@/lib/slug";
 
 // A name in the credits: white beside its grey role, underlined under the pointer (a list of names, not running text:
 // four underlines in a row were noise). Its own box, 44 px tall on a phone and 32 from a tablet, in rows
@@ -196,7 +197,7 @@ export async function TitleHero({ details: d, core }: { details: TitleDetails; c
                 neither: nobody has seen it, and what sources show then is anticipation, not a rating. */}
             {!notOutYet(d, utcToday()) && (
               <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <HeroRatings kind={d.kind} tmdbId={d.tmdbId} tmdbRating={d.tmdbRating} tmdbVotes={d.tmdbVotes} />
+                <HeroRatings kind={d.kind} tmdbId={titleKey(d)} tmdbRating={d.tmdbRating} tmdbVotes={d.tmdbVotes} />
                 <YourRating title={core} />
               </div>
             )}

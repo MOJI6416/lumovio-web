@@ -21,7 +21,7 @@ function toRatings() {
  * Metacritic) — that is itself the way to every rating: it brings "Ratings" up on the page, as the line under the actions
  * brings "Where to watch" (`replace`, Back leaves the title). It replaced the "All ratings" popover.
  */
-export function HeroRatings({ kind, tmdbId, tmdbRating, tmdbVotes }: { kind: MediaKind; tmdbId: number; tmdbRating: number | null; tmdbVotes: number | null }) {
+export function HeroRatings({ kind, tmdbId, tmdbRating, tmdbVotes }: { kind: MediaKind; tmdbId: number | string; tmdbRating: number | null; tmdbVotes: number | null }) {
   const t = useTranslations("titlePage");
   const locale = useLocale();
   const ts = useTranslations("score");

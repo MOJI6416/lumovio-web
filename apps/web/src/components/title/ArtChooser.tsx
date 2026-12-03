@@ -36,7 +36,7 @@ const thumb = (a: ArtImage) => (a.source === "tmdb" ? tmdbImage(a.path, "w300") 
  * from the title's art at TMDB and fanart.tv, or "Lumovio's choice". A pick applies at once and the page behind
  * redraws with it; every profile chooses for itself. Under the grid, an optional fanart.tv key of the person's own.
  */
-export function ArtChooser({ kind, tmdbId, title, open, onOpenChange }: { kind: MediaKind; tmdbId: number; title: string; open: boolean; onOpenChange: (o: boolean) => void }) {
+export function ArtChooser({ kind, tmdbId, title, open, onOpenChange }: { kind: MediaKind; tmdbId: number | string; title: string; open: boolean; onOpenChange: (o: boolean) => void }) {
   const t = useTranslations("art");
   const router = useRouter();
   // The key is the account's: a kids profile can't set it, the API refuses it there (requireAccountDevice).

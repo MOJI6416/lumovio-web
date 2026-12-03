@@ -14,6 +14,7 @@ import { TvShelfFrame } from "../media/TvShelf";
 import { Episodes } from "./Episodes";
 import { Ratings } from "./Ratings";
 import { TitleActions } from "./TitleActions";
+import { titleKey } from "@/lib/slug";
 
 /*
  * A title on a TV: its art over the whole screen, the name (logo), the
@@ -81,7 +82,7 @@ export function TitleScreen({
                 {original}
               </p>
             )}
-            <Ratings kind={d.kind} tmdbId={d.tmdbId} tmdbRating={d.tmdbRating} tmdbVotes={d.tmdbVotes} />
+            <Ratings kind={d.kind} tmdbId={titleKey(d)} tmdbRating={d.tmdbRating} tmdbVotes={d.tmdbVotes} />
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-l text-text-2">
               {facts.map((f, i) => (
                 <span key={`${f}${i}`} className="flex items-center gap-3">

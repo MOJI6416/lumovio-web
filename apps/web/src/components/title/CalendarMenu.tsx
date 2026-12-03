@@ -14,6 +14,7 @@ import { api } from "@/lib/api";
 import { useAction } from "@/lib/use-action";
 import type { CalendarButtonLook } from "./AddToCalendar";
 import type { TitleCore } from "./core";
+import { titleKey } from "@/lib/slug";
 
 /**
  * The calendar's menu (a sheet on a phone). First Lumovio's own calendar, a switch: a film is there by "Watchlist", a
@@ -68,7 +69,7 @@ export function CalendarMenu({
     if ((await setFollow.run(on)).ok && on) added(t("followOn", { title: d.title }));
   };
 
-  const event = `/api/catalog/title/${d.kind}/${d.tmdbId}/calendar?lang=${encodeURIComponent(locale)}`;
+  const event = `/api/catalog/title/${d.kind}/${titleKey(d)}/calendar?lang=${encodeURIComponent(locale)}`;
   return (
     <>
       <Menu

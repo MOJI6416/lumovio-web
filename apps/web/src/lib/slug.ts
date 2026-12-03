@@ -26,6 +26,12 @@ export interface TitleRef {
 }
 
 /** A title's page: its code and its name in the page's language (`/title/ewzsjd5z-matrica`). */
+/**
+ * A title's key in the older routes: TMDB's id, or — a title without TMDB's key (id 0) — its own code, which the same
+ * routes take (`/api/catalog/title/tv/<code>/external`).
+ */
+export const titleKey = (t: { tmdbId: number; code?: string | null }): number | string => (t.tmdbId > 0 ? t.tmdbId : (t.code ?? t.tmdbId));
+
 export function titleHref(t: TitleRef, name: string | null | undefined = t.title): string {
   const slug = name ? slugify(name) : "";
   const base = t.code ? `/title/${t.code}` : `/title/${t.kind}/${t.tmdbId}`;

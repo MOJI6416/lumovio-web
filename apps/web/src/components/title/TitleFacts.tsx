@@ -8,6 +8,7 @@ import { capitalize, formatDate, languageName, regionName } from "@/lib/format";
 import { tmdbImage } from "@/lib/images";
 import { TvdbCredit } from "@/components/ui/SourceCredit";
 import { ExternalLinks, FactsInfo } from "./parts";
+import { titleKey } from "@/lib/slug";
 
 // TMDB's statuses, said in the interface language.
 const STATUSES = ["Rumored", "Planned", "In Production", "Post Production", "Released", "Canceled", "Returning Series", "Ended", "Pilot"];
@@ -172,7 +173,8 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
     homepageHost = null;
   }
   const links = [
-    { href: `https://www.themoviedb.org/${d.kind}/${d.tmdbId}`, label: "TMDB" },
+    // A title without TMDB's key has no page there.
+    ...(d.tmdbId > 0 ? [{ href: `https://www.themoviedb.org/${d.kind}/${d.tmdbId}`, label: "TMDB" }] : []),
     d.externalIds.imdb ? { href: `https://www.imdb.com/title/${d.externalIds.imdb}/`, label: "IMDb" } : null,
     d.externalIds.wikidata ? { href: `https://www.wikidata.org/wiki/${d.externalIds.wikidata}`, label: "Wikidata" } : null,
     d.homepage && homepageHost ? { href: d.homepage, label: homepageHost } : null,
@@ -215,7 +217,7 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
                   </a>
                 </li>
               ))}
-              <ExternalLinks kind={d.kind} tmdbId={d.tmdbId} exclude={["imdb"]} className={LINK} />
+              <ExternalLinks kind={d.kind} tmdbId={titleKey(d)} exclude={["imdb"]} className={LINK} />
             </ul>
           </dd>
         </div>

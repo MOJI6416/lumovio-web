@@ -11,7 +11,7 @@ const TRIES = 30;
  * episodes and next episode, the sources' episode pick, the TV's row). While the catalog is loading its episodes
  * (`pending`), the answer is never fresh and is asked again every few seconds until they come.
  */
-export const seasonQuery = (tmdbId: number, season: number | null, locale: string) =>
+export const seasonQuery = (tmdbId: number | string, season: number | null, locale: string) =>
   queryOptions({
     queryKey: ["season", tmdbId, season, locale],
     queryFn: () => api<SeasonDetails>(`/api/catalog/tv/${tmdbId}/season/${season}`),
