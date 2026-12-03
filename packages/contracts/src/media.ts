@@ -217,11 +217,21 @@ export interface MoneyFact {
   url: string | null;
 }
 
+/** An award's mark: Lumovio's own copy (WebP, at most 256 px a side, transparency kept) of its logo or its statuette. */
+export interface AwardPicture {
+  url: string;
+  width: number;
+  height: number;
+  kind: "logo" | "statuette";
+}
+
 /** A title's or a person's nominations for one award (the Academy Awards): how many won, the lines the wins first. */
 export interface AwardGroup {
   /** The award's own code. */
   code: string;
   name: string;
+  /** Its mark beside its name: its logo where it fits a square (not wider than 2:1), else its statuette; none — none. */
+  picture?: AwardPicture | null;
   wins: number;
   nominations: number;
   entries: {
@@ -389,6 +399,66 @@ export interface FilmSeriesPage {
   /** The languages the series has a name in (its page's alternates). */
   languages: string[];
   /** Its name in each of those languages (each language's address). */
+  names: Record<string, string>;
+}
+
+/** A title on an award's page: how it did at the ceremony. */
+export type AwardTitle = TitleSummary & {
+  award: {
+    wins: number;
+    nominations: number;
+    /** The category of its one win (before the ceremony, of its one nomination); null for several. */
+    category: string | null;
+  };
+};
+
+/** A film or television award (the Academy Awards) by its ceremonies. */
+export interface AwardPage {
+  code: string;
+  name: string;
+  /** Its logo, else its statuette; none — no picture. */
+  picture?: AwardPicture | null;
+  /** The section most of its nominated titles are in (the page's way back). */
+  section: "movie" | "tv";
+  /** Its ceremonies, the latest first, with how many nominations the catalog has of each. */
+  ceremonies: { year: number; nominations: number }[];
+  /** The latest ceremony: its winners, or its nominees while it is still to come (`decided` false). */
+  latest: { year: number; decided: boolean; titles: AwardTitle[] } | null;
+  /** Worth an index in this language (nominations in three years, a name in the language). */
+  index: boolean;
+  /** The languages the award has a name in (its pages' alternates). */
+  languages: string[];
+  /** Its name in each of those languages (each language's address). */
+  names: Record<string, string>;
+}
+
+/** One ceremony of an award (the Academy Awards 2026): its winners, then the nominees by category. */
+export interface AwardCeremonyPage {
+  code: string;
+  name: string;
+  /** The ceremony's year (not the films'). */
+  year: number;
+  section: "movie" | "tv";
+  /** The titles that won, the most wins first; none while it is still to come. */
+  winners: AwardTitle[];
+  /** The categories, the main ones first (the most nominations over the years). */
+  categories: {
+    /** The category's own key (its Wikidata id). */
+    key: string;
+    /** Null: the award has no categories of its own (the Palme d'Or). */
+    name: string | null;
+    /** Its nominees are people (an actor, for a film): a line names them first. */
+    people: boolean;
+    /** The winners first. */
+    nominees: { won: boolean; title: { code: string; name: string; kind: MediaKind } | null; people: { code: string; name: string }[] }[];
+  }[];
+  /** Lines shown (a title with its people for it is one). */
+  nominations: number;
+  prev: number | null;
+  next: number | null;
+  /** Worth an index in this language (five nominations, a name in the language). */
+  index: boolean;
+  languages: string[];
   names: Record<string, string>;
 }
 

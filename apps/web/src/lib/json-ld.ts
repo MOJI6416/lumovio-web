@@ -1,4 +1,4 @@
-import type { PersonDetails, PersonSummary, TitleDetails } from "@lumovio/contracts";
+import type { AwardGroup, PersonDetails, PersonSummary, TitleDetails } from "@lumovio/contracts";
 import { tmdbImage } from "@/lib/images";
 import { SITE_URL } from "@/lib/seo";
 import { collectionHref, companyHref } from "@/lib/hub-href";
@@ -13,6 +13,12 @@ import { personHref } from "@/lib/slug";
 const absolute = (path: string) => `${SITE_URL}${encodeURI(path)}`;
 
 const personRef = (p: PersonSummary) => ({ "@type": "Person", name: p.name, ...(p.code ? { url: absolute(personHref(p)) } : {}) });
+
+/** The awards won, as schema.org's `award` text: «Academy Awards — Best Sound (2011)», the first 20. */
+const awardsWon = (awards: AwardGroup[] | undefined) => {
+  const won = (awards ?? []).flatMap((g) => g.entries.filter((e) => e.won).map((e) => `${g.name}${e.category ? ` — ${e.category}` : ""} (${e.year})`)).slice(0, 20);
+  return won.length > 0 ? { award: won } : {};
+};
 
 /** `path`: the page's canonical address in its language. */
 export function titleJsonLd(d: TitleDetails, path: string) {
@@ -47,6 +53,7 @@ export function titleJsonLd(d: TitleDetails, path: string) {
         }
       : {}),
     ...(d.countries.length > 0 ? { countryOfOrigin: d.countries.map((c) => ({ "@type": "Country", name: c })) } : {}),
+    ...awardsWon(d.awards),
     sameAs,
   };
 }
@@ -66,6 +73,7 @@ export function personJsonLd(p: PersonDetails, path: string, description: string
     deathDate: p.deathday ?? undefined,
     birthPlace: p.placeOfBirth ? { "@type": "Place", name: p.placeOfBirth } : undefined,
     gender: p.gender === "female" ? "Female" : p.gender === "male" ? "Male" : undefined,
+    ...awardsWon(p.awards),
     // The person's own site and profiles elsewhere, TMDB, IMDb and Wikidata among them.
     sameAs: (p.links ?? []).map((l) => l.url),
   };

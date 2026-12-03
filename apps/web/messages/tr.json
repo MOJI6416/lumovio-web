@@ -278,7 +278,9 @@
     "serversUnwatchedNote": "Sunucularınızda kopyası olan ve henüz başlamadığınız yapımlar; Lumovio Score’a, yoksa IMDb puanına göre",
     "hubNew": "Yeni çıkanlar",
     "hubBestImdb": "IMDb'de en yüksek puanlılar",
-    "hubClassic": "Klasikler"
+    "hubClassic": "Klasikler",
+    "award": "Ödüller",
+    "awardNote": "Son törenin adayları, önce kazananlar. Veriler Wikidata'dan."
   },
   "home": {
     "heroPlay": "İzle",
@@ -2964,6 +2966,13 @@
     "winsOf": "{count, plural, one {# adaylıktan} other {# adaylıktan}} {wins, plural, one {# ödül} other {# ödül}}",
     "won": "Kazandı",
     "showAll": "Tümünü göster · {count}",
-    "allAwards": "Tüm ödüller · {count}"
+    "allAwards": "Tüm ödüller · {count}",
+    "ceremonies": "{count, plural, one {# tören} other {# tören}}",
+    "categories": "{count, plural, one {# kategori} other {# kategori}}",
+    "winners": "Kazananlar",
+    "nominees": "Adaylar",
+    "allCeremonies": "Tüm törenler",
+    "otherCeremonies": "Diğer törenler",
+    "ceremony": "{award} {year}"
   }
 }

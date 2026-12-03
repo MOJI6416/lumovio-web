@@ -1,6 +1,6 @@
 import { INTERFACE_LOCALES } from "@/i18n/locales";
 import { languageAlternates, localizedPath, SITE_URL } from "@/lib/seo";
-import { collectionHref, companyHref } from "@/lib/hub-href";
+import { awardHref, collectionHref, companyHref } from "@/lib/hub-href";
 import { personHref, titleHref } from "@/lib/slug";
 
 /*
@@ -8,7 +8,8 @@ import { personHref, titleHref } from "@/lib/slug";
  * pages, listed by the API a few thousand at a time (`/sitemaps/titles-1.xml`, `/sitemaps/people-1.xml`). A title is
  * listed in each finished language at the address with its name there; the pages give their own hreflang. The trait
  * pages (`hubs-1.xml`), film series (`collections-1.xml`) and companies (`companies-1.xml`) worth an index come from
- * the API's registry of them, each with its hreflang (a series only in the languages it has a name in).
+ * the API's registry of them, each with its hreflang (a series only in the languages it has a name in); awards and their
+ * ceremonies (`awards-1.xml`) likewise, from the nominations.
  */
 
 const PAGES: { path: string; changeFrequency: "daily" | "monthly" }[] = [
@@ -83,6 +84,19 @@ export function collectionEntries(series: { code: string; name: string; langs: s
   });
 }
 
+/** Awards and their ceremonies: in the languages the award has a name in, at the address with that name; hreflang among them. */
+export function awardEntries(pages: { code: string; names: Record<string, string>; year?: number }[]) {
+  return pages.flatMap((a) => {
+    const langs = INTERFACE_LOCALES.filter((l) => a.names[l.code]);
+    const pathIn = (lang: string) => awardHref({ code: a.code, name: a.names[lang] ?? a.names.en }, a.year);
+    const alternates = Object.fromEntries([
+      ...langs.map((l) => [l.code, absolute(localizedPath(l.code, pathIn(l.code)))]),
+      ...(a.names.en ? [["x-default", absolute(localizedPath("en", pathIn("en")))]] : []),
+    ]);
+    return langs.map((l) => ({ url: absolute(localizedPath(l.code, pathIn(l.code))), changeFrequency: "monthly" as const, alternates }));
+  });
+}
+
 /** A `<urlset>` of entries. */
 export function urlset(entries: SitemapEntry[]): string {
   const body = entries
@@ -104,14 +118,15 @@ export function sitemapIndex(files: string[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</sitemapindex>\n`;
 }
 
-/** The files of the index: the pages', the trait pages', then the titles', the people's, the series' and the companies'. */
-export const sitemapFiles = (counts: { titles: number; people: number; hubs?: number; collections?: number; companies?: number } | null) => [
+/** The files of the index: the pages', the trait pages', then the titles', the people's, the series', the companies' and the awards'. */
+export const sitemapFiles = (counts: { titles: number; people: number; hubs?: number; collections?: number; companies?: number; awards?: number } | null) => [
   "pages.xml",
   ...Array.from({ length: counts?.hubs ?? 0 }, (_, i) => `hubs-${i + 1}.xml`),
   ...Array.from({ length: counts?.titles ?? 0 }, (_, i) => `titles-${i + 1}.xml`),
   ...Array.from({ length: counts?.people ?? 0 }, (_, i) => `people-${i + 1}.xml`),
   ...Array.from({ length: counts?.collections ?? 0 }, (_, i) => `collections-${i + 1}.xml`),
   ...Array.from({ length: counts?.companies ?? 0 }, (_, i) => `companies-${i + 1}.xml`),
+  ...Array.from({ length: counts?.awards ?? 0 }, (_, i) => `awards-${i + 1}.xml`),
 ];
 
 const INTERNAL = process.env.API_INTERNAL_URL ?? process.env.API_PROXY_TARGET ?? "http://127.0.0.1:4000";

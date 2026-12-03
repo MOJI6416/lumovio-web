@@ -278,7 +278,9 @@
     "serversUnwatchedNote": "Titles with a copy on your servers that you haven't started, by Lumovio Score, else by IMDb rating",
     "hubNew": "New releases",
     "hubBestImdb": "Highest rated on IMDb",
-    "hubClassic": "Classics"
+    "hubClassic": "Classics",
+    "award": "Awards",
+    "awardNote": "Nominees of the latest ceremony, the winners first. From Wikidata."
   },
   "home": {
     "heroPlay": "Watch",
@@ -3321,6 +3323,13 @@
     "winsOf": "{wins, plural, one {# win} other {# wins}} from {count, plural, one {# nomination} other {# nominations}}",
     "won": "Won",
     "showAll": "Show all · {count}",
-    "allAwards": "All awards · {count}"
+    "allAwards": "All awards · {count}",
+    "ceremonies": "{count, plural, one {# ceremony} other {# ceremonies}}",
+    "categories": "{count, plural, one {# category} other {# categories}}",
+    "winners": "Winners",
+    "nominees": "Nominees",
+    "allCeremonies": "All ceremonies",
+    "otherCeremonies": "Other ceremonies",
+    "ceremony": "{award} {year}"
   }
 }

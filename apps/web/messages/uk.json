@@ -278,7 +278,9 @@
     "serversUnwatchedNote": "Тайтли з копією на ваших серверах, які ви ще не починали, за оцінкою Lumovio, інакше за рейтингом IMDb",
     "hubNew": "Новинки",
     "hubBestImdb": "Найкраще за оцінкою IMDb",
-    "hubClassic": "Класика"
+    "hubClassic": "Класика",
+    "award": "Нагороди",
+    "awardNote": "Номінанти останньої церемонії, спершу переможці. За даними Wikidata."
   },
   "home": {
     "heroPlay": "Дивитися",
@@ -3318,6 +3320,13 @@
     "winsOf": "{wins, plural, one {# перемога} few {# перемоги} many {# перемог} other {# перемоги}} з {count, plural, one {# номінації} few {# номінацій} many {# номінацій} other {# номінації}}",
     "won": "Перемога",
     "showAll": "Показати всі · {count}",
-    "allAwards": "Усі нагороди · {count}"
+    "allAwards": "Усі нагороди · {count}",
+    "ceremonies": "{count, plural, one {# церемонія} few {# церемонії} many {# церемоній} other {# церемонії}}",
+    "categories": "{count, plural, one {# категорія} few {# категорії} many {# категорій} other {# категорії}}",
+    "winners": "Переможці",
+    "nominees": "Номінанти",
+    "allCeremonies": "Усі церемонії",
+    "otherCeremonies": "Інші церемонії",
+    "ceremony": "{award} {year}"
   }
 }

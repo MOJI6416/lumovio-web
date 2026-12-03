@@ -58,7 +58,7 @@ export function catalogShelf(row: CatalogRow, t: T, top10 = false): TvShelfData 
     title: top10 ? t("rows.top10") : (row.title ?? t(row.titleKey)),
     shape: top10 ? "top10" : WIDE.has(row.key) ? "wide" : "poster",
     items: (top10 ? row.items.slice(0, 10) : row.items).map((x) => ({ title: trimOverview(x) })),
-    href: top10 ? null : shelfHref(row.key, row.href),
+    href: top10 || row.href?.startsWith("/award/") ? null : shelfHref(row.key, row.href),
   };
 }
 

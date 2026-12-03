@@ -278,7 +278,9 @@
     "serversUnwatchedNote": "Títulos com uma cópia nos seus servidores que você ainda não começou, pelo Lumovio Score ou, sem ele, pela nota do IMDb",
     "hubNew": "Lançamentos",
     "hubBestImdb": "Mais bem avaliados no IMDb",
-    "hubClassic": "Clássicos"
+    "hubClassic": "Clássicos",
+    "award": "Prêmios",
+    "awardNote": "Indicados da última cerimônia, os vencedores primeiro. Dados do Wikidata."
   },
   "home": {
     "heroPlay": "Assistir",
@@ -2964,6 +2966,13 @@
     "winsOf": "{wins, plural, one {# prêmio} many {# prêmios} other {# prêmios}} em {count, plural, one {# indicação} many {# indicações} other {# indicações}}",
     "won": "Vencedor",
     "showAll": "Mostrar tudo · {count}",
-    "allAwards": "Todos os prêmios · {count}"
+    "allAwards": "Todos os prêmios · {count}",
+    "ceremonies": "{count, plural, one {# cerimônia} many {# cerimônias} other {# cerimônias}}",
+    "categories": "{count, plural, one {# categoria} many {# categorias} other {# categorias}}",
+    "winners": "Vencedores",
+    "nominees": "Indicados",
+    "allCeremonies": "Todas as cerimônias",
+    "otherCeremonies": "Outras cerimônias",
+    "ceremony": "{award} {year}"
   }
 }

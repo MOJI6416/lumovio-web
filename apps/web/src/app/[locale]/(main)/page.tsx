@@ -116,7 +116,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const guest = !me;
 
   const shelf = (row: CatalogRow) => {
-    const props = { id: row.key, title: t(row.titleKey as "rows.trending"), href: shelfHref(row.key, row.href), ...shelfInfo(row.key, (k) => t(k as "rows.top10Note")) };
+    const props = { id: row.key, title: row.title ?? t(row.titleKey as "rows.trending"), href: shelfHref(row.key, row.href), ...shelfInfo(row.key, (k) => t(k as "rows.top10Note")) };
     return LANDSCAPE_ROWS.has(row.key) ? (
       <Row key={row.key} kind="landscape" min={3} {...props}>
         {row.items.map((item) => (

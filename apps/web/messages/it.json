@@ -278,7 +278,9 @@
     "serversUnwatchedNote": "Titoli con una copia sui tuoi server che non hai ancora iniziato, per Lumovio Score, altrimenti per voto IMDb",
     "hubNew": "Novità",
     "hubBestImdb": "I più votati su IMDb",
-    "hubClassic": "Classici"
+    "hubClassic": "Classici",
+    "award": "Premi",
+    "awardNote": "Candidati dell'ultima cerimonia, prima i vincitori. Dati di Wikidata."
   },
   "home": {
     "heroPlay": "Guarda",
@@ -2964,6 +2966,13 @@
     "winsOf": "{wins, plural, one {# premio} many {# premi} other {# premi}} su {count, plural, one {# candidatura} many {# candidature} other {# candidature}}",
     "won": "Vinto",
     "showAll": "Mostra tutto · {count}",
-    "allAwards": "Tutti i premi · {count}"
+    "allAwards": "Tutti i premi · {count}",
+    "ceremonies": "{count, plural, one {# cerimonia} many {# cerimonie} other {# cerimonie}}",
+    "categories": "{count, plural, one {# categoria} many {# categorie} other {# categorie}}",
+    "winners": "Vincitori",
+    "nominees": "Candidati",
+    "allCeremonies": "Tutte le cerimonie",
+    "otherCeremonies": "Altre cerimonie",
+    "ceremony": "{award} {year}"
   }
 }

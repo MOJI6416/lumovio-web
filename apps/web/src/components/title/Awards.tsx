@@ -1,8 +1,11 @@
 import type { AwardGroup } from "@lumovio/contracts";
+import { ChevronRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Tag } from "@/components/ui/Badge";
 import { Link } from "@/components/ui/Link";
+import { Link as PlainLink } from "@/i18n/navigation";
+import { awardHref } from "@/lib/hub-href";
 import { personHref, titleHref } from "@/lib/slug";
 
 /** Awards shown before «All awards», and lines of an award before its «Show all». */
@@ -17,7 +20,7 @@ const LINK = "inline-flex min-h-11 items-center underline-offset-3 hover:underli
  * «Awards» of a title or a person, as cards like the ratings': each award (the Academy Awards) with how many it won of
  * how many nominations, then its lines, the wins first — the year, the category («For best sound»), «Won», and who was
  * nominated with the title for it (on a title's page) or the work it was for (on a person's). Past a few, «Show all».
- * No awards, no section. No client code.
+ * The award's name leads to its page. No awards, no section. No client code.
  */
 export async function Awards({ awards, of }: { awards: AwardGroup[] | undefined; of: "title" | "person" }) {
   if (!awards?.length) return null;
@@ -65,7 +68,13 @@ export async function Awards({ awards, of }: { awards: AwardGroup[] | undefined;
   };
   const group = (g: AwardGroup) => (
     <li key={g.code} className="flex min-w-0 flex-col rounded-md bg-surface-1 p-4 md:p-6">
-      <h3 className="text-title text-text-1">{g.name}</h3>
+      <h3 className="text-title text-text-1">
+        {/* 44 tall on a phone without moving the line; the chevron says it goes somewhere, as a shelf's heading. */}
+        <PlainLink href={awardHref(g)} className="group/award -my-3 inline-flex items-center gap-1 rounded-xs py-3 md:-my-1 md:py-1">
+          <span>{g.name}</span>
+          <ChevronRight aria-hidden className="size-5 shrink-0 text-text-2 transition-[translate,color] duration-fast ease-fast group-hover/award:translate-x-0.5 group-hover/award:text-text-1 rtl:group-hover/award:-translate-x-0.5" />
+        </PlainLink>
+      </h3>
       <p className="mt-1 text-body-s text-text-2">{count(g)}</p>
       <ul className="mt-3 flex flex-col">{g.entries.slice(0, LINES).map((e, i) => line(g, e, i))}</ul>
       {g.entries.length > LINES && (

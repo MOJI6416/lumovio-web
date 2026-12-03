@@ -39,6 +39,8 @@ export const SHELF_COPY: Record<string, ShelfCopy> = {
   finished: { title: "rows.finishedSeries", note: "rows.finishedSeriesNote" },
   weekend: { title: "rows.weekendMiniseries", why: "rows.weekendMiniseriesWhy", note: "rows.weekendMiniseriesNote" },
   airing: { note: "rows.airingAnimeNote" },
+  // A section's award: its latest ceremony, the heading leading to the ceremony's page.
+  award: { note: "rows.awardNote" },
   anime_finished: { title: "rows.finishedAnime", note: "rows.finishedAnimeNote" },
   anime_short: { title: "rows.shortAnime", why: "rows.shortAnimeWhy", note: "rows.shortAnimeNote" },
   // Lumovio Score's shelves (built by the API): the grid sorted by the Score, under their conditions.

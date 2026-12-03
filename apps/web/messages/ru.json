@@ -278,7 +278,9 @@
     "serversUnwatchedNote": "Тайтлы с копией на ваших серверах, которые вы ещё не начинали, по оценке Lumovio, иначе по рейтингу IMDb",
     "hubNew": "Новинки",
     "hubBestImdb": "Лучшее по оценке IMDb",
-    "hubClassic": "Классика"
+    "hubClassic": "Классика",
+    "award": "Награды",
+    "awardNote": "Номинанты последней церемонии, сначала победители. По данным Wikidata."
   },
   "home": {
     "heroPlay": "Смотреть",
@@ -3321,6 +3323,13 @@
     "winsOf": "{wins, plural, one {# победа} few {# победы} many {# побед} other {# победы}} из {count, plural, one {# номинации} few {# номинаций} many {# номинаций} other {# номинации}}",
     "won": "Победа",
     "showAll": "Показать все · {count}",
-    "allAwards": "Все награды · {count}"
+    "allAwards": "Все награды · {count}",
+    "ceremonies": "{count, plural, one {# церемония} few {# церемонии} many {# церемоний} other {# церемонии}}",
+    "categories": "{count, plural, one {# категория} few {# категории} many {# категорий} other {# категории}}",
+    "winners": "Победители",
+    "nominees": "Номинанты",
+    "allCeremonies": "Все церемонии",
+    "otherCeremonies": "Другие церемонии",
+    "ceremony": "{award} {year}"
   }
 }

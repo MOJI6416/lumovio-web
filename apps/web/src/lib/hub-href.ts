@@ -58,3 +58,9 @@ export function companyHref(c: { code: string; name?: string | null }): string {
   const slug = c.name ? slugify(c.name) : "";
   return `/company/${c.code}${slug ? `-${slug}` : ""}`;
 }
+
+/** An award's page (`/award/<code>-<name>`), or one of its ceremonies' (`…/2026`). */
+export function awardHref(a: { code: string; name?: string | null }, year?: number): string {
+  const slug = a.name ? slugify(a.name) : "";
+  return `/award/${a.code}${slug ? `-${slug}` : ""}${year ? `/${year}` : ""}`;
+}
