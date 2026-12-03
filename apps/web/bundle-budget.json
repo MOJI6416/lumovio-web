@@ -46,13 +46,23 @@
       "cssGzip": 20624,
       "jsChunks": 13
     },
+    "/[locale]/award/[ref]": {
+      "jsGzip": 202070,
+      "cssGzip": 28586,
+      "jsChunks": 15
+    },
+    "/[locale]/award/[ref]/[year]": {
+      "jsGzip": 202070,
+      "cssGzip": 28586,
+      "jsChunks": 15
+    },
     "/[locale]/browse/[kind]": {
       "jsGzip": 233257,
       "cssGzip": 20624,
       "jsChunks": 19
     },
     "/[locale]/calendar": {
-      "jsGzip": 198668,
+      "jsGzip": 198920,
       "cssGzip": 20624,
       "jsChunks": 14
     },

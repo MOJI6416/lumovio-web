@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Row } from "@/components/media/Row";
 import { GenreTile } from "@/components/search/GenreTile";
 import { LinkChip } from "@/components/ui/Chip";
-import { Flag } from "@/components/ui/Mark";
+import { Flag } from "@/components/ui/Flag";
 import { hubHref } from "@/lib/hub-href";
 
 /**

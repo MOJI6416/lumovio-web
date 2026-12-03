@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Flag, Mark } from "@/components/ui/Mark";
+import { Flag } from "@/components/ui/Flag";
+import { Mark } from "@/components/ui/Mark";
 import { ControlsSections } from "./sections/Controls";
 import { LayersSections } from "./sections/Layers";
 
