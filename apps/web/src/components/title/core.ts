@@ -139,7 +139,7 @@ export const sourcesHref = (href: string, extra = "") => `${href}${href.includes
  * and their links (`?tab=episodes` from the calendar, `#episodes` from a card's "Mark episodes", `?tab=watch`
  * from the player) land on the section of the same name.
  */
-export const TITLE_SECTIONS = ["episodes", "videos", "watch", "related", "people", "details"] as const;
+export const TITLE_SECTIONS = ["episodes", "videos", "watch", "related", "people", "awards", "details"] as const;
 export type TitleSectionId = (typeof TITLE_SECTIONS)[number];
 
 /** TMDB names a collection "Dune Collection" / "Дюна (Коллекция)" / "Дюна (Колекція)": the name alone. */

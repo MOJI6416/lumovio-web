@@ -54,7 +54,9 @@ export async function SectionLanding({
 
   return (
     // The comparison arm the API built this page in: its shelves' counters carry it (lib/discovery-metrics).
-    <div className="contents" data-discovery-variant={data.variant}>
+    // A box of its own, not `contents`: after a link the router scrolls the new page to the top only if its first element
+    // has a box to measure; without one the page opened where the previous one had been scrolled to.
+    <div data-discovery-variant={data.variant}>
       {/* The stage under the transparent header: the section's name and controls over the top of the billboard's art,
           first in the order, so the keyboard meets them before the slide's actions. */}
       <div data-hero={featured ? "" : undefined} className={clsx(featured && "stage relative isolate -mt-16 bg-stage")}>

@@ -39,7 +39,9 @@ export async function HubLanding({ page, name, genres, hubs }: { page: HubPage; 
   const key = hub.value.replace(/-/g, "_");
 
   return (
-    <div className="contents">
+    // A box of its own, not `contents`: after a link the router scrolls the new page to the top only if its first element
+    // has a box to measure; without one the page opened where the previous one had been scrolled to.
+    <div>
       <div data-hero={featured ? "" : undefined} className={clsx(featured && "stage relative isolate -mt-16 bg-stage")}>
         <div className={clsx(featured && "absolute inset-x-0 top-0 z-10 pt-16")}>
           <div className="page-x mx-auto max-w-media pt-2 pb-4 md:pt-4">
