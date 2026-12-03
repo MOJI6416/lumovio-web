@@ -170,6 +170,13 @@ export interface EpisodeSummary {
   tmdbRating: number | null;
 }
 
+/**
+ * How a studio's or a network's logo is drawn, as the catalog measured it, so the site can show it in one colour: one
+ * colour on a clear ground (`mono`, its shape is the mark), its dark parts the mark (`on-light`, made for a light
+ * ground), or its light parts (`on-dark`). Absent or null: not known — the name is shown in words.
+ */
+export type LogoTone = "mono" | "on-light" | "on-dark";
+
 export interface WatchProvider {
   id: number;
   name: string;
@@ -281,7 +288,7 @@ export interface TitleDetails extends TitleSummary {
    * TMDB's own seasons (modules/numbering): the group's name and how many seasons each way. Absent or null otherwise.
    */
   numbering?: { group: string; seasons: number; tmdbSeasons: number | null } | null;
-  networks: { id: number; name: string; logoPath: string | null }[];
+  networks: { id: number; name: string; logoPath: string | null; logoTone?: LogoTone | null }[];
   keywords: string[];
   /**
    * Legal streaming offers for the requested region: TMDB's (JustWatch's data) and Apple's store (iTunes); `sources` —
@@ -324,7 +331,7 @@ export interface TitleTraits {
   /** Countries of production (ISO 3166-1, upper case). */
   countries: { code: string; hub: boolean }[];
   /** Studios (`production`) and networks, with whether the company has a page. */
-  companies: { code: string; name: string; role: "production" | "network"; logoPath: string | null; page: boolean }[];
+  companies: { code: string; name: string; role: "production" | "network"; logoPath: string | null; logoTone?: LogoTone | null; page: boolean }[];
 }
 
 /**
@@ -391,6 +398,7 @@ export interface CompanyPage {
   name: string;
   country: string | null;
   logoPath: string | null;
+  logoTone?: LogoTone | null;
   roles: ("production" | "network")[];
   /** Its notable films and series. */
   titles: { movie: number; tv: number };
@@ -631,7 +639,7 @@ export type SearchQuery = z.infer<typeof SearchQuery>;
 export type SearchPage =
   | { type: "hub"; hub: HubLink }
   | { type: "collection"; code: string; name: string; parts: number; backdropPath: string | null }
-  | { type: "company"; code: string; name: string; roles: ("production" | "network")[]; backdropPath: string | null };
+  | { type: "company"; code: string; name: string; roles: ("production" | "network")[]; backdropPath: string | null; logoPath?: string | null; logoTone?: LogoTone | null };
 
 export interface CatalogSearch {
   titles: Paged<TitleSummary>;
@@ -770,6 +778,8 @@ export interface CalendarEvent {
   special: boolean;
   /** Network or streaming service. */
   channel: string | null;
+  /** The channel's logo and how it is drawn, when the catalog has both. */
+  channelLogo?: { path: string; tone: LogoTone } | null;
   /** Who gave the date and time: TMDB, or TVmaze's schedule. */
   source: "tmdb" | "tvmaze";
 }
