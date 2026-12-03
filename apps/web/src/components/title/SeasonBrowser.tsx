@@ -4,7 +4,7 @@ import type { EpisodeSummary, TitleLibraryState } from "@lumovio/contracts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, CircleCheck, Eye, SkipForward } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Fragment, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
 import { Artwork } from "@/components/media/Artwork";
 import { useSession } from "@/components/providers/Providers";
 import { Button } from "@/components/ui/Button";
@@ -15,9 +15,12 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Spoiler } from "@/components/ui/Spoiler";
 import { Select } from "@/components/ui/Select";
 import { toast } from "@/components/ui/Toast";
-import { YourVoiceTag } from "@/components/sources/your-voice";
+import { Tag } from "@/components/ui/Badge";
+import { hasStudioMark, StudioMark } from "@/components/sources/StudioMark";
+import { studioShown, YourVoiceTag } from "@/components/sources/your-voice";
 import { useTitleAvailability } from "@/hooks/useAvailability";
-import { useEpisodeVoices } from "@/hooks/useTitleVoices";
+import { useSeasonVoices } from "@/hooks/useTitleVoices";
+import { type SeasonVoice, seasonShare } from "@/lib/media/season-voices";
 import { useLibraryState, useSetLibraryState } from "@/hooks/useLibraryState";
 import { useShownZone } from "@/hooks/useShownZone";
 import { useSpoilerPrefs } from "@/hooks/useSpoilers";
@@ -93,8 +96,6 @@ export function SeasonBrowser({ title: d }: { title: TitleCore }) {
   useEffect(() => () => chooseSeason(d.id, null), [d.id]);
 
   const seasonQ = useQuery({ ...seasonQuery(titleKey(d), season, locale), enabled: season !== null });
-  // The episodes Lumovio's release database has in a studio of the profile's: "Your voice-over · LostFilm" on them.
-  const voices = useEpisodeVoices(d.id, hydrated && signedIn);
   const asked = useQueryClient().getQueryState(seasonQuery(titleKey(d), season, locale).queryKey)?.dataUpdateCount ?? 0;
   const { data } = seasonQ;
   const watchedSet = new Set(state?.watchedEpisodes ?? []);
@@ -104,6 +105,9 @@ export function SeasonBrowser({ title: d }: { title: TitleCore }) {
   const zone = useShownZone(me?.activeProfile?.region ?? null);
   // The season mark covers the aired episodes, as the server does.
   const airedEps: Ep[] = (data?.episodes ?? []).filter(aired).map((e) => ({ season: e.seasonNumber, episode: e.episodeNumber }));
+  // The season's studios in Lumovio's release database ("Season's voice-overs") and the episodes that differ from it.
+  const here = data?.seasonNumber === season;
+  const voices = useSeasonVoices(d.id, here ? season : null, here ? airedEps.map((e) => e.episode) : [], hydrated);
   const allWatched = airedEps.length > 0 && airedEps.every((e) => watchedSet.has(key(e)));
   const open = episodesOpen(state?.watchedEpisodes);
   const spoilersOf = (e: EpisodeSummary): Spoilers => {
@@ -274,6 +278,7 @@ export function SeasonBrowser({ title: d }: { title: TitleCore }) {
           )}
         </div>
       </div>
+      {here && !coming && voices.voices.length > 0 && <SeasonVoicesLine voices={voices.voices} aired={airedEps.map((e) => e.episode)} />}
       <div>
         <QueryState variant="inline"
         query={seasonQ}
@@ -291,7 +296,7 @@ export function SeasonBrowser({ title: d }: { title: TitleCore }) {
                 aired={aired(e)}
                 zone={zone}
                 watched={watchedSet.has(key({ season: e.seasonNumber, episode: e.episodeNumber }))}
-                voice={aired(e) ? (voices.get(key({ season: e.seasonNumber, episode: e.episodeNumber })) ?? null) : null}
+                voice={aired(e) && voices.differ.has(e.episodeNumber) ? { studio: voices.differ.get(e.episodeNumber) ?? null } : null}
                 progress={state?.progress && !state.progress.completed && state.progress.season === e.seasonNumber && state.progress.episode === e.episodeNumber ? state.progress.fraction : null}
                 canPlay={canPlay}
                 signedIn={signedIn}
@@ -306,6 +311,36 @@ export function SeasonBrowser({ title: d }: { title: TitleCore }) {
         </QueryState>
       </div>
     </section>
+  );
+}
+
+/**
+ * "Season's voice-overs": the season's studios as tags, the profile's first and marked "yours", with the part of the
+ * aired episodes a studio has when it isn't all ("1–8", "8 of 10"). One line, which scrolls when it is wider.
+ */
+function SeasonVoicesLine({ voices, aired }: { voices: SeasonVoice[]; aired: number[] }) {
+  const t = useTranslations("title");
+  const id = useId();
+  return (
+    <div data-season-voices className="scroll-row -mx-(--gutter) mb-3 flex items-center gap-2 overflow-x-auto px-(--gutter) md:mb-4">
+      <span id={id} className="shrink-0 text-body-s text-text-2">
+        {t("seasonVoices")}
+      </span>
+      <ul aria-labelledby={id} className="flex items-center gap-2">
+        {voices.map((v) => {
+          const share = seasonShare(v.episodes, aired);
+          const part = share && ("from" in share ? `${share.from}–${share.to}` : t("voiceShare", share));
+          return (
+            <li key={v.studio} className="flex shrink-0">
+              <Tag className={hasStudioMark(v.studio) ? "ps-1" : undefined}>
+                <StudioMark studio={v.studio} className="-me-0.5 size-4" />
+                {[studioShown(t, v.studio), v.yours ? t("voiceYours") : null, part].filter(Boolean).join(" · ")}
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -393,8 +428,11 @@ function EpisodeRow({
   /** The zone a coming episode's time is said in (the profile's country's). */
   zone: { zone: string; named: boolean } | null;
   watched: boolean;
-  /** The profile's studio the episode is in (Lumovio's release database), if any. */
-  voice: string | null;
+  /**
+   * How the episode differs from its season's voice-overs: in another studio of the profile's, or in none of them
+   * (`studio: null`); null when it doesn't.
+   */
+  voice: { studio: string | null } | null;
   progress: number | null;
   canPlay: boolean;
   signedIn: boolean;
@@ -457,8 +495,8 @@ function EpisodeRow({
           {signedIn && aired && <IconButton icon={CircleCheck} label={tk("watched")} pressed={watched} variant="ghost" size="md" className="-me-1 -mt-1" onClick={() => onToggle(!watched)} />}
         </div>
         {voice && (
-          <div className="mt-1.5">
-            <YourVoiceTag studio={voice} />
+          <div className="mt-1.5" data-episode-voice>
+            {voice.studio ? <YourVoiceTag studio={voice.studio} /> : <Tag>{t("noYourVoice")}</Tag>}
           </div>
         )}
         {overview &&
