@@ -27,6 +27,8 @@ export const IMAGE_SOURCES = {
   tmdb: { base: "https://image.tmdb.org/t/p", segment: (size: string) => size },
   /** fanart.tv's CDN: its ≤400 px copy for small slots, else the original file. */
   fanart: { base: "https://assets.fanart.tv", segment: (size: string) => (size === "preview" || widthOf(size) <= 400 ? "bigpreview" : "fanart") },
+  /** TVmaze's CDN: an episode's still in its original size. */
+  tvmaze: { base: "https://static.tvmaze.com/uploads/images", segment: () => "original_untouched" },
 } as const satisfies Record<string, ImageSourceSetting>;
 
 export type ImageSource = keyof typeof IMAGE_SOURCES;

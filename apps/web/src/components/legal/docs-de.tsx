@@ -86,6 +86,7 @@ export const DOCS_DE: Record<LegalDoc, () => ReactNode> = {
           "TheIntroDB, IntroDB und AniSkip – Zeiten von Intros, Rückblicken und Abspännen; unser Server holt sie im Hintergrund nach Serien- und Folgennummer (bei IntroDB die tägliche offene Datei), über Sie wird nichts übermittelt.",
           "MDBList, OMDb, Wikidata, TVmaze und AniList – Bewertungen und Querverweise zu Titeln sowie Ausstrahlungszeiten von Folgen (TVmaze); unser Server fragt nur anhand der Titel-ID an, ohne personenbezogene Daten.",
           "fanart.tv – Logos und Hintergründe: Unser Server fragt anhand der Titel-ID an; dein Browser lädt die Bilder dann aus dem CDN von fanart.tv, so wie bei TMDB.",
+          "TVmaze – Episodenbilder, die TMDB nicht hat: Dein Browser lädt sie aus dem CDN von TVmaze, so wie bei TMDB.",
           "MusicBrainz und Wikidata – Soundtrack-Alben, die unser Server anhand der Titel-ID abfragt; Albumcover lädt dein Browser aus dem Cover Art Archive (archive.org).",
           "Spotify – nur wenn du auf einer Titelseite „Auf Spotify anhören“ wählst: Dann wird der eigene Player von Spotify von Spotify geladen; es gelten die Nutzungsbedingungen und die Datenschutzerklärung von Spotify. Vorher wird nichts von Spotify geladen.",
           "MDBList – für Listen, denen du folgst, ruft unser Server diese öffentliche Liste einmal täglich über ihre Adresse ab; dabei wird nichts über dich übermittelt. Auf der Seite der Liste kannst du ihr nicht mehr folgen; ihre Titel bleiben erhalten.",
