@@ -12,12 +12,13 @@ import { Row } from "@/components/media/Row";
 import { cn } from "@/components/ui/cn";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Link } from "@/i18n/navigation";
-import { capitalize, latinLang } from "@/lib/format";
-import { collectionHref, companyHref, hubHref } from "@/lib/hub-href";
+import { latinLang } from "@/lib/format";
 import { tmdbImage } from "@/lib/images";
 import { personHref, titleHref } from "@/lib/slug";
 import { GenreTile } from "./GenreTile";
+import { usePageView } from "./page-view";
 import { departmentKey } from "./search-helpers";
+import { buttonClass } from "@/components/ui/button-class";
 import type { BestMatch, GroupKey, SearchGroups } from "./search-model";
 
 /** A person's department in words (the person page's), not TMDB's "Acting"; nothing for one TMDB adds later. */
@@ -89,7 +90,47 @@ export function BestMatchBlock({ best, genres }: { best: BestMatch; genres: Reco
       </section>
     );
   }
+  if (best.type === "page") return <BestPage page={best.page} titles={best.titles} heading={heading} />;
   return <BestTitle title={best.title} genres={genres} heading={heading} />;
+}
+
+/**
+ * A page of the catalog as the best match: its picture 16:9, what it is above its name, how many titles, «Open» — then
+ * its titles as a shelf whose heading is the page too (a series' parts in order, a studio's or a genre's best known).
+ */
+function BestPage({ page, titles, heading }: { page: SearchPage; titles: TitleSummary[]; heading: ReactNode }) {
+  const tc = useTranslations("common");
+  const locale = useLocale();
+  const v = usePageView()(page);
+  return (
+    <section aria-labelledby="best-h">
+      {heading}
+      <div className="grid items-center gap-4 md:grid-cols-[minmax(0,28rem)_1fr] md:gap-8">
+        <Link href={v.href} tabIndex={-1} aria-hidden className="group/link group/card block rounded-md focus-visible:outline-none">
+          <Artwork shape="landscape" src={tmdbImage(v.art, "w780")} placeholder="movie" priority className="rounded-md" />
+        </Link>
+        <div className="min-w-0">
+          <p className="text-body-s text-text-3">{v.caption}</p>
+          <p className="mt-1 text-h2 text-text-1 md:text-h1" lang={latinLang(v.name, locale)}>
+            {v.name}
+          </p>
+          {v.size && <p className="mt-2 text-body text-text-2">{v.size}</p>}
+          <Link href={v.href} className={buttonClass("secondary", "md", "mt-4")}>
+            {tc("open")}
+          </Link>
+        </div>
+      </div>
+      {titles.length > 0 && (
+        <div className="-mx-(--gutter) mt-6 md:mt-8">
+          <Row id="search-lead" title={v.name} href={v.href}>
+            {titles.map((x) => (
+              <PosterCard key={x.id} title={x} />
+            ))}
+          </Row>
+        </div>
+      )}
+    </section>
+  );
 }
 
 function BestTitle({ title, genres, heading }: { title: TitleSummary; genres: Record<number, string>; heading: ReactNode }) {
@@ -151,18 +192,8 @@ function BestTitle({ title, genres, heading }: { title: TitleSummary; genres: Re
  */
 export function PageGroup({ pages }: { pages: SearchPage[] }) {
   const t = useTranslations();
-  const locale = useLocale();
-  const section = { movie: t("library.filterMovies"), tv: t("library.filterSeries"), anime: t("common.anime") };
-  const tiles = pages.map((p, i) => {
-    if (p.type === "hub") {
-      const h = p.hub;
-      const name = h.facet === "decade" ? t("hub.decade", { decade: String(Number.parseInt(h.value, 10)) }) : (h.name ?? h.value);
-      return { id: i, href: hubHref(h.section, h.facet, h.value), caption: section[h.section], name: capitalize(name, locale), art: h.backdropPath ?? null };
-    }
-    if (p.type === "collection") return { id: i, href: collectionHref(p), caption: t("search.filmSeries"), name: p.name, art: p.backdropPath };
-    const role = p.roles.length > 1 ? t("company.both") : p.roles[0] === "network" ? t("company.network") : t("company.studio");
-    return { id: i, href: companyHref(p), caption: role, name: p.name, art: p.backdropPath };
-  });
+  const view = usePageView();
+  const tiles = pages.map((p, i) => ({ id: i, ...view(p) }));
   return (
     <div className="-mx-(--gutter)">
       <Row id="search-pages" kind="landscape" title={t("search.pages")}>

@@ -1,6 +1,6 @@
 "use client";
 
-import type { CatalogSearch, PersonSummary, TitleSummary } from "@lumovio/contracts";
+import type { CatalogSearch, PersonSummary, SearchPage, TitleSummary } from "@lumovio/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, History, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -8,6 +8,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useId, useLayoutEffect, 
 import { CardRating } from "@/components/media/CardRating";
 import { useSession } from "@/components/providers/Providers";
 import { recentSearches, useRecentSearches } from "@/components/search/recent-searches";
+import { usePageView } from "@/components/search/page-view";
 import { SearchField } from "@/components/search/SearchField";
 import { departmentKey } from "@/components/search/search-helpers";
 import { DEBOUNCE_MS, groupResults, isEmpty, looksDescriptive, MIN_CHARS, QUERY_MAX, searchUrl } from "@/components/search/search-model";
@@ -23,6 +24,8 @@ import { personHref, titleHref } from "@/lib/slug";
 
 const TITLES = 5;
 const PEOPLE = 2;
+/** Pages of the catalog the query names (a film series, a studio, a genre's page): a few rows, the titles fewer by as many. */
+const PAGES = 3;
 const RECENT = 5;
 
 /** One row of the list: what the arrows step over and Enter opens. */
@@ -30,6 +33,7 @@ type Option =
   | { kind: "recent"; key: string; text: string }
   | { kind: "title"; key: string; title: TitleSummary; best: boolean }
   | { kind: "person"; key: string; person: PersonSummary; best: boolean }
+  | { kind: "page"; key: string; page: SearchPage; best: boolean }
   | { kind: "describe"; key: string; href: string }
   | { kind: "all"; key: string; href: string };
 
@@ -149,14 +153,27 @@ export function HeaderSearchPanel({ onClose }: { onClose: () => void }) {
     if (!typed || !data) return [];
     const describe: Option[] = aiOffered ? [{ kind: "describe", key: "describe", href: `/search?mode=ai&q=${encodeURIComponent(dq)}` }] : [];
     const first = looksDescriptive(dq, data.clear);
-    const g = groupResults(data);
-    const best: Option[] = g.best ? [g.best.type === "title" ? { kind: "title", key: g.best.title.id, title: g.best.title, best: true } : { kind: "person", key: `p:${g.best.person.id}`, person: g.best.person, best: true }] : [];
+    const g = groupResults(data, true);
+    const pageKey = (p: SearchPage) => `g:${JSON.stringify(p)}`;
+    const best: Option[] =
+      g.best?.type === "title"
+        ? [{ kind: "title", key: g.best.title.id, title: g.best.title, best: true }]
+        : g.best?.type === "person"
+          ? [{ kind: "person", key: `p:${g.best.person.id}`, person: g.best.person, best: true }]
+          : g.best?.type === "page"
+            ? [{ kind: "page", key: pageKey(g.best.page), page: g.best.page, best: true }]
+            : [];
+    // The other pages under the best match, before the titles.
+    const pageRows = (data.pages ?? [])
+      .filter((p) => !(g.best?.type === "page" && pageKey(g.best.page) === pageKey(p)))
+      .slice(0, PAGES - (g.best?.type === "page" ? 1 : 0))
+      .map((p): Option => ({ kind: "page", key: pageKey(p), page: p, best: false }));
     const titleRows = data.titles.results
       .filter((x) => !(g.best?.type === "title" && g.best.title.id === x.id))
-      .slice(0, TITLES - (g.best?.type === "title" ? 1 : 0))
+      .slice(0, TITLES - (g.best?.type === "title" ? 1 : 0) - Math.min(2, pageRows.length))
       .map((x): Option => ({ kind: "title", key: x.id, title: x, best: false }));
     const personRows = g.people.slice(0, PEOPLE).map((p): Option => ({ kind: "person", key: `p:${p.id}`, person: p, best: false }));
-    const found = isEmpty(data) ? [] : [...best, ...titleRows, ...personRows, { kind: "all" as const, key: "all", href: all }];
+    const found = isEmpty(data, true) ? [] : [...best, ...pageRows, ...titleRows, ...personRows, { kind: "all" as const, key: "all", href: all }];
     return first ? [...describe, ...found] : [...found, ...describe];
   }, [q, typed, data, recent, aiOffered, dq, all]);
   // A new list starts with nothing chosen.
@@ -164,8 +181,9 @@ export function HeaderSearchPanel({ onClose }: { onClose: () => void }) {
   useEffect(() => setActive(-1), [options]);
 
   const optionId = (i: number) => `${listId}-${i}`;
+  const pageView = usePageView();
   const href = (o: Option) =>
-    o.kind === "title" ? titleHref(o.title) : o.kind === "person" ? personHref(o.person) : o.kind === "recent" ? null : o.href;
+    o.kind === "title" ? titleHref(o.title) : o.kind === "person" ? personHref(o.person) : o.kind === "page" ? pageView(o.page).href : o.kind === "recent" ? null : o.href;
   const choose = (o: Option) => {
     if (o.kind === "recent") {
       setQ(o.text);
@@ -273,6 +291,23 @@ export function HeaderSearchPanel({ onClose }: { onClose: () => void }) {
           <span className="min-w-0">
             <span className={cn("block truncate font-semibold text-text-1", o.best ? "text-title" : "text-body")}>{p.name}</span>
             {dept && <span className="block truncate text-body-s text-text-2">{tr(dept as "person.dept0")}</span>}
+          </span>
+        </>
+      );
+    }
+    if (o.kind === "page") {
+      // A film series, a studio, a genre's page: a small 16:9 picture, its name, and what it is.
+      const v = pageView(o.page);
+      return (
+        <>
+          <span aria-hidden className={cn("shrink-0 overflow-hidden rounded-xs bg-surface-3", o.best ? "h-14 w-25" : "h-10 w-18")}>
+            {v.art && <img src={tmdbImage(v.art, "w300") ?? undefined} alt="" className="size-full object-cover" loading="lazy" />}
+          </span>
+          <span className="min-w-0">
+            <span className={cn("block truncate font-semibold text-text-1", o.best ? "text-title" : "text-body")} lang={latinLang(v.name, locale)}>
+              {v.name}
+            </span>
+            <span className="block truncate text-body-s text-text-2">{[v.caption, v.size].filter(Boolean).join(" · ")}</span>
           </span>
         </>
       );

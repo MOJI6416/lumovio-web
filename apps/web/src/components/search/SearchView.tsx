@@ -142,7 +142,12 @@ export function SearchView({
   });
 
   const data = lead.data;
-  const groups = useMemo(() => (data ? groupResults(data) : null), [data]);
+  const groups = useMemo(() => (data ? groupResults(data, true) : null), [data]);
+  // The other pages the query names; the one that leads isn't repeated.
+  const otherPages = useMemo(() => {
+    const lead = groups?.best?.type === "page" ? JSON.stringify(groups.best.page) : null;
+    return (data?.pages ?? []).filter((p) => JSON.stringify(p) !== lead);
+  }, [data, groups]);
   const empty = Boolean(data && isEmpty(data, true) && !lead.isPlaceholderData);
   const counts = data?.counts;
   const typedPages = typed.data?.pages ?? [];
@@ -387,7 +392,7 @@ export function SearchView({
                 </div>
               )}
               {groups.best && <BestMatchBlock best={groups.best} genres={genres} />}
-              {data?.pages && data.pages.length > 0 && <PageGroup pages={data.pages} />}
+              {otherPages.length > 0 && <PageGroup pages={otherPages} />}
               <ResultGroups groups={groups} more={more} onScope={openScope} scopeHref={scopeHref} />
             </>
           )}

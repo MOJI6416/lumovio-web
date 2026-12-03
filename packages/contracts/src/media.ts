@@ -623,6 +623,8 @@ export interface CatalogSearch {
   people: PersonSummary[];
   /** Pages the query names (page 1 without `kind`, never for a profile with an age limit), the best first. */
   pages?: SearchPage[];
+  /** The best match is one of those pages (named as well as the best title, and as well known): it leads with its titles. */
+  lead?: { page: SearchPage; titles: TitleSummary[] };
   /** Page 1 of an adult's search without `kind`: how many films and how many series TMDB finds (the type chips). */
   counts?: { movie: number; tv: number };
   /** A profile with an age limit: results of the pages read were left out for it. */

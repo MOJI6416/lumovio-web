@@ -30,6 +30,25 @@ const answer = (titles: TitleSummary[], people: PersonSummary[] = [], extra: Par
 });
 
 describe("groupResults", () => {
+  it("a page the answer leads with is the best match on the search page only, with its titles; the titles stay in their groups", () => {
+    const lead = { page: { type: "collection" as const, code: "rgp4y63t", name: "Гарри Поттер", parts: 8, backdropPath: null }, titles: [title(5, "movie"), title(6, "movie")] };
+    const r = answer([title(1, "tv"), title(5, "movie")], [], { clear: true, lead });
+    const page = groupResults(r, true);
+    expect(page.best).toEqual({ type: "page", page: lead.page, titles: lead.titles });
+    expect(page.tv.map((x) => x.id)).toEqual(["tv:1"]);
+    expect(page.movie.map((x) => x.id)).toEqual(["movie:5"]);
+    // The header's list and the TV keep a title as the best match.
+    expect(groupResults(r).best).toEqual({ type: "title", title: title(1, "tv") });
+    // A name read as a person's still puts the person first.
+    expect(groupResults({ ...r, people: [person(9)], peopleFirst: true }, true).best).toEqual({ type: "person", person: person(9) });
+  });
+
+  it("an answer of pages alone isn't empty on the search page", () => {
+    const r = answer([], [], { pages: [{ type: "company", code: "abcdefgh", name: "Pixar", roles: ["production"], backdropPath: null }] });
+    expect(isEmpty(r, true)).toBe(false);
+    expect(isEmpty(r)).toBe(true);
+  });
+
   it("a title named like the query is the best match, not repeated in its group; films and series in their order", () => {
     const g = groupResults(answer([title(1, "movie"), title(2, "tv"), title(3, "movie")], [person(9)], { clear: true, peopleFirst: false }));
     expect(g.best).toEqual({ type: "title", title: title(1, "movie") });

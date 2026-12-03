@@ -1,4 +1,4 @@
-import type { CatalogRow, CatalogSearch, Genre, PersonSummary, TitleSummary } from "@lumovio/contracts";
+import type { CatalogRow, CatalogSearch, Genre, PersonSummary, SearchPage, TitleSummary } from "@lumovio/contracts";
 import { capitalize } from "@/lib/format";
 
 /*
@@ -19,8 +19,11 @@ export type SearchKind = "movie" | "tv";
 export const searchUrl = (q: string, page = 1, kind?: SearchKind) =>
   `/api/catalog/search?q=${encodeURIComponent(q)}${page > 1 ? `&page=${page}` : ""}${kind ? `&kind=${kind}` : ""}`;
 
-/** The answer's best match: the person when the query reads as a name, else the first title when the query names it. */
-export type BestMatch = { type: "title"; title: TitleSummary } | { type: "person"; person: PersonSummary };
+/**
+ * The answer's best match: the person when the query reads as a name, a page of the catalog when the answer says it
+ * leads (a film series, a studio, a genre's page, with its titles), else the first title when the query names it.
+ */
+export type BestMatch = { type: "title"; title: TitleSummary } | { type: "person"; person: PersonSummary } | { type: "page"; page: SearchPage; titles: TitleSummary[] };
 export type GroupKey = "movie" | "tv" | "people";
 
 export interface SearchGroups {
@@ -38,14 +41,16 @@ export interface SearchGroups {
  * otherwise there is none. The best match isn't repeated in its group. Films and series follow in the order of their
  * first result; people come first for a name, last otherwise.
  */
-export function groupResults(r: Pick<CatalogSearch, "titles" | "people" | "peopleFirst" | "clear">): SearchGroups {
+export function groupResults(r: Pick<CatalogSearch, "titles" | "people" | "peopleFirst" | "clear" | "lead">, withPages = false): SearchGroups {
   const titles = r.titles.results;
   const personFirst = r.peopleFirst === true && r.people.length > 0;
   const best: BestMatch | null = personFirst
     ? { type: "person", person: r.people[0]! }
-    : titles[0] && r.clear !== false
-      ? { type: "title", title: titles[0] }
-      : null;
+    : withPages && r.lead
+      ? { type: "page", page: r.lead.page, titles: r.lead.titles }
+      : titles[0] && r.clear !== false
+        ? { type: "title", title: titles[0] }
+        : null;
   const rest = best?.type === "title" ? titles.slice(1) : titles;
   const people = best?.type === "person" ? r.people.slice(1) : r.people;
   const movie = rest.filter((t) => t.kind === "movie");

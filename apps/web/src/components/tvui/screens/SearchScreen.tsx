@@ -233,7 +233,7 @@ export function SearchScreen({
   } else if (groups) {
     body = (
       <>
-        {groups.best && <TvBestMatch best={groups.best} heading={t("bestMatch")} />}
+        {groups.best && groups.best.type !== "page" && <TvBestMatch best={groups.best} heading={t("bestMatch")} />}
         {groups.order.map((k) =>
           k === "people" ? (
             <TvShelfFrame key={k} id="people" title={label(k)}>
@@ -293,7 +293,7 @@ export function SearchScreen({
 }
 
 /** The best match on a TV: a wide card (the poster without a backdrop, or the person's photo) with its name and facts beside it. */
-function TvBestMatch({ best, heading }: { best: NonNullable<ReturnType<typeof groupResults>["best"]>; heading: string }) {
+function TvBestMatch({ best, heading }: { best: Exclude<NonNullable<ReturnType<typeof groupResults>["best"]>, { type: "page" }>; heading: string }) {
   const tc = useTranslations("common");
   const tr = useTranslations();
   return (
