@@ -83,7 +83,7 @@ export const DOCS_TR: Record<LegalDoc, () => ReactNode> = {
           "TheIntroDB, IntroDB ve AniSkip – bölümlerin jenerik, özet ve kapanış jeneriği süreleri; sunucumuz bunları dizi ve bölüm numarasına göre arka planda kopyalar (IntroDB’den günlük açık veri dosyası); sizinle ilgili hiçbir şey gönderilmez.",
           "MDBList, OMDb, Wikidata, TVmaze ve AniList – içerikler için puanlar ve çapraz bağlantılar ile bölüm yayın saatleri (TVmaze); sunucumuz yalnızca içerik kimliğiyle sorar, kişisel veri göndermez.",
           "fanart.tv – logolar ve arka planlar: sunucumuz içerik kimliğiyle sorar; ardından tarayıcınız görselleri TMDB’de olduğu gibi fanart.tv’nin CDN’inden yükler.",
-          "TVmaze – TMDB’de olmayan bölüm görselleri: tarayıcınız bunları TMDB’de olduğu gibi TVmaze’in CDN’inden yükler.",
+          "TVmaze – TMDB’de olmayan bölüm görselleri ve dizi afişleri: tarayıcınız bunları TMDB’de olduğu gibi TVmaze’in CDN’inden yükler.",
           "MusicBrainz ve Wikidata – sunucumuzun içerik kimliğiyle sorduğu film müziği albümleri; albüm kapaklarını tarayıcınız Cover Art Archive’dan (archive.org) yükler.",
           "Spotify – yalnızca bir içerik sayfasında “Spotify’da dinle” düğmesine basarsanız: o zaman Spotify’ın kendi oynatıcısı Spotify’ın koşulları ve gizlilik politikası çerçevesinde Spotify’dan yüklenir. Bundan önce Spotify’dan hiçbir şey yüklenmez.",
           "MDBList – takip ettiğiniz listeler için sunucumuz bu herkese açık listeyi günde bir kez adresinden alır; sizinle ilgili hiçbir şey gönderilmez. Takibi listenin sayfasından bırakabilirsiniz; içerikleri kalır.",
