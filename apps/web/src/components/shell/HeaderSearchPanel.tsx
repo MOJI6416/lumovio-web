@@ -159,7 +159,7 @@ export function HeaderSearchPanel({ onClose }: { onClose: () => void }) {
       g.best?.type === "title"
         ? [{ kind: "title", key: g.best.title.id, title: g.best.title, best: true }]
         : g.best?.type === "person"
-          ? [{ kind: "person", key: `p:${g.best.person.id}`, person: g.best.person, best: true }]
+          ? [{ kind: "person", key: `p:${g.best.person.code ?? g.best.person.id}`, person: g.best.person, best: true }]
           : g.best?.type === "page"
             ? [{ kind: "page", key: pageKey(g.best.page), page: g.best.page, best: true }]
             : [];
@@ -172,7 +172,7 @@ export function HeaderSearchPanel({ onClose }: { onClose: () => void }) {
       .filter((x) => !(g.best?.type === "title" && g.best.title.id === x.id))
       .slice(0, TITLES - (g.best?.type === "title" ? 1 : 0) - Math.min(2, pageRows.length))
       .map((x): Option => ({ kind: "title", key: x.id, title: x, best: false }));
-    const personRows = g.people.slice(0, PEOPLE).map((p): Option => ({ kind: "person", key: `p:${p.id}`, person: p, best: false }));
+    const personRows = g.people.slice(0, PEOPLE).map((p): Option => ({ kind: "person", key: `p:${p.code ?? p.id}`, person: p, best: false }));
     const found = isEmpty(data, true) ? [] : [...best, ...pageRows, ...titleRows, ...personRows, { kind: "all" as const, key: "all", href: all }];
     return first ? [...describe, ...found] : [...found, ...describe];
   }, [q, typed, data, recent, aiOffered, dq, all]);

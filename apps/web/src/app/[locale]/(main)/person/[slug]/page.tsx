@@ -226,14 +226,14 @@ export default async function PersonPage({ params }: { params: Params }) {
               {p.seenIn.total > p.seenIn.titles.length && <span>{t("personPage.seenMore", { count: p.seenIn.total - p.seenIn.titles.length })}</span>}
             </p>
           )}
-          {!bio && <PersonMuteSlot id={p.id} name={p.name} />}
+          {!bio && p.id > 0 && <PersonMuteSlot id={p.id} name={p.name} />}
         </div>
         {bio && (
           <div className="col-span-2 mt-4 min-w-0 md:col-span-1 md:col-start-2">
             <Bio text={bio} />
             {/* A source that asks to be named beside its text (Wikipedia). */}
             {p.biographyCredit && <TextCredit credit={p.biographyCredit} className="mt-1 md:mt-2" />}
-            <PersonMuteSlot id={p.id} name={p.name} />
+            {p.id > 0 && <PersonMuteSlot id={p.id} name={p.name} />}
           </div>
         )}
         {(p.pending || commons) && (

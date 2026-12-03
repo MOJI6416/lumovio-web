@@ -1,4 +1,4 @@
-import type { MoreBy, TitleDetails } from "@lumovio/contracts";
+import type { MoreBy, TitleDetails, TitleV2 } from "@lumovio/contracts";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -6,6 +6,7 @@ import { cache } from "react";
 import { ServiceUnavailable } from "@/components/shell/ServiceUnavailable";
 import { collectionName, notOutYet, titleCore, utcToday } from "@/components/title/core";
 import { MaturityBlocked } from "@/components/title/MaturityBlocked";
+import { OwnTitle } from "@/components/title/OwnTitle";
 import { OpenedSignal } from "@/components/title/OpenedSignal";
 import { Availability, PeopleRows, RatingsSection, RelatedShelves, SeasonBrowser, Soundtrack, VideoShelf } from "@/components/title/parts";
 import { SectionArrival } from "@/components/title/SectionArrival";
@@ -24,6 +25,7 @@ import { canonicalLocale, localizedPath, ogBase, seoAlternatesIn } from "@/lib/s
 import { getMeState, serverApi } from "@/lib/server-api";
 import { parseCodeSlug } from "@/lib/address-read";
 import { titleHref } from "@/lib/slug";
+import { codeTitleHref } from "@/lib/v2-cards";
 
 type Params = Promise<{ locale: string; ref: string }>;
 
@@ -61,11 +63,41 @@ const load = cache(async (ref: string): Promise<TitleDetails | "blocked" | "unav
   }
 });
 
+/**
+ * A title the catalog knows from its own sources only (no TMDB's key): the code route's page, or null. Read only when
+ * the older route has no such title.
+ */
+const loadOwn = cache(async (ref: string): Promise<TitleV2 | null> => {
+  const code = parseCodeSlug(ref);
+  if (!code) return null;
+  try {
+    return await serverApi<TitleV2>(`/api/v2/title/${code}`);
+  } catch (e) {
+    if (e instanceof ApiRequestError && (e.status === 404 || e.status === 400)) return null;
+    throw e;
+  }
+});
+
+/** Such a title's page is worth an index with a picture and something to read (an overview, or IMDb's 1,000 votes). */
+const ownIndexed = (o: TitleV2) => Boolean((o.posterPath || o.backdropPath) && (o.overview || (o.scores.imdb?.votes ?? 0) >= 1000));
+const ownPath = (o: TitleV2, l: string) => codeTitleHref(o.id, o.localTitles[l] ?? o.title);
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, ref } = await params;
   // Metadata only: a page that fails to load says so itself.
   const d = await optional(load(ref), null);
-  if (!d) return {};
+  if (!d) {
+    const o = await optional(loadOwn(ref), null);
+    if (!o) return {};
+    const title = o.year ? `${o.title} (${o.year})` : o.title;
+    return {
+      title,
+      description: o.overview ?? undefined,
+      alternates: seoAlternatesIn(locale, (l) => ownPath(o, l)),
+      openGraph: { ...ogBase(locale, ownPath(o, canonicalLocale(locale))), title, images: [OG_IMAGE] },
+      ...(ownIndexed(o) ? {} : { robots: { index: false, follow: true } }),
+    };
+  }
   // A title closed to this profile isn't named in the tab either.
   // A guest is closed out only of what is marked for adults: its words.
   if (d === "blocked") return { title: (await getMeState()) === null ? (await getTranslations("titlePage"))("blockedGuestTitle") : (await getTranslations("title"))("maturityBlocked"), robots: { index: false } };
@@ -114,7 +146,14 @@ export default async function TitlePage({ params, searchParams }: { params: Para
     }
     throw e;
   }
-  if (d === null) notFound();
+  if (d === null) {
+    // A title of the own sources only: its own page, at its address in the page's language.
+    const o = await loadOwn(ref);
+    if (!o) notFound();
+    const path = ownPath(o, locale);
+    if (`/title/${safeDecode(ref)}` !== path) permanentRedirect(encodeURI(localizedPath(locale, path)));
+    return <OwnTitle t={o} />;
+  }
   if (d === "blocked") return <MaturityBlocked from={`/title/${ref}`} />;
   if (d === "unavailable") return <TitleUnavailable />;
   // "More by …" (the director's or creator's other titles), from a cache.

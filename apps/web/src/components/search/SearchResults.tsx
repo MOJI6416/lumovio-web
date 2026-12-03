@@ -240,7 +240,7 @@ export function ResultGroups({
           <div key={k} className="-mx-(--gutter)">
             <Row id="search-people" kind="person" title={title(k)}>
               {groups.people.map((p) => (
-                <PersonCard key={p.id} person={p} subtitle={dept(p)} />
+                <PersonCard key={p.code ?? p.id} person={p} subtitle={dept(p)} />
               ))}
             </Row>
           </div>
@@ -283,7 +283,7 @@ export function PeopleGrid({ people }: { people: PersonSummary[] }) {
   return (
     <div className={PEOPLE_GRID}>
       {people.map((p) => (
-        <PersonCard key={p.id} person={p} subtitle={dept(p)} />
+        <PersonCard key={p.code ?? p.id} person={p} subtitle={dept(p)} />
       ))}
     </div>
   );
