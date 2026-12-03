@@ -56,6 +56,12 @@
     "shownOf": "Showing {shown} of {total}",
     "description": "Films, series and anime: a catalog with ratings, your lists and history on your phone, computer and TV, and playback from your own Jellyfin, Plex or TorrServer. Free."
   },
+  "seo": {
+    "kind": "{kind, select, movie {Movie} tv {TV Series} animeMovie {Anime Film} animeTv {Anime Series} other {Movie}}",
+    "directors": "Directed by {names}",
+    "cast": "Starring {names}",
+    "creators": "{many, select, yes {Created by} other {Created by}} {names}"
+  },
   "nav": {
     "home": "Home",
     "movies": "Movies",

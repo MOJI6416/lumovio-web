@@ -11,7 +11,7 @@ import { tmdbImage } from "@/lib/images";
 import { breadcrumbJsonLd, companyJsonLd } from "@/lib/json-ld";
 import { ApiRequestError } from "@/lib/api";
 import { optional } from "@/lib/optional";
-import { canonicalLocale, localizedPath, pageSeo } from "@/lib/seo";
+import { canonicalLocale, localizedPath, ogBase, pageSeo } from "@/lib/seo";
 import { serverApi } from "@/lib/server-api";
 import { titleHref } from "@/lib/slug";
 
@@ -40,6 +40,22 @@ const firstPage = cache(async (code: string, kind: MediaKind) =>
   optional(serverApi<Paged<TitleSummary>>(`/api/catalog/discover?kind=${kind}&sort=popularity&company=${code}&page=1`), null),
 );
 
+/** The kind it has more of first: a network's series, a studio's films. */
+async function firstPages(c: CompanyPage) {
+  const [movies, series] = await Promise.all([firstPage(c.code, "movie"), firstPage(c.code, "tv")]);
+  return (
+    [
+      { kind: "movie" as const, page: movies, n: c.titles.movie },
+      { kind: "tv" as const, page: series, n: c.titles.tv },
+    ] as const
+  )
+    .filter((g) => g.page && g.page.results.length > 0)
+    .sort((a, b) => b.n - a.n);
+}
+
+/** Its name on its page: its own in the page's language where it has one («Мосфильм»). */
+const shownName = (c: CompanyPage) => c.localName ?? c.name;
+
 async function factsOf(c: CompanyPage, locale: string) {
   const t = await getTranslations("company");
   const role = c.roles.length > 1 ? t("both") : c.roles[0] === "network" ? t("network") : t("studio");
@@ -53,10 +69,19 @@ export async function generateMetadata({ params }: { params: Params }) {
   const t = await getTranslations("hub");
   const films = c.titles.movie > 0 ? t("count", { section: "movie", count: c.titles.movie }) : null;
   const series = c.titles.tv > 0 ? t("count", { section: "tv", count: c.titles.tv }) : null;
+  const facts = [await factsOf(c, locale), films, series].filter(Boolean).join(" · ");
+  // Its best-known titles by name, as a trait page's description has them; a link preview shows the first one's frame.
+  const best = (await firstPages(c)).flatMap((g) => g.page!.results.slice(0, 3));
+  const examples = best
+    .slice(0, 3)
+    .map((x) => `«${x.title}»`)
+    .join(", ");
+  const frame = tmdbImage(best.find((x) => x.backdropPath)?.backdropPath, "w1280");
   return {
-    title: c.name,
-    description: [await factsOf(c, locale), films, series].filter(Boolean).join(" · "),
+    title: shownName(c),
+    description: examples ? t("description", { titles: facts, examples }) : facts,
     ...pageSeo(locale, companyHref(c)),
+    openGraph: { ...ogBase(locale, companyHref(c)), ...(frame ? { images: [{ url: frame, width: 1280, height: 720 }] } : {}) },
     // Too few notable titles to be worth an index: open, but not for a search engine.
     ...(c.index ? {} : { robots: { index: false, follow: true } }),
   };
@@ -72,20 +97,19 @@ export default async function CompanyRoute({ params }: { params: Params }) {
   // The address goes out encoded: a name in Cyrillic can't stand in a Location header as it is.
   if (decodeURIComponent(ref) !== own.slice("/company/".length)) permanentRedirect(encodeURI(localizedPath(locale, own)));
   const t = await getTranslations("company");
-  const [movies, series] = await Promise.all([firstPage(c.code, "movie"), firstPage(c.code, "tv")]);
-  // The kind it has more of first: a network's series, a studio's films.
-  const grids = (
-    [
-      { kind: "movie" as const, title: t("films"), page: movies, n: c.titles.movie },
-      { kind: "tv" as const, title: t("series"), page: series, n: c.titles.tv },
-    ] as const
-  )
-    .filter((g) => g.page && g.page.results.length > 0)
-    .sort((a, b) => b.n - a.n);
+  const grids = (await firstPages(c)).map((g) => ({ ...g, title: g.kind === "movie" ? t("films") : t("series") }));
   const logo = c.logoPath ? tmdbImage(c.logoPath, "w300") : null;
-  const canonical = localizedPath(canonicalLocale(locale), own);
-  const items = grids.flatMap((g) => g.page!.results.slice(0, 20)).map((x) => ({ name: x.title, path: localizedPath(canonicalLocale(locale), titleHref(x)) }));
-  const ld = [companyJsonLd({ name: c.name, logo }, canonical, items), breadcrumbJsonLd([{ name: "Lumovio", path: localizedPath(canonicalLocale(locale), "/") }, { name: c.name, path: canonical }])];
+  const lang = canonicalLocale(locale);
+  const canonical = localizedPath(lang, own);
+  const items = grids.flatMap((g) => g.page!.results.slice(0, 20)).map((x) => ({ name: x.title, path: localizedPath(lang, titleHref(x)) }));
+  const parentPath = c.parent?.page ? localizedPath(lang, companyHref(c.parent)) : null;
+  const ld = [
+    companyJsonLd(c, logo, canonical, parentPath, items),
+    breadcrumbJsonLd([
+      { name: "Lumovio", path: localizedPath(lang, "/") },
+      { name: shownName(c), path: canonical },
+    ]),
+  ];
   return (
     <div className="page-x mx-auto max-w-media">
       <div className="flex flex-col gap-3 pt-6 pb-8 sm:pt-8">
@@ -95,7 +119,7 @@ export default async function CompanyRoute({ params }: { params: Params }) {
             <img src={logo} alt="" className="h-8 w-auto max-w-60 object-contain object-left md:h-10" loading="eager" decoding="async" />
           </span>
         )}
-        <h1 className="text-balance text-h1 text-text-1">{c.name}</h1>
+        <h1 className="text-balance text-h1 text-text-1">{shownName(c)}</h1>
         <p className="text-body text-text-2">{await factsOf(c, locale)}</p>
       </div>
       {grids.length === 0 ? (

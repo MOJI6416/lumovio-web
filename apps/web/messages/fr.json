@@ -56,6 +56,12 @@
     "shownOf": "{shown} affichés sur {total}",
     "description": "Films, séries et animes : un catalogue avec les notes, vos listes et votre historique sur téléphone, ordinateur et TV, et la lecture depuis votre propre Jellyfin, Plex ou TorrServer. Gratuit."
   },
+  "seo": {
+    "kind": "{kind, select, movie {film} tv {série} animeMovie {film d’anime} animeTv {série d’anime} other {film}}",
+    "directors": "Réalisation : {names}",
+    "cast": "Avec {names}",
+    "creators": "{many, select, yes {Création} other {Création}} : {names}"
+  },
   "nav": {
     "home": "Accueil",
     "movies": "Films",

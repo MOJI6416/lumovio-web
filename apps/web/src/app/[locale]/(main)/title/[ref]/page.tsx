@@ -21,7 +21,9 @@ import { OG_IMAGE } from "@/lib/brand";
 import { tmdbImage } from "@/lib/images";
 import { meFailure } from "@/lib/me-state";
 import { optional } from "@/lib/optional";
-import { titleJsonLd } from "@/lib/json-ld";
+import { breadcrumbJsonLd, ownTitleJsonLd, titleJsonLd } from "@/lib/json-ld";
+import { sectionHref, titleSection } from "@/lib/hub-href";
+import { seoDescription, seoTitle, type TitleFactsForSeo } from "@/lib/title-seo";
 import { canonicalLocale, localizedPath, ogBase, seoAlternatesIn } from "@/lib/seo";
 import { getMeState, serverApi } from "@/lib/server-api";
 import { parseCodeSlug } from "@/lib/address-read";
@@ -79,9 +81,55 @@ const loadOwn = cache(async (ref: string): Promise<TitleV2 | null> => {
   }
 });
 
-/** Such a title's page is worth an index with a picture and something to read (an overview, or IMDb's 1,000 votes). */
-const ownIndexed = (o: TitleV2) => Boolean((o.posterPath || o.backdropPath) && (o.overview || (o.scores.imdb?.votes ?? 0) >= 1000));
+/** Such a title's page is worth an index with a picture and an overview (as the sitemap lists it). */
+const ownIndexed = (o: TitleV2) => Boolean((o.posterPath || o.backdropPath) && o.overview);
 const ownPath = (o: TitleV2, l: string) => codeTitleHref(o.id, o.localTitles[l] ?? o.title);
+
+/** What a search result says of a title (lib/title-seo.ts), from either answer. */
+const factsOf = (d: TitleDetails): TitleFactsForSeo => ({
+  name: d.title,
+  year: d.year,
+  kind: d.kind,
+  isAnime: d.isAnime,
+  genres: d.genres.map((g) => g.name),
+  countries: d.countries,
+  directors: d.crew.filter((c) => c.job === "Director").map((c) => c.name),
+  creators: d.creators.map((c) => c.name),
+  cast: d.cast.map((c) => c.name),
+  awards: d.awards,
+  basedOn: d.basedOn,
+  overview: d.overview,
+});
+const ownFactsOf = (o: TitleV2): TitleFactsForSeo => ({
+  name: o.title,
+  year: o.year,
+  kind: o.kind,
+  isAnime: o.isAnime,
+  genres: o.genreNames.map((g) => g.name),
+  countries: o.countries,
+  directors: o.crew.filter((c) => c.job === "Director").map((c) => c.name),
+  creators: o.creators.map((c) => c.name),
+  cast: o.cast.map((c) => c.name),
+  overview: o.overview,
+});
+
+/** The trail a title's page is on: the home, its section (films, series, anime), the title. */
+async function trailOf(t: { kind: TitleDetails["kind"]; isAnime: boolean; title: string }, locale: string, path: string) {
+  const tb = await getTranslations("browse");
+  const section = titleSection(t);
+  const own = canonicalLocale(locale);
+  return breadcrumbJsonLd([
+    { name: "Lumovio", path: localizedPath(own, "/") },
+    { name: section === "anime" ? tb("titleAnime") : section === "tv" ? tb("titleSeries") : tb("titleMovies"), path: localizedPath(own, sectionHref(section)) },
+    { name: t.title, path },
+  ]);
+}
+
+/** JSON-LD in a page: `<` written as its escape, so no text closes the script. */
+const ldScript = (ld: unknown) => (
+  // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data
+  <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+);
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, ref } = await params;
@@ -90,10 +138,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!d) {
     const o = await optional(loadOwn(ref), null);
     if (!o) return {};
-    const title = o.year ? `${o.title} (${o.year})` : o.title;
+    const title = await seoTitle(ownFactsOf(o));
     return {
       title,
-      description: o.overview ?? undefined,
+      description: await seoDescription(ownFactsOf(o), locale),
       alternates: seoAlternatesIn(locale, (l) => ownPath(o, l)),
       openGraph: { ...ogBase(locale, ownPath(o, canonicalLocale(locale))), title, images: [OG_IMAGE] },
       ...(ownIndexed(o) ? {} : { robots: { index: false, follow: true } }),
@@ -105,20 +153,21 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (d === "unavailable") return { title: (await getTranslations("titlePage"))("unavailableTitle"), robots: { index: false } };
   // A link preview is landscape: the backdrop, else the brand image — a poster would be cropped to a strip.
   const image = tmdbImage(d.backdropPath, "w1280");
-  const title = d.year ? `${d.title} (${d.year})` : d.title;
+  const title = await seoTitle(factsOf(d));
+  const description = await seoDescription(factsOf(d), locale);
   // The canonical address carries the name in the page's language, as every link to it does; another slug redirects.
   const own = canonicalLocale(locale);
   const path = titlePath(d, locale, own);
   return {
     title,
-    description: d.overview ?? undefined,
+    description,
     alternates: seoAlternatesIn(locale, (l) => titlePath(d, locale, l)),
     // A title of the own sources only (no TMDB's key) is worth an index with a picture and an overview.
     ...(d.tmdbId === 0 && !((d.posterPath || d.backdropPath) && d.overview) ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       ...ogBase(locale, path),
       title,
-      description: d.overview ?? undefined,
+      description,
       type: d.kind === "movie" ? "video.movie" : "video.tv_show",
       images: [image ? { url: image, width: 1280, height: 720 } : OG_IMAGE],
     },
@@ -155,7 +204,14 @@ export default async function TitlePage({ params, searchParams }: { params: Para
     if (!o) notFound();
     const path = ownPath(o, locale);
     if (`/title/${safeDecode(ref)}` !== path) permanentRedirect(encodeURI(localizedPath(locale, path)));
-    return <OwnTitle t={o} />;
+    const own = canonicalLocale(locale);
+    const canonicalPath = localizedPath(own, ownPath(o, own));
+    return (
+      <>
+        {ldScript([ownTitleJsonLd(o, canonicalPath, own), await trailOf(o, locale, canonicalPath)])}
+        <OwnTitle t={o} />
+      </>
+    );
   }
   if (d === "blocked") return <MaturityBlocked from={`/title/${ref}`} />;
   if (d === "unavailable") return <TitleUnavailable />;
@@ -170,13 +226,13 @@ export default async function TitlePage({ params, searchParams }: { params: Para
     permanentRedirect(`${encodeURI(localizedPath(locale, canonical))}${q ? `?${q}` : ""}`);
   }
 
-  const jsonLd = titleJsonLd(d, localizedPath(canonicalLocale(locale), canonical));
+  const canonicalPath = localizedPath(canonicalLocale(locale), canonical);
+  const jsonLd = [titleJsonLd(d, canonicalPath, canonicalLocale(locale)), await trailOf(d, locale, canonicalPath)];
   const core = titleCore(d, locale.slice(0, 2));
 
   return (
     <article>
-      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      {ldScript(jsonLd)}
       <TitleHero details={d} core={core} />
       <OpenedSignal titleId={d.id} />
       {/* The catalog is loading the title's details: the page asks again and shows them as they come. */}

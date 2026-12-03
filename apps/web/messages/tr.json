@@ -56,6 +56,12 @@
     "shownOf": "Gösterilen: {shown}/{total}",
     "description": "Filmler, diziler ve animeler: puanlı bir katalog, telefonda, bilgisayarda ve TV’de listeleriniz ve geçmişiniz, oynatma da kendi Jellyfin, Plex veya TorrServer’ınızdan. Ücretsiz."
   },
+  "seo": {
+    "kind": "{kind, select, movie {film} tv {dizi} animeMovie {anime filmi} animeTv {anime dizisi} other {film}}",
+    "directors": "Yönetmen: {names}",
+    "cast": "Oyuncular: {names}",
+    "creators": "{many, select, yes {Yaratıcılar} other {Yaratıcı}}: {names}"
+  },
   "nav": {
     "home": "Ana sayfa",
     "movies": "Filmler",

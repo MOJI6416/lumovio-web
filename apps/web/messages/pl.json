@@ -56,6 +56,12 @@
     "shownOf": "Pokazano {shown} z {total}",
     "description": "Filmy, seriale i anime: katalog z ocenami, twoje listy i historia na telefonie, komputerze i telewizorze, a odtwarzanie z twojego własnego Jellyfin, Plex lub TorrServer. Za darmo."
   },
+  "seo": {
+    "kind": "{kind, select, movie {film} tv {serial} animeMovie {film anime} animeTv {serial anime} other {film}}",
+    "directors": "Reżyseria: {names}",
+    "cast": "Obsada: {names}",
+    "creators": "{many, select, yes {Twórcy} other {Twórca}}: {names}"
+  },
   "nav": {
     "home": "Strona główna",
     "movies": "Filmy",

@@ -56,6 +56,12 @@
     "shownOf": "Mostrati {shown} di {total}",
     "description": "Film, serie e anime: un catalogo con i voti, le tue liste e la tua cronologia su telefono, computer e TV, e la riproduzione dal tuo Jellyfin, Plex o TorrServer. Gratis."
   },
+  "seo": {
+    "kind": "{kind, select, movie {film} tv {serie TV} animeMovie {film anime} animeTv {serie anime} other {film}}",
+    "directors": "Regia di {names}",
+    "cast": "Con {names}",
+    "creators": "{many, select, yes {Creata da} other {Creata da}} {names}"
+  },
   "nav": {
     "home": "Home",
     "movies": "Film",

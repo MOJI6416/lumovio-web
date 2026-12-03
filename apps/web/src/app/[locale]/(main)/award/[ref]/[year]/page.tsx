@@ -11,6 +11,7 @@ import { Link } from "@/components/ui/Link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { awardHref } from "@/lib/hub-href";
 import { breadcrumbJsonLd, collectionPageJsonLd } from "@/lib/json-ld";
+import { tmdbImage } from "@/lib/images";
 import { canonicalLocale, localizedPath, ogBase, seoAlternatesAmong } from "@/lib/seo";
 import { personHref, titleHref } from "@/lib/slug";
 
@@ -34,11 +35,13 @@ export async function generateMetadata({ params }: { params: Params }) {
   const title = t("ceremony", { award: c.name, year: c.year });
   const facts = [t("categories", { count: c.categories.length }), t("nominations", { count: c.nominations })].join(" · ");
   const winners = c.winners.slice(0, 3).map((x) => x.title);
+  // A link preview shows a frame of the first winner.
+  const frame = tmdbImage(c.winners.find((x) => x.backdropPath)?.backdropPath, "w1280");
   return {
     title,
     description: [facts, winners.length ? `${t("winners")}: ${winners.join(", ")}` : null].filter(Boolean).join(". ").slice(0, 200),
     alternates: seoAlternatesAmong(locale, pathIn, c.languages),
-    openGraph: ogBase(locale, pathIn(canonicalLocale(locale))),
+    openGraph: { ...ogBase(locale, pathIn(canonicalLocale(locale))), ...(frame ? { images: [{ url: frame, width: 1280, height: 720 }] } : {}) },
     // Fewer than five nominations, or no name of the award in the page's language: open, but not for the index.
     ...(c.index ? {} : { robots: { index: false, follow: true } }),
   };

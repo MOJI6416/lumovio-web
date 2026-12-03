@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Link } from "@/i18n/navigation";
 import { awardHref, sectionHref } from "@/lib/hub-href";
 import { breadcrumbJsonLd, collectionPageJsonLd } from "@/lib/json-ld";
+import { tmdbImage } from "@/lib/images";
 import { canonicalLocale, localizedPath, ogBase, seoAlternatesAmong } from "@/lib/seo";
 import { titleHref } from "@/lib/slug";
 
@@ -23,11 +24,13 @@ export async function generateMetadata({ params }: { params: Params }) {
   const years = a.ceremonies.map((c) => c.year);
   const facts = [t("ceremonies", { count: years.length }), years.length > 1 ? `${Math.min(...years)}–${Math.max(...years)}` : String(years[0])];
   const winners = a.latest?.decided ? a.latest.titles.slice(0, 3).map((x) => x.title) : [];
+  // A link preview shows a frame of the latest ceremony's first title.
+  const frame = tmdbImage(a.latest?.titles.find((x) => x.backdropPath)?.backdropPath, "w1280");
   return {
     title: a.name,
     description: [facts.join(" · "), winners.length ? `${t("ceremony", { award: a.name, year: a.latest!.year })}: ${winners.join(", ")}` : null].filter(Boolean).join(". ").slice(0, 200),
     alternates: seoAlternatesAmong(locale, pathIn, a.languages),
-    openGraph: ogBase(locale, pathIn(canonicalLocale(locale))),
+    openGraph: { ...ogBase(locale, pathIn(canonicalLocale(locale))), ...(frame ? { images: [{ url: frame, width: 1280, height: 720 }] } : {}) },
     // Nominations in fewer than three years, or no name in the page's language: open, but not for the index.
     ...(a.index ? {} : { robots: { index: false, follow: true } }),
   };

@@ -1,18 +1,8 @@
 import type { MediaKind } from "@lumovio/contracts";
+import { slugify } from "@lumovio/contracts/slug";
 
-/** URL-friendly slug that keeps non-Latin scripts readable (Cyrillic, CJK…). */
-export function slugify(input: string): string {
-  return input
-    .normalize("NFKD")
-    // Strip accents from Latin letters only (é → e); Cyrillic й/ё keep their marks.
-    .replace(/([a-zA-Z])[\u0300-\u036f]+/g, "$1")
-    .normalize("NFC")
-    .toLowerCase()
-    .replace(/['’"]/g, "")
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-}
+// The site's and the API's addresses are built alike (the API tells search engines of changed pages).
+export { slugify };
 
 /**
  * What a title's addresses are built from: its own code — and TMDB's kind and id for an answer without one, whose

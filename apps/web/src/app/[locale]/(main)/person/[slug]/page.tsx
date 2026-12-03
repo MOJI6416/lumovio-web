@@ -72,11 +72,19 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   // portrait photo, which a preview crops to a strip of face.
   const frame = tmdbImage(known(p).find((c) => c.backdropPath)?.backdropPath, "w1280");
   const path = personHref(p);
+  const bio = p.biography?.replace(EMOJI, "").trim();
+  // Without a biography, what they are known for: «Киану Ривз: «Матрица» (1999), «Джон Уик» (2014), …».
+  const best = known(p)
+    .slice(0, 4)
+    .map((c) => `«${c.title}»${c.year ? ` (${c.year})` : ""}`)
+    .join(", ");
   return {
     title: p.name,
-    description: p.biography?.replace(EMOJI, "").trim().slice(0, 200) || undefined,
+    description: bio ? bio.slice(0, 200) : best ? `${p.name}: ${best}` : undefined,
     alternates: seoAlternates(locale, path),
     openGraph: { ...ogBase(locale, path), type: "profile", images: [frame ? { url: frame, width: 1280, height: 720 } : OG_IMAGE] },
+    // A page with nothing to read — no photo, no biography, a single work — opens, but not for a search engine.
+    ...(!p.profilePath && !p.photo && !bio && p.credits.length < 2 ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

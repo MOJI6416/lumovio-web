@@ -42,12 +42,12 @@ export function pageEntries(): SitemapEntry[] {
 }
 
 /** Titles as the API lists them: each in every finished language, at the address with its name there. */
-export function titleEntries(titles: { code: string; names: Record<string, string>; updated: string }[]): SitemapEntry[] {
+export function titleEntries(titles: { code: string; names: Record<string, string>; updated?: string | null }[]): SitemapEntry[] {
   return titles.flatMap((t) =>
     INTERFACE_LOCALES.map((l) => ({
       // The code is the address's key; TMDB's kind and id aren't needed beside it.
       url: absolute(localizedPath(l.code, titleHref({ code: t.code, kind: "movie", tmdbId: 0 }, t.names[l.code] ?? t.names.en))),
-      lastModified: t.updated,
+      lastModified: t.updated ?? undefined,
     })),
   );
 }

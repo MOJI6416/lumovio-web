@@ -465,7 +465,16 @@ export interface AwardCeremonyPage {
 /** A studio or a network: what it made or aired. */
 export interface CompanyPage {
   code: string;
+  /** The name its address carries (the same in every language). */
   name: string;
+  /** Its own name in the page's language where it has one (Wikidata's «Мосфильм» beside "Mosfilm"). */
+  localName?: string | null;
+  /** Its other names in the site's languages, for search engines. */
+  otherNames?: string[];
+  /** The same company elsewhere: its Wikidata item, its TMDB company and network. */
+  externalIds?: { wikidata?: string; tmdbCompany?: number; tmdbNetwork?: number };
+  /** The company it is a part of (`name`: its address's); `page` — whether that one has a page worth linking. */
+  parent?: { code: string; name: string; page: boolean } | null;
   country: string | null;
   logoPath: string | null;
   logoTone?: LogoTone | null;

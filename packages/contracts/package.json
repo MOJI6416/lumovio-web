@@ -10,7 +10,8 @@
     "./zones": "./src/zones.ts",
     "./dubbing": "./src/dubbing.ts",
     "./release-packs": "./src/release-packs.ts",
-    "./release-names": "./src/release-names.ts"
+    "./release-names": "./src/release-names.ts",
+    "./slug": "./src/slug.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -56,6 +56,12 @@
     "shownOf": "Показано {shown} из {total}",
     "description": "Фильмы, сериалы и аниме: каталог с оценками, ваши списки и история на телефоне, компьютере и ТВ, а смотреть — со своих Jellyfin, Plex или TorrServer. Бесплатно."
   },
+  "seo": {
+    "kind": "{kind, select, movie {фильм} tv {сериал} animeMovie {аниме-фильм} animeTv {аниме-сериал} other {фильм}}",
+    "directors": "Режиссёр: {names}",
+    "cast": "В ролях: {names}",
+    "creators": "{many, select, yes {Создатели} other {Создатель}}: {names}"
+  },
   "nav": {
     "home": "Главная",
     "movies": "Фильмы",
