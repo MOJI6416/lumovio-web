@@ -2626,7 +2626,7 @@
     "iconPressedNote": "A toggle with its own state (pressed, aria-pressed): on is the selection fill, white on a stage. One label for both states.",
     "iconLike": "Like",
     "selectSmall": "Select sm in a filter row",
-    "selectSmallNote": "32 px, the height of FilterChip and Button sm, so the row lines up; 44 on a phone.",
+    "selectSmallNote": "36 px, the height of FilterChip and Button sm, so the row lines up; 44 on a phone.",
     "badgeWrap": "MediaBadge: a long label",
     "badgeWrapNote": "A few words (up to ~16 characters); longer text takes a second line within the given width, never cut. Dates go under the card (6.5).",
     "badgeLong": "New episode · season 2",

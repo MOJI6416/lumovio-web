@@ -64,6 +64,7 @@ const COLOR_GROUPS = [
       "--tab-indicator",
       "--switch-on",
       "--switch-knob-on",
+      "--switch-knob-off",
       "--link",
       "--on-accent",
     ],
@@ -77,6 +78,8 @@ const COLOR_GROUPS = [
       "--warning-soft",
       "--danger",
       "--danger-soft",
+      "--danger-fill",
+      "--on-danger",
       "--info",
       "--info-soft",
     ],
@@ -386,6 +389,18 @@ export function TokenShowcase({ initialTheme, siteTv }: { initialTheme: Theme; s
               <TokenValue name="--shadow-float" />
             </p>
           </div>
+          <div className="mt-6 flex flex-wrap gap-6">
+            <div className="rounded-full bg-text-1 px-5 py-3 text-bg shadow-lift">
+              <p className="text-title">--shadow-lift · shadow-lift</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <span aria-hidden className="size-6 rounded-full bg-switch-knob-off shadow-knob" />
+              <p className="text-title">--shadow-knob · shadow-knob</p>
+            </div>
+          </div>
+          <p className="mt-2 text-body-s text-text-2">
+            <TokenValue name="--shadow-lift" /> · <TokenValue name="--shadow-knob" />
+          </p>
         </Section>
 
         <Section id="focus" title={t("focus")}>

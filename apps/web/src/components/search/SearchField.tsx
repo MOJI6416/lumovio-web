@@ -7,16 +7,16 @@ import { cn } from "@/components/ui/cn";
 import { IconButton } from "@/components/ui/IconButton";
 
 const SIZE = {
-  /** The header's (32, as the avatar beside it): the icon where the round search button has it (16, centred in the
-   * first 32), so the button and the field grow into each other without a jump. */
-  md: { box: "h-8 ps-1.75 pe-0.5", icon: "size-4", text: "text-body" },
+  /** The header's (36, as the header's actions): the icon where the round search button has it (16, centred in the
+   * first 36) and the button's veil, so the button and the field grow into each other without a jump. */
+  md: { box: "h-9 bg-(--glass) ps-2.5 pe-0.5", icon: "size-4", text: "text-body" },
   /** The search page's: 48 on a phone, 56 from `md`. */
-  lg: { box: "h-12 ps-4 pe-1.5 md:h-14 md:ps-5 md:pe-2", icon: "size-5 md:size-6", text: "text-body-l" },
+  lg: { box: "h-12 bg-text-1/7 ps-4 pe-1.5 md:h-14 md:ps-5 md:pe-2", icon: "size-5 md:size-6", text: "text-body-l" },
 } as const;
 
 /**
- * The search field: a pill on --surface-2 with the search icon, the text and, while there
- * is text, the clear button; focus is the field's --focus border and halo around the whole pill. The header's and the
+ * The search field: a pill of the fields' veil with the search icon, the text and, while there
+ * is text, the clear button; focus is a 2 px --focus ring around the whole pill. The header's and the
  * search page's; `trailing` goes after the clear button.
  */
 export const SearchField = forwardRef<
@@ -39,8 +39,8 @@ export const SearchField = forwardRef<
     <div
       style={boxStyle}
       className={cn(
-        "flex w-full items-center gap-2 rounded-full border border-line-2 bg-surface-2 transition-[border-color,box-shadow] duration-fast ease-fast",
-        "focus-within:border-focus focus-within:ring-3 focus-within:ring-accent-soft",
+        "flex w-full items-center gap-2 rounded-full transition-[background-color,box-shadow] duration-fast ease-fast",
+        "focus-within:ring-2 focus-within:ring-focus",
         s.box,
         className,
       )}

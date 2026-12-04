@@ -2626,7 +2626,7 @@
     "iconPressedNote": "Перемикач зі своїм станом (pressed, aria-pressed): увімкнений — заливка вибору, на сцені — біла. Підпис один в обох станах.",
     "iconLike": "Подобається",
     "selectSmall": "Select sm у ряду фільтрів",
-    "selectSmallNote": "32 px — висота FilterChip і Button sm, щоб ряд був рівним; на телефоні 44.",
+    "selectSmallNote": "36 px — висота FilterChip і Button sm, щоб ряд був рівним; на телефоні 44.",
     "badgeWrap": "MediaBadge: довгий підпис",
     "badgeWrapNote": "Кілька слів (до ~16 знаків); довше — другий рядок у відведеній ширині, без обрізання. Дати — під карткою (6.5).",
     "badgeLong": "Нова серія · 2 сезон",

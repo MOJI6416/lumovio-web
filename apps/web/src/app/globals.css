@@ -55,8 +55,8 @@
   --tab-indicator: #dcfa63;
   --switch-on: #dcfa63;
   --switch-knob-on: #0a0a0b;
+  --switch-knob-off: #ffffff;
   --link: #dcfa63;
-  --link-decoration: none; /* Action links are underlined only where --link is black (light, not on a stage) */
   --on-accent: #0a0a0b;
   /* Statuses */
   --success: #34d399;
@@ -65,6 +65,9 @@
   --warning-soft: color-mix(in srgb, var(--warning) 12%, transparent);
   --danger: #f87171;
   --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent);
+  /* A delete's confirming button: one deep red in both themes, white on it 4.9:1 */
+  --danger-fill: #d6264b;
+  --on-danger: #ffffff;
   /* Chart series, in this order (blue, orange, aqua, violet; checked for colour blindness on --surface-1) */
   --chart-1: #3987e5;
   --chart-2: #d95926;
@@ -72,6 +75,9 @@
   --chart-4: #9085e9;
   /* Depth: floating layers only */
   --shadow-float: 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  /* A main button under the pointer, and the knob of a switch that is off */
+  --shadow-lift: 0 10px 28px -8px color-mix(in srgb, var(--text-1) 45%, transparent);
+  --shadow-knob: 0 1px 3px rgb(0 0 0 / 0.3);
   /* Floating layers' frosted glass (.material): --surface-2 letting the blurred page through; text-2 keeps 4.5:1 on
    * it even over a white frame */
   --float: rgb(31 31 34 / 0.9);
@@ -108,8 +114,8 @@
   --tab-indicator: #0a0a0b;
   --switch-on: #0a0a0b;
   --switch-knob-on: #dcfa63;
+  --switch-knob-off: #ffffff;
   --link: #0a0a0b;
-  --link-decoration: underline;
   --on-accent: #0a0a0b;
   /* Statuses */
   --success: #0f9d6a;
@@ -118,6 +124,8 @@
   --warning-soft: color-mix(in srgb, var(--warning) 10%, transparent);
   --danger: #d6264b;
   --danger-soft: color-mix(in srgb, var(--danger) 10%, transparent);
+  --danger-fill: #d6264b;
+  --on-danger: #ffffff;
   /* Chart series (aqua under 3:1 on white: charts always carry a legend and their table) */
   --chart-1: #2a78d6;
   --chart-2: #eb6834;
@@ -125,6 +133,8 @@
   --chart-4: #6250d6;
   /* Depth: floating layers only */
   --shadow-float: 0 16px 40px -12px rgb(10 12 16 / 0.25);
+  --shadow-lift: 0 10px 28px -8px color-mix(in srgb, var(--text-1) 45%, transparent);
+  --shadow-knob: 0 1px 3px rgb(10 12 16 / 0.3);
   --float: rgb(255 255 255 / 0.9);
   /* Marks in black */
   --mark-mono: brightness(0);
@@ -139,6 +149,19 @@
 .stage {
   --info: var(--text-2);
   --info-soft: var(--surface-2);
+  /* The glass of secondary buttons and circles: a veil of the text's colour (light on dark and over art, dark on
+   * light) */
+  --glass: color-mix(in srgb, var(--text-1) 12%, transparent);
+  --glass-hover: color-mix(in srgb, var(--text-1) 18%, transparent);
+  --glass-press: color-mix(in srgb, var(--text-1) 26%, transparent);
+}
+
+/* Straight over video (the player's skip and start-over buttons) the glass is dark, as the player's other pills over
+ * the frame: a light veil over a bright frame left white text unreadable. */
+[data-over-video] {
+  --glass: rgb(10 10 11 / 0.55);
+  --glass-hover: rgb(10 10 11 / 0.7);
+  --glass-press: rgb(10 10 11 / 0.8);
 }
 
 /* A logo as a mark (ui/Mark): in its theme's one colour, by its tone (the roles above). */
@@ -271,6 +294,7 @@
   --color-tab-indicator: var(--tab-indicator);
   --color-switch-on: var(--switch-on);
   --color-switch-knob-on: var(--switch-knob-on);
+  --color-switch-knob-off: var(--switch-knob-off);
   --color-link: var(--link);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
@@ -278,6 +302,8 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-danger-fill: var(--danger-fill);
+  --color-on-danger: var(--on-danger);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-on-accent: var(--on-accent);
@@ -317,8 +343,10 @@
   --text-caption--font-weight: 600;
   --container-measure: var(--measure);
 
-  /* Depth and motion: shadow-float, duration-fast … duration-scene */
+  /* Depth and motion: shadow-float, shadow-lift, shadow-knob, duration-fast … duration-scene */
   --shadow-float: var(--shadow-float);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-knob: var(--shadow-knob);
   --transition-duration-fast: var(--dur-fast);
   --transition-duration-base: var(--dur-base);
   --transition-duration-slow: var(--dur-slow);

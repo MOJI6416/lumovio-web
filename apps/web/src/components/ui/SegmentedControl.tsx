@@ -19,7 +19,8 @@ export interface Segment<V extends string> {
  * wrapped, the layout changes. The control is never wider than its container; a row that holds it next to
  * other things wraps.
  *
- * Track 36 px (40 on a phone); on a phone each segment's hit area is 44 px and overlaps the track's edge.
+ * Track 40 px — a veil of the text's colour around 34 px segments; on a phone each segment's hit area is 44 px and
+ * overlaps the track's edge.
  */
 export function SegmentedControl<V extends string>({
   options,
@@ -55,7 +56,7 @@ export function SegmentedControl<V extends string>({
       aria-label={label}
       onKeyDown={onKeyDown}
       className={cn(
-        "inline-grid h-9 max-w-full auto-cols-[minmax(max-content,1fr)] grid-flow-col items-center rounded-full bg-surface-2 p-0.5 max-sm:h-10",
+        "inline-grid h-10 max-w-full auto-cols-[minmax(max-content,1fr)] grid-flow-col items-center rounded-full bg-text-1/8 p-0.75",
         className,
       )}
     >
@@ -74,17 +75,14 @@ export function SegmentedControl<V extends string>({
             // The tab stop is the chosen segment (or the first, while nothing is chosen).
             tabIndex={on || (selected < 0 && i === 0) ? 0 : -1}
             onClick={() => onValueChange(o.value)}
-            className="group flex h-8 min-w-0 select-none items-center justify-center focus-visible:outline-none focus-visible:shadow-none disabled:opacity-40 max-sm:-my-1 max-sm:h-11"
+            className="group flex h-8.5 min-w-0 select-none items-center justify-center focus-visible:outline-none focus-visible:shadow-none max-sm:-my-1.25 max-sm:h-11"
           >
             <span
               className={cn(
-                "flex h-full w-full items-center justify-center whitespace-nowrap rounded-full px-3.5 text-body-s font-semibold transition-colors duration-base ease-base max-sm:h-9",
+                "flex h-full w-full items-center justify-center whitespace-nowrap rounded-full px-4 text-body-s font-semibold transition-colors duration-base ease-base max-sm:h-8.5",
                 groupFocusRing,
-                // A pill like the header's sections and the buttons: a light fill on dark, a white
-                // segment with a shadow on light.
-                on
-                  ? "bg-text-1/14 text-text-1 in-data-[theme=light]:bg-surface-1 in-data-[theme=light]:shadow-float"
-                  : "text-text-2 group-hover:group-enabled:text-text-1",
+                // A pill of a denser veil, the same in both themes.
+                on ? "bg-text-1/16 text-text-1" : "text-text-2 group-hover:group-enabled:text-text-1 group-disabled:text-text-3",
               )}
             >
               {o.label}

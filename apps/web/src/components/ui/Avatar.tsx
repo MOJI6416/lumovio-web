@@ -82,8 +82,8 @@ export interface AvatarButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
 }
 
 /**
- * The header's account button: the profile's 36 px avatar itself, nothing after it, so it stands on the
- * page's end edge as the logo stands on its start edge — a step larger than the header's 32 px
+ * The header's account button: the profile's 40 px avatar itself, nothing after it, so it stands on the
+ * page's end edge as the logo stands on its start edge — a step larger than the header's 36 px
  * actions beside it (search, language and theme): you, not one more button. Hover and an open menu ring
  * the avatar with --line-2 (as a card); the keyboard's ring goes round the avatar too — the button is wider than it, with
  * the avatar at its end, so a ring round the button stood off-centre. 40 px tall (44 on a phone, the avatar at its
@@ -108,7 +108,7 @@ export const AvatarButton = forwardRef<HTMLButtonElement, AvatarButtonProps>(fun
         avatar={avatar}
         photo={photo}
         name={name}
-        size={36}
+        size={40}
         className={cn(
           "transition-shadow duration-fast ease-fast group-hover:ring-2 group-hover:ring-line-2 group-data-[state=open]:ring-2 group-data-[state=open]:ring-line-2",
           groupFocusRing,

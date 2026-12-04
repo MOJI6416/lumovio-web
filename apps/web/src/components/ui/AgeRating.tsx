@@ -23,7 +23,7 @@ export function AgeRating({ rating, country, className }: { rating: string; coun
   return (
     <span
       className={cn(
-        "inline-flex h-5.5 shrink-0 items-center gap-1 whitespace-nowrap rounded-xs border border-line-2 px-1.5 text-caption font-bold text-text-1",
+        "inline-flex h-5.5 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-text-1/9 px-2 text-caption font-bold text-text-1",
         className,
       )}
     >

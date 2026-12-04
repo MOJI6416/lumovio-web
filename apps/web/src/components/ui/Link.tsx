@@ -8,11 +8,10 @@ export type LinkVariant = "inline" | "action";
 const VARIANTS: Record<LinkVariant, string> = {
   // Inside running text: the text colour, underlined; size and weight come from the text around it.
   inline: "text-text-1 underline decoration-1 underline-offset-3 hover:decoration-2",
-  // A link of its own ("All releases", "Show all"): --link, 15/600, underlined in the light theme where --link is
-  // black — not on a stage inside it, where --link is lime again (--link-decoration follows the nearest theme or
-  // stage, globals.css); at least 32 px tall, 44 on a phone.
+  // A link of its own ("All releases", "Show all"): --link, 15/600, not underlined — its weight and chevron say it is
+  // a link, as in an app rather than a web page; underlined under the pointer. At least 32 px tall, 44 on a phone.
   action:
-    "inline-flex min-h-8 items-center gap-1 text-body font-semibold text-link underline-offset-3 [text-decoration-line:var(--link-decoration)] hover:underline max-sm:min-h-11",
+    "inline-flex min-h-8 items-center gap-1 text-body font-semibold text-link underline-offset-3 hover:underline max-sm:min-h-11",
 };
 
 /** Classes of a link, for a plain `<a>` (an external address, a download). */

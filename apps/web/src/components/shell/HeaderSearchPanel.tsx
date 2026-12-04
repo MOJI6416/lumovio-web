@@ -40,7 +40,7 @@ type Option =
 
 /** The round button the field grows out of (IconButton sm, as the avatar), the field's width, and how long it takes
  * back (--dur-base). */
-const BUTTON = 32;
+const BUTTON = 36;
 const WIDTH = 288;
 const CLOSE_MS = 200;
 
@@ -339,7 +339,7 @@ export function HeaderSearchPanel({ onClose }: { onClose: () => void }) {
 
   return (
     // The button's place in the header: the field grows from its end edge over what stands before it.
-    <div ref={box} className="relative size-8 max-md:hidden">
+    <div ref={box} className="relative size-9 max-md:hidden">
       <SearchField
         ref={input}
         size="md"
@@ -356,7 +356,7 @@ export function HeaderSearchPanel({ onClose }: { onClose: () => void }) {
         placeholder={tr("nav.search")}
         maxLength={QUERY_MAX}
         boxStyle={{ width: expanded ? WIDTH : BUTTON }}
-        // Shrunk it is the button exactly — the same border, fill and icon —, so the two swap without a jump; the text
+        // Shrunk it is the button exactly — the same size, veil and icon —, so the two swap without a jump; the text
         // and the clear button go first. Clipped, not hidden: a scroll container would scroll the focused field's caret
         // into view and move the icon 3 px.
         className={cn(

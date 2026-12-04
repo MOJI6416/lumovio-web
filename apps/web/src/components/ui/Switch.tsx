@@ -17,7 +17,8 @@ export interface SwitchProps {
 }
 
 /**
- * A switch, 44 × 24: for a setting that applies at once — no Save button after it. With a
+ * A switch, 48 × 28: for a setting that applies at once — no Save button after it. Off: a veil of the text's colour
+ * with a white knob; on: the switch colours; disabled: a pale track and knob in either position. With a
  * visible label it is a row: label and description at the start, the switch at the end. A native checkbox with the
  * switch role underneath, so Space, labels and forms work as usual; on a phone the hit area is 44 px tall.
  */
@@ -37,7 +38,7 @@ export function Switch({
   const aboutId = about ? `${inputId}-about` : undefined;
 
   const control = (
-    <span className={cn("relative inline-grid h-6 w-11 shrink-0 place-items-center max-sm:h-11", hideLabel && className)}>
+    <span className={cn("relative inline-grid h-7 w-12 shrink-0 place-items-center max-sm:h-11", hideLabel && className)}>
       <input
         id={inputId}
         type="checkbox"
@@ -53,13 +54,13 @@ export function Switch({
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none col-start-1 row-start-1 h-6 w-11 rounded-full border border-line-2 bg-surface-3 transition-colors duration-fast ease-fast peer-checked:border-transparent peer-checked:bg-switch-on peer-disabled:opacity-40",
+          "pointer-events-none col-start-1 row-start-1 h-7 w-12 rounded-full bg-text-1/16 transition-colors duration-fast ease-fast peer-checked:bg-switch-on peer-disabled:bg-text-1/6 peer-disabled:peer-checked:bg-text-1/6",
           peerFocusRing,
         )}
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute start-0.5 top-1/2 size-5 -translate-y-1/2 rounded-full bg-text-2 transition-[inset-inline-start,background-color] duration-base ease-base peer-checked:start-5.5 peer-checked:bg-switch-knob-on peer-disabled:opacity-40"
+        className="pointer-events-none absolute start-0.75 top-1/2 size-5.5 -translate-y-1/2 rounded-full bg-switch-knob-off shadow-knob transition-[inset-inline-start,background-color,box-shadow] duration-base ease-base peer-checked:start-5.75 peer-checked:bg-switch-knob-on peer-checked:shadow-none peer-disabled:bg-text-1/22 peer-disabled:shadow-none peer-disabled:peer-checked:bg-text-1/22"
       />
     </span>
   );

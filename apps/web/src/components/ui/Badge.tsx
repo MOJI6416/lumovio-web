@@ -15,7 +15,9 @@ const DOT: Record<Status, string> = {
   neutral: "bg-text-3",
 };
 
-const TAG = "inline-flex h-6 shrink-0 items-center gap-2 whitespace-nowrap rounded-xs bg-surface-2 px-2 text-caption text-text-1";
+// A pill like the buttons and chips beside it: a veil of the text's colour, no border.
+const TAG =
+  "inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-text-1/9 px-2.5 text-caption font-semibold text-text-1";
 
 /** A neutral label: "Kids", "Your language", "This device". */
 export function Tag({ children, className }: { children: ReactNode; className?: string }) {
@@ -29,7 +31,7 @@ export function Tag({ children, className }: { children: ReactNode; className?: 
 export function StatusBadge({ status, children, className }: { status: Status; children: ReactNode; className?: string }) {
   return (
     <span className={cn(TAG, className)}>
-      <span aria-hidden className={cn("size-2 shrink-0 rounded-full", DOT[status])} />
+      <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", DOT[status])} />
       {children}
     </span>
   );
@@ -40,7 +42,7 @@ export function AccentBadge({ children, className }: { children: ReactNode; clas
   return (
     <span
       className={cn(
-        "inline-flex h-5.5 shrink-0 items-center whitespace-nowrap rounded-xs bg-accent px-2 text-caption font-bold text-on-accent",
+        "inline-flex h-5.5 shrink-0 items-center whitespace-nowrap rounded-full bg-accent px-2.5 text-caption font-bold text-on-accent",
         className,
       )}
     >
@@ -58,7 +60,7 @@ export function MediaBadge({ children, className }: { children: ReactNode; class
   return (
     <span
       className={cn(
-        "stage inline-flex min-h-5.5 shrink-0 items-center rounded-xs bg-stage/60 px-2 py-0.5 text-caption leading-tight text-text-1 backdrop-blur-md in-data-[tv=1]:backdrop-blur-none",
+        "stage inline-flex min-h-5.5 shrink-0 items-center rounded-full bg-stage/60 px-2.5 py-0.5 text-caption leading-tight text-text-1 backdrop-blur-md in-data-[tv=1]:backdrop-blur-none",
         className,
       )}
     >

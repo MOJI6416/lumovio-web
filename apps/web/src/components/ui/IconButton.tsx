@@ -11,29 +11,35 @@ export type IconButtonVariant = "ghost" | "secondary" | "stage" | "primary";
 /** `xl` 64 — that main control, beside `lg` 48 circles. */
 export type IconButtonSize = "sm" | "md" | "lg" | "xl";
 
+// Glass as Button's secondary (a veil of the text's colour, blurring the art under it on a stage only); a disabled
+// circle is pale (veil 6 %, --text-3) rather than see-through.
+const GLASS = "in-[.stage]:backdrop-blur-xl in-[.stage]:backdrop-saturate-180 in-data-[tv=1]:backdrop-blur-none";
 const VARIANTS: Record<IconButtonVariant, string> = {
-  ghost: "text-text-1 group-hover:group-enabled:bg-surface-2",
-  primary: "bg-text-1 text-bg group-hover:group-enabled:bg-text-1/85",
-  secondary: "border border-line-2 bg-surface-2 text-text-1 group-hover:group-enabled:bg-surface-3",
-  // Over artwork: the stage's values in either theme, a dark veil and blur (none on TV).
+  ghost: "text-text-1 group-hover:group-enabled:bg-text-1/8 group-active:group-enabled:bg-text-1/14 group-disabled:text-text-3",
+  primary:
+    "bg-text-1 text-bg group-hover:group-enabled:shadow-lift group-disabled:bg-text-1/6 group-disabled:text-text-3",
+  secondary: `bg-(--glass) text-text-1 group-hover:group-enabled:bg-(--glass-hover) group-active:group-enabled:bg-(--glass-press) group-disabled:bg-text-1/6 group-disabled:text-text-3 ${GLASS}`,
+  // Over artwork and video: the stage's values in either theme, a dark veil and blur (none on TV) — a light veil left
+  // a white icon under 3:1 over a light frame.
   stage:
-    "stage bg-stage/45 text-text-1 backdrop-blur-md group-hover:group-enabled:bg-stage/65 group-focus-visible:shadow-(--focus-halo) in-data-[tv=1]:backdrop-blur-none",
+    "stage bg-stage/45 text-text-1 backdrop-blur-md group-hover:group-enabled:bg-stage/65 group-focus-visible:shadow-(--focus-halo) group-disabled:text-text-3 in-data-[tv=1]:backdrop-blur-none",
 };
 
-// Pressed (a toggle that is on): the selection colours, and on a stage a white fill (dark icon) over the art.
+// Pressed (a toggle that is on): filled with the text's colour, the icon in the page's — white on dark, black on
+// light, and white over the art.
 const PRESSED: Record<IconButtonVariant, string> = {
-  ghost: "bg-selected-bg text-selected-fg group-hover:group-enabled:bg-selected-bg/85",
-  primary: "bg-selected-bg text-selected-fg group-hover:group-enabled:bg-selected-bg/85",
-  secondary: "border border-transparent bg-selected-bg text-selected-fg group-hover:group-enabled:bg-selected-bg/85",
+  ghost: "bg-text-1 text-bg group-hover:group-enabled:bg-text-1/85",
+  primary: "bg-text-1 text-bg group-hover:group-enabled:bg-text-1/85",
+  secondary: "bg-text-1 text-bg group-hover:group-enabled:bg-text-1/85",
   // `.stage` sets the text colour itself (globals.css), so the dark icon needs `!` (as Button's on-art primary).
   stage: "stage bg-text-1 text-bg! group-hover:group-enabled:bg-text-1/85 group-focus-visible:shadow-(--focus-halo)",
 };
 
-// The button is the hit area: at least 44 px on a phone around the visible circle. On a TV every size is lg
-// (66 px at the TV's scale; a remote's target is 64) — callers don't pass it.
+// The button is the hit area: at least 44 px on a phone around the visible circle (36 / 44 / 52). On a TV every size
+// but xl is 48 (66 px at the TV's scale; a remote's target is 64) — callers don't pass it.
 const TV = "in-data-[tv=1]:size-12";
-const BOX: Record<IconButtonSize, string> = { sm: `size-8 max-sm:size-11 ${TV}`, md: `size-10 max-sm:size-11 ${TV}`, lg: "size-12", xl: "size-16" };
-const CIRCLE: Record<IconButtonSize, string> = { sm: `size-8 ${TV}`, md: `size-10 ${TV}`, lg: "size-12", xl: "size-16" };
+const BOX: Record<IconButtonSize, string> = { sm: `size-9 max-sm:size-11 ${TV}`, md: `size-11 ${TV}`, lg: `size-13 ${TV}`, xl: "size-16" };
+const CIRCLE: Record<IconButtonSize, string> = { sm: `size-9 ${TV}`, md: `size-11 ${TV}`, lg: `size-13 ${TV}`, xl: "size-16" };
 const ICON: Record<IconButtonSize, string> = { sm: "size-4 in-data-[tv=1]:size-6", md: "size-5 in-data-[tv=1]:size-6", lg: "size-6", xl: "size-7" };
 
 export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label"> {
@@ -68,7 +74,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
         aria-label={label}
         aria-pressed={pressed}
         className={cn(
-          "group relative inline-grid shrink-0 select-none place-items-center rounded-full focus-visible:outline-none focus-visible:shadow-none disabled:opacity-40",
+          "group relative inline-grid shrink-0 select-none place-items-center rounded-full focus-visible:outline-none focus-visible:shadow-none",
           BOX[size],
           className,
         )}
@@ -77,7 +83,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
         <span
           aria-hidden
           className={cn(
-            "grid place-items-center rounded-full transition-[background-color,scale] duration-fast ease-fast group-active:group-enabled:scale-95",
+            "grid place-items-center rounded-full transition-[background-color,color,box-shadow,scale] duration-fast ease-fast group-active:group-enabled:scale-96",
             groupFocusRing,
             CIRCLE[size],
             pressed ? PRESSED[variant] : VARIANTS[variant],

@@ -19,7 +19,7 @@ export interface FilterChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 /**
  * A filter chip: turns one condition on or off. Not a tab and not a navigation link.
  * The button is the hit area (at least 44 × 44 on a phone — a short label such as «Усі» is narrower than that);
- * the pill inside is 32 px (36 on a phone).
+ * the pill inside is 36 px: a veil of the text's colour with no border, the selection colours when on.
  */
 export const FilterChip = forwardRef<HTMLButtonElement, FilterChipProps>(function FilterChip(
   { selected, children, count, icon: Icon, className, type = "button", ...rest },
@@ -32,18 +32,18 @@ export const FilterChip = forwardRef<HTMLButtonElement, FilterChipProps>(functio
       type={type}
       aria-pressed={selected}
       className={cn(
-        "group inline-flex shrink-0 select-none items-center justify-center focus-visible:outline-none focus-visible:shadow-none disabled:opacity-40 max-sm:min-h-11 max-sm:min-w-11",
+        "group inline-flex shrink-0 select-none items-center justify-center focus-visible:outline-none focus-visible:shadow-none max-sm:min-h-11 max-sm:min-w-11",
         className,
       )}
       {...rest}
     >
       <span
         className={cn(
-          "inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border px-3 text-body-s font-semibold transition-colors duration-base ease-base max-sm:h-9",
+          "inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-body-s font-semibold transition-colors duration-base ease-base",
           groupFocusRing,
           selected
-            ? "border-transparent bg-selected-bg text-selected-fg"
-            : "border-line-2 text-text-1 group-hover:group-enabled:bg-surface-2",
+            ? "bg-selected-bg text-selected-fg group-disabled:bg-text-1/16 group-disabled:text-text-2"
+            : "bg-text-1/7 text-text-1 group-hover:group-enabled:bg-text-1/12 group-disabled:bg-text-1/4 group-disabled:text-text-3",
         )}
       >
         {Icon && <Icon aria-hidden className="me-1 size-4 shrink-0" />}
@@ -67,7 +67,7 @@ export function LinkChip({ href, className, children }: { href: string; classNam
     >
       <span
         className={cn(
-          "inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-line-2 ps-3 pe-2 text-body-s font-semibold text-text-1 transition-colors duration-base ease-base group-hover:bg-surface-2 max-sm:h-9",
+          "inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full bg-text-1/7 ps-3.5 pe-2.5 text-body-s font-semibold text-text-1 transition-colors duration-base ease-base group-hover:bg-text-1/12",
           groupFocusRing,
         )}
       >
@@ -94,9 +94,9 @@ export function InputChip({ label, onRemove, lead, disabled, className }: InputC
   return (
     <span
       className={cn(
-        "inline-flex h-8 max-w-full shrink-0 items-center gap-1 rounded-full bg-surface-2 ps-3 pe-0 text-body-s font-semibold text-text-1 max-sm:h-9",
-        lead && "ps-1 gap-1.5",
-        disabled && "opacity-40",
+        "inline-flex h-9 max-w-full shrink-0 items-center gap-1 rounded-full bg-text-1/7 ps-3.5 pe-1 text-body-s font-semibold text-text-1",
+        lead && "ps-1.5 gap-1.5",
+        disabled && "bg-text-1/4 text-text-3",
         className,
       )}
     >
@@ -107,17 +107,17 @@ export function InputChip({ label, onRemove, lead, disabled, className }: InputC
         aria-label={t("removeItem", { item: label })}
         disabled={disabled}
         onClick={onRemove}
-        // 32 px box in the 32 px pill, 44 on a phone (its extra height overlaps the pill's edge, not the layout).
-        className="group inline-grid size-8 shrink-0 place-items-center rounded-full focus-visible:outline-none focus-visible:shadow-none max-sm:-my-1 max-sm:size-11"
+        // 28 px box in the 36 px pill, 44 on a phone (its extra height overlaps the pill's edge, not the layout).
+        className="group inline-grid size-7 shrink-0 place-items-center rounded-full focus-visible:outline-none focus-visible:shadow-none max-sm:-my-1 max-sm:size-11"
       >
         <span
           aria-hidden
           className={cn(
-            "grid size-6 place-items-center rounded-full text-text-2 transition-colors duration-fast ease-fast group-hover:group-enabled:bg-surface-3 group-hover:group-enabled:text-text-1",
+            "grid size-5 place-items-center rounded-full bg-text-1/12 text-text-2 transition-colors duration-fast ease-fast group-hover:group-enabled:bg-text-1/20 group-hover:group-enabled:text-text-1",
             groupFocusRing,
           )}
         >
-          <X className="size-4" />
+          <X className="size-3" />
         </span>
       </button>
     </span>

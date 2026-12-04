@@ -364,9 +364,9 @@ export function PillTabs<V extends string>({
           >
             <span
               className={cn(
-                "inline-flex h-10 items-center whitespace-nowrap rounded-full border px-4 text-body font-semibold transition-colors duration-base ease-base in-data-[tv=1]:h-12",
+                "inline-flex h-10 items-center whitespace-nowrap rounded-full px-4 text-body font-semibold transition-colors duration-base ease-base in-data-[tv=1]:h-12",
                 groupFocusRing,
-                on ? "border-transparent bg-selected-bg text-selected-fg" : "border-line-2 text-text-1 group-hover:bg-surface-2",
+                on ? "bg-selected-bg text-selected-fg" : "bg-text-1/7 text-text-1 group-hover:bg-text-1/12",
               )}
             >
               {t.label}

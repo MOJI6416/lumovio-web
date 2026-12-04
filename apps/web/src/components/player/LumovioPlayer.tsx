@@ -1885,7 +1885,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
         )}
 
         {((showSkip && segment) || undo) && !endShown && !layerOpen && !locked && (
-          <div className={clsx(CORNER, "flex flex-col items-end gap-2")} style={corner}>
+          <div className={clsx(CORNER, "flex flex-col items-end gap-2")} style={corner} data-over-video>
             {undo && undoLabel && (
               <Button variant="secondary" size="lg" icon={SkipBack} onClick={undoSkip}>
                 {undoLabel}
@@ -1905,6 +1905,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
             variant="secondary"
             size="lg"
             icon={SkipBack}
+            data-over-video
             onClick={() => {
               setStartOver("gone");
               void store.seek(0);

@@ -251,7 +251,7 @@ export function TvChrome(v: TvChromeProps) {
       )}
 
       {((v.showSkip && segment) || v.undo) && !v.endShown && !menu && (
-        <div className={`${CORNER} flex flex-col items-end gap-3`}>
+        <div className={`${CORNER} flex flex-col items-end gap-3`} data-over-video>
           {v.undo && (
             <Button variant="secondary" size="lg" icon={SkipBack} onClick={v.undo.onClick}>
               {v.undo.label}
@@ -267,7 +267,7 @@ export function TvChrome(v: TvChromeProps) {
       )}
 
       {v.startOver === "show" && !v.showSkip && !v.undo && v.nextCountdown === null && !menu && !v.card && (
-        <Button variant="secondary" size="lg" icon={SkipBack} onClick={v.onStartOver} className={CORNER}>
+        <Button variant="secondary" size="lg" icon={SkipBack} onClick={v.onStartOver} className={CORNER} data-over-video>
           {t("startOver")}
         </Button>
       )}

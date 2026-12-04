@@ -27,8 +27,8 @@ export default function RemoteEntry() {
   return (
     <Tooltip label={t("title")}>
       {/* The header search's circle beside it (IconButton secondary sm), as a link. */}
-      <Link href="/remote" aria-label={playing ? `${t("title")} · ${t("nowPlaying")}` : t("title")} className="group relative inline-grid size-8 shrink-0 place-items-center rounded-full focus-visible:shadow-none focus-visible:outline-none max-sm:size-11">
-        <span aria-hidden className={cn("grid size-8 place-items-center rounded-full border border-line-2 bg-surface-2 text-text-1 transition-colors duration-fast ease-fast group-hover:bg-surface-3", groupFocusRing)}>
+      <Link href="/remote" aria-label={playing ? `${t("title")} · ${t("nowPlaying")}` : t("title")} className="group relative inline-grid size-9 shrink-0 place-items-center rounded-full focus-visible:shadow-none focus-visible:outline-none max-sm:size-11">
+        <span aria-hidden className={cn("grid size-9 place-items-center rounded-full bg-(--glass) text-text-1 transition-colors duration-fast ease-fast group-hover:bg-(--glass-hover)", groupFocusRing)}>
           <Tv className="size-4" />
         </span>
         {playing && <span aria-hidden className="pointer-events-none absolute -end-0.5 -top-0.5 size-2.5 rounded-full border-2 border-bg bg-accent max-sm:end-1 max-sm:top-1" />}

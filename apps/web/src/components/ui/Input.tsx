@@ -15,8 +15,8 @@ import { IconButton } from "./IconButton";
 import { FIELD_HEIGHT as HEIGHT, type FieldSize, fieldBox, fieldFocus, inputClass } from "./styles";
 
 /*
- * Text fields: 44 px (`size="lg"` — 48, forms on a phone), --surface-2 with a --line-2 border,
- * 15 px text; focus — a --focus border and a soft halo; an error — a --danger border (`invalid`), with the message
+ * Text fields: 44 px (`size="lg"` — 48, forms on a phone), a veil of the text's colour with no border,
+ * 15 px text; focus — a 2 px --focus ring; an error — a 2 px --danger ring (`invalid`), with the message
  * from Field. Give every field a label: Field, or `aria-label` when an icon says what it is (search).
  * `className` is for placement; on PasswordInput and SearchInput it goes to the wrapper.
  */

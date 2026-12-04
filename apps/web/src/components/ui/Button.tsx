@@ -27,8 +27,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      // Busy is not "unavailable": it keeps its full colour.
-      className={buttonClass(variant, size, cn(loading && !disabled && "disabled:opacity-100", className), layout)}
+      // Busy is not "unavailable": aria-busy keeps its colours (button-class).
+      className={buttonClass(variant, size, className, layout)}
       {...rest}
     >
       {Icon && (loading ? spinner : <Icon aria-hidden className={ICON_SIZE[size]} />)}
