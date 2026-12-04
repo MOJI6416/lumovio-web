@@ -2,6 +2,7 @@
 
 import type { TitleSummary } from "@lumovio/contracts";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { Artwork } from "@/components/media/Artwork";
 import { buttonClass } from "@/components/ui/button-class";
 import { cn } from "@/components/ui/cn";
@@ -19,7 +20,7 @@ const runStart = (at: number, size: number, count: number) => Math.min(Math.max(
 /**
  * The film series a title is a part of, as a banner rather than a shelf: the series' picture, its name, how many films
  * over which years, the parts around this one (this one raised and named, the others links to their pages) and the way
- * to the series' page.
+ * to the series' page. A franchise or a universe (./FranchiseBanner) is the same banner with its own words.
  */
 export function SeriesBanner({
   name,
@@ -27,6 +28,12 @@ export function SeriesBanner({
   backdropPath,
   parts,
   currentId,
+  caption,
+  facts,
+  place,
+  allLabel,
+  currentLabel,
+  note,
 }: {
   name: string;
   href: string | null;
@@ -34,6 +41,18 @@ export function SeriesBanner({
   /** All the parts in the order they came out, this one too. */
   parts: TitleSummary[];
   currentId: string;
+  /** What it is, over the name, in place of "Film series". */
+  caption?: string;
+  /** The line under the name, in place of the films' count and years. */
+  facts?: ReactNode;
+  /** A line under the facts: this title's place in the order. */
+  place?: ReactNode;
+  /** The button's words, in place of "Whole series". */
+  allLabel?: string;
+  /** What this one's poster says under it, in place of "This film". */
+  currentLabel?: string;
+  /** What a part's poster says under it, in place of its year. */
+  note?: (p: TitleSummary) => ReactNode;
 }) {
   const t = useTranslations("filmSeries");
   const art = tmdbImage(backdropPath, "w1280");
@@ -63,22 +82,27 @@ export function SeriesBanner({
       {art && <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-linear-to-t from-stage/80 to-transparent max-md:hidden" />}
       <div className={cn("relative flex flex-col gap-6 p-4 md:min-h-62 md:flex-row md:items-center md:justify-between md:gap-10 md:p-10", art && "-mt-8 pt-0 md:mt-0 md:pt-10")}>
         <div className="min-w-0">
-          <p className="text-caption text-text-2">{t("caption")}</p>
+          <p className="text-caption text-text-2">{caption ?? t("caption")}</p>
           <h2 id="series-h" className="mt-1 text-balance text-h2 text-text-1 md:text-h1">
             {name}
           </h2>
           <p className="mt-2 text-body text-text-2 tabular-nums">
-            {t("parts", { count: parts.length })}
-            {from !== null && (
+            {facts ?? (
               <>
-                <span aria-hidden> · </span>
-                {to !== null && to !== from ? t("years", { from, to }) : from}
+                {t("parts", { count: parts.length })}
+                {from !== null && (
+                  <>
+                    <span aria-hidden> · </span>
+                    {to !== null && to !== from ? t("years", { from, to }) : from}
+                  </>
+                )}
               </>
             )}
           </p>
+          {place && <p className="mt-1 text-body text-text-1 tabular-nums">{place}</p>}
           {href && (
             <Link href={href} className={buttonClass("secondary", "md", "mt-4")}>
-              {t("all")}
+              {allLabel ?? t("all")}
             </Link>
           )}
         </div>
@@ -94,7 +118,7 @@ export function SeriesBanner({
                 srcSet={posterSrcSet(p.posterPath)}
                 sizes="112px"
                 alt={p.title}
-                placeholder="movie"
+                placeholder={p.kind}
                 className={cn("rounded-sm shadow-float", current ? "ring-2 ring-text-1" : "opacity-85 transition-[opacity,scale,box-shadow] group-hover/card:opacity-100 group-focus-visible/link:opacity-100")}
               />
             );
@@ -107,7 +131,7 @@ export function SeriesBanner({
                     {poster}
                   </Link>
                 )}
-                <p className={cn("mt-2 text-center text-caption", current ? "text-text-1" : "text-text-2")}>{current ? t("thisPart") : (p.year ?? "\u00a0")}</p>
+                <p className={cn("mt-2 text-center text-caption", current ? "text-text-1" : "text-text-2")}>{current ? (currentLabel ?? t("thisPart")) : ((note ? note(p) : p.year) ?? "\u00a0")}</p>
               </li>
             );
           })}

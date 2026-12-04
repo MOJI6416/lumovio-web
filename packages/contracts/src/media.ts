@@ -289,6 +289,8 @@ export interface TitleDetails extends TitleSummary {
   relatedOther: TitleSummary[];
   /** The film series the title is a part of: all its parts (this one too) and its own picture, when it has one. */
   collection: { id: number; name: string; parts: TitleSummary[]; code?: string; backdropPath?: string | null } | null;
+  /** The franchise or universe the title belongs to (the largest, where it is in two), with its place in it. */
+  franchise?: TitleFranchise | null;
   seasons: SeasonSummary[];
   nextEpisode: EpisodeSummary | null;
   lastEpisode: EpisodeSummary | null;
@@ -404,15 +406,47 @@ export interface HubList {
 }
 
 /** A film series (a collection of parts), its parts in the order they came out. */
+/** What a collection is: a film series (TMDB's), or Lumovio's own franchise or universe of films and series. */
+export type CollectionKind = "series" | "franchise" | "universe";
+
+/** A title's franchise on its page: the franchise, how much it holds, this title's places, the parts around it. */
+export interface TitleFranchise {
+  code: string;
+  kind: Exclude<CollectionKind, "series">;
+  name: string;
+  backdropPath: string | null;
+  films: number;
+  series: number;
+  years: { from: number | null; to: number | null };
+  /** All its parts, this one too (a kids profile's page counts them all as well). */
+  count: number;
+  /** This title's place by release and in the story's order (null: the franchise has no order of its own for it). */
+  release: number;
+  story: number | null;
+  /** The order `parts` go in: the story's where it differs from the release's. */
+  order: "story" | "release";
+  /** Up to seven parts around this one in that order, this one too, with their place in it. */
+  parts: (TitleSummary & { place: number })[];
+}
+
 export interface FilmSeriesPage {
   code: string;
+  /** A film series, or a franchise or universe of films and series (absent: a film series). */
+  kind?: CollectionKind;
   name: string;
   overview: string | null;
   overviewCredit?: TextCredit | null;
   posterPath: string | null;
   backdropPath: string | null;
-  /** Parts in release order; `part` — its place among them (1, 2, …). */
-  parts: (TitleSummary & { part: number })[];
+  /**
+   * Parts in release order; `part` — its place among them (1, 2, …); `story` — its place in the story's order where the
+   * collection has one, `line` — the story's line where there are several (a reboot, another continuity).
+   */
+  parts: (TitleSummary & { part: number; story?: number | null; line?: number | null })[];
+  /** The story's order differs from the release's: the page offers both. */
+  hasStory?: boolean;
+  /** Films and series among the parts. */
+  counts?: { films: number; series: number };
   years: { from: number | null; to: number | null };
   /** Worth an index in this language (two parts with posters, a name in the language). */
   index: boolean;
@@ -739,7 +773,7 @@ export type SearchQuery = z.infer<typeof SearchQuery>;
 /** A page of the catalog a search names: a section narrowed by a trait, a film series, a studio or a network. */
 export type SearchPage =
   | { type: "hub"; hub: HubLink }
-  | { type: "collection"; code: string; name: string; parts: number; backdropPath: string | null }
+  | { type: "collection"; code: string; name: string; parts: number; backdropPath: string | null; kind?: Exclude<CollectionKind, "series"> }
   | {
       type: "company";
       code: string;

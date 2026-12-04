@@ -3278,6 +3278,26 @@
     "part": "{part} · {year}",
     "empty": "Фильмов этой серии, доступных в детском профиле, нет"
   },
+  "franchise": {
+    "franchise": "Франшиза",
+    "universe": "Вселенная",
+    "allFranchise": "Вся франшиза",
+    "allUniverse": "Вся вселенная",
+    "thisPart": "Эта часть",
+    "series": "{count, plural, one {# сериал} few {# сериала} many {# сериалов} other {# сериала}}",
+    "parts": "{count, plural, one {# часть} few {# части} many {# частей} other {# части}}",
+    "order": "Порядок просмотра",
+    "byRelease": "По выходу",
+    "byStory": "По хронологии",
+    "placeRelease": "№ {n} по выходу",
+    "placeStory": "№ {n} по хронологии",
+    "otherLine": "Другая линия истории",
+    "watched": "Просмотрено {watched} из {count}",
+    "next": "Дальше",
+    "nextIs": "Дальше — «{title}»",
+    "startIs": "Начать с «{title}»",
+    "empty": "Частей этой франшизы, доступных в детском профиле, нет"
+  },
   "company": {
     "studio": "Студия",
     "network": "Канал",

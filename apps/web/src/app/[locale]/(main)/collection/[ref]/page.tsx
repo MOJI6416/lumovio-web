@@ -2,9 +2,7 @@ import type { FilmSeriesPage } from "@lumovio/contracts";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
-import { GRID_COLS } from "@/components/media/card-sizes";
-import { PosterCard } from "@/components/media/PosterCard";
-import { cn } from "@/components/ui/cn";
+import { CollectionParts } from "@/components/collection/CollectionParts";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ExpandableText } from "@/components/title/ExpandableText";
@@ -39,14 +37,28 @@ async function pageOrNull<T>(request: Promise<T>): Promise<T | null> {
 
 const pathIn = (s: FilmSeriesPage) => (l: string) => collectionHref({ code: s.code, name: s.names[l] ?? s.names.en ?? s.name });
 
+type T = Awaited<ReturnType<typeof getTranslations>>;
+
+/**
+ * The facts under the name: a film series' "8 films · 2001–2011"; a franchise's or a universe's what it is, then its
+ * films and series: "Franchise · 12 films · 6 series · 1977–2026".
+ */
+function factsOf(s: FilmSeriesPage, t: T): string[] {
+  const years = s.years.from && s.years.to && s.years.from !== s.years.to ? t("filmSeries.years", { from: s.years.from, to: s.years.to }) : s.years.from ? String(s.years.from) : null;
+  if (!s.kind || s.kind === "series") return [t("filmSeries.parts", { count: s.parts.length }), years].filter((x): x is string => Boolean(x));
+  const films = s.counts?.films ?? s.parts.filter((p) => p.kind === "movie").length;
+  const series = s.counts?.series ?? s.parts.filter((p) => p.kind === "tv").length;
+  return [t(`franchise.${s.kind}`), films ? t("filmSeries.parts", { count: films }) : null, series ? t("franchise.series", { count: series }) : null, years].filter(
+    (x): x is string => Boolean(x),
+  );
+}
+
 export async function generateMetadata({ params }: { params: Params }) {
   const { locale, ref } = await params;
   const s = await seriesOf(ref);
   if (!s) return {};
-  const t = await getTranslations("filmSeries");
-  const parts = t("parts", { count: s.parts.length });
-  const years = s.years.from && s.years.to && s.years.from !== s.years.to ? t("years", { from: s.years.from, to: s.years.to }) : (s.years.from ?? "");
-  const description = s.overview ?? [parts, years].filter(Boolean).join(" · ");
+  const t = await getTranslations();
+  const description = s.overview ?? factsOf(s, t).join(" · ");
   const path = pathIn(s)(canonicalLocale(locale));
   return {
     title: s.name,
@@ -58,8 +70,11 @@ export async function generateMetadata({ params }: { params: Params }) {
   };
 }
 
-/** A film series: its parts in the order they came out, to watch them in order. */
-export default async function FilmSeriesRoute({ params }: { params: Params }) {
+/**
+ * A film series, a franchise or a universe: its parts in the order they came out or, where it has one, in the story's,
+ * to watch them in order.
+ */
+export default async function FilmSeriesRoute({ params, searchParams }: { params: Params; searchParams: Promise<{ order?: string }> }) {
   const { locale, ref } = await params;
   setRequestLocale(locale);
   const s = await seriesOf(ref);
@@ -67,10 +82,13 @@ export default async function FilmSeriesRoute({ params }: { params: Params }) {
   // One address per series and language: a merged code or another name moves to it.
   const own = collectionHref({ code: s.code, name: s.name });
   // The address goes out encoded: a name in Cyrillic can't stand in a Location header as it is.
-  if (decodeURIComponent(ref) !== own.slice("/collection/".length)) permanentRedirect(encodeURI(localizedPath(locale, own)));
+  // The story's order goes along: a link to it with an old name still opens it.
+  if (decodeURIComponent(ref) !== own.slice("/collection/".length)) {
+    const story = (await searchParams).order === "story" ? "?order=story" : "";
+    permanentRedirect(`${encodeURI(localizedPath(locale, own))}${story}`);
+  }
   const t = await getTranslations();
-  const parts = t("filmSeries.parts", { count: s.parts.length });
-  const years = s.years.from && s.years.to && s.years.from !== s.years.to ? t("filmSeries.years", { from: s.years.from, to: s.years.to }) : s.years.from ? String(s.years.from) : null;
+  const facts = factsOf(s, t);
   const canonical = localizedPath(canonicalLocale(locale), own);
   const ld = [
     collectionPageJsonLd(
@@ -93,13 +111,12 @@ export default async function FilmSeriesRoute({ params }: { params: Params }) {
         title={s.name}
         description={
           <span className="tabular-nums">
-            {parts}
-            {years && (
-              <>
-                <span aria-hidden> · </span>
-                {years}
-              </>
-            )}
+            {facts.map((f, i) => (
+              <span key={f}>
+                {i > 0 && <span aria-hidden> · </span>}
+                {f}
+              </span>
+            ))}
           </span>
         }
       />
@@ -111,13 +128,7 @@ export default async function FilmSeriesRoute({ params }: { params: Params }) {
       {s.parts.length === 0 ? (
         <EmptyState title={t("filmSeries.empty")} />
       ) : (
-        <ol className={cn("grid gap-x-2 gap-y-6 md:gap-x-3 xl:gap-x-4", GRID_COLS.poster)}>
-          {s.parts.map((p) => (
-            <li key={p.id}>
-              <PosterCard title={p} subtitle={p.year ? t("filmSeries.part", { part: p.part, year: p.year }) : String(p.part)} />
-            </li>
-          ))}
-        </ol>
+        <CollectionParts parts={s.parts} hasStory={Boolean(s.hasStory)} />
       )}
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />

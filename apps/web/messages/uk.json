@@ -3275,6 +3275,26 @@
     "part": "{part} · {year}",
     "empty": "Фільмів цієї серії, доступних у дитячому профілі, немає"
   },
+  "franchise": {
+    "franchise": "Франшиза",
+    "universe": "Всесвіт",
+    "allFranchise": "Уся франшиза",
+    "allUniverse": "Увесь всесвіт",
+    "thisPart": "Ця частина",
+    "series": "{count, plural, one {# серіал} few {# серіали} many {# серіалів} other {# серіалу}}",
+    "parts": "{count, plural, one {# частина} few {# частини} many {# частин} other {# частини}}",
+    "order": "Порядок перегляду",
+    "byRelease": "За виходом",
+    "byStory": "За хронологією",
+    "placeRelease": "№ {n} за виходом",
+    "placeStory": "№ {n} за хронологією",
+    "otherLine": "Інша лінія історії",
+    "watched": "Переглянуто {watched} з {count}",
+    "next": "Далі",
+    "nextIs": "Далі — «{title}»",
+    "startIs": "Почати з «{title}»",
+    "empty": "Частин цієї франшизи, доступних у дитячому профілі, немає"
+  },
   "company": {
     "studio": "Студія",
     "network": "Канал",

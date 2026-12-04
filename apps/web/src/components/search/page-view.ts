@@ -27,7 +27,12 @@ export function usePageView(): (p: SearchPage) => PageView {
       const name = h.facet === "decade" ? t("hub.decade", { decade: String(Number.parseInt(h.value, 10)) }) : (h.name ?? h.value);
       return { href: hubHref(h.section, h.facet, h.value), caption: section[h.section], name: capitalize(name, locale), art: h.backdropPath ?? null, size: t("hub.count", { section: h.section, count: h.n }), logo: null };
     }
-    if (p.type === "collection") return { href: collectionHref(p), caption: t("search.filmSeries"), name: p.name, art: p.backdropPath, size: t("filmSeries.parts", { count: p.parts }), logo: null };
+    if (p.type === "collection") {
+      // A franchise counts films and series together: its parts.
+      const caption = p.kind ? t(`franchise.${p.kind}`) : t("search.filmSeries");
+      const size = p.kind ? t("franchise.parts", { count: p.parts }) : t("filmSeries.parts", { count: p.parts });
+      return { href: collectionHref(p), caption, name: p.name, art: p.backdropPath, size, logo: null };
+    }
     const role = p.roles.length > 1 ? t("company.both") : p.roles[0] === "network" ? t("company.network") : t("company.studio");
     // Its country beside what it is, as on its page: HBO the American channel, not HBO Polska.
     const caption = [role, p.country].filter(Boolean).join(" · ");

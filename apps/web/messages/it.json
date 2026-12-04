@@ -2920,6 +2920,26 @@
     "part": "{part} · {year}",
     "empty": "Nessun film di questa serie è disponibile nel profilo bambini"
   },
+  "franchise": {
+    "franchise": "Franchise",
+    "universe": "Universo",
+    "allFranchise": "Tutto il franchise",
+    "allUniverse": "Tutto l’universo",
+    "thisPart": "Questo titolo",
+    "series": "{count, plural, one {# serie} many {# serie} other {# serie}}",
+    "parts": "{count, plural, one {# titolo} many {# titoli} other {# titoli}}",
+    "order": "Ordine di visione",
+    "byRelease": "Per uscita",
+    "byStory": "Cronologico",
+    "placeRelease": "N. {n} per uscita",
+    "placeStory": "N. {n} nella cronologia",
+    "otherLine": "Altra linea temporale",
+    "watched": "{watched} su {count} visti",
+    "next": "Prossimo",
+    "nextIs": "Prossimo: {title}",
+    "startIs": "Inizia da {title}",
+    "empty": "Nessun titolo di questo franchise è disponibile nel profilo bambini"
+  },
   "company": {
     "studio": "Studio",
     "network": "Rete",

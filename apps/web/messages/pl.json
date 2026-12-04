@@ -2920,6 +2920,26 @@
     "part": "{part} · {year}",
     "empty": "Brak filmów z tej serii dostępnych w profilu dziecka"
   },
+  "franchise": {
+    "franchise": "Franczyza",
+    "universe": "Uniwersum",
+    "allFranchise": "Cała franczyza",
+    "allUniverse": "Całe uniwersum",
+    "thisPart": "Ten tytuł",
+    "series": "{count, plural, one {# serial} few {# seriale} many {# seriali} other {# serialu}}",
+    "parts": "{count, plural, one {# tytuł} few {# tytuły} many {# tytułów} other {# tytułu}}",
+    "order": "Kolejność oglądania",
+    "byRelease": "Według premiery",
+    "byStory": "Chronologicznie",
+    "placeRelease": "Nr {n} według premiery",
+    "placeStory": "Nr {n} chronologicznie",
+    "otherLine": "Inna linia czasowa",
+    "watched": "Obejrzane: {watched} z {count}",
+    "next": "Następny",
+    "nextIs": "Następny: {title}",
+    "startIs": "Zacznij od: {title}",
+    "empty": "Brak tytułów z tej franczyzy dostępnych w profilu dziecka"
+  },
   "company": {
     "studio": "Studio",
     "network": "Stacja",

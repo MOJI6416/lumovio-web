@@ -2920,6 +2920,26 @@
     "part": "{part} · {year}",
     "empty": "No hay películas de esta serie disponibles para el perfil infantil"
   },
+  "franchise": {
+    "franchise": "Franquicia",
+    "universe": "Universo",
+    "allFranchise": "Toda la franquicia",
+    "allUniverse": "Todo el universo",
+    "thisPart": "Este título",
+    "series": "{count, plural, one {# serie} many {# series} other {# series}}",
+    "parts": "{count, plural, one {# título} many {# títulos} other {# títulos}}",
+    "order": "Orden para ver",
+    "byRelease": "Por estreno",
+    "byStory": "Cronológico",
+    "placeRelease": "N.º {n} por estreno",
+    "placeStory": "N.º {n} en la cronología",
+    "otherLine": "Otra línea temporal",
+    "watched": "{watched} de {count} vistos",
+    "next": "Siguiente",
+    "nextIs": "Siguiente: {title}",
+    "startIs": "Empieza por {title}",
+    "empty": "No hay títulos de esta franquicia disponibles para el perfil infantil"
+  },
   "company": {
     "studio": "Estudio",
     "network": "Cadena",

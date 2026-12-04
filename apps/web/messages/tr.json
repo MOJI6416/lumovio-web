@@ -2920,6 +2920,26 @@
     "part": "{part} · {year}",
     "empty": "Bu serinin çocuk profilinde izlenebilecek filmi yok"
   },
+  "franchise": {
+    "franchise": "Franchise",
+    "universe": "Evren",
+    "allFranchise": "Tüm franchise",
+    "allUniverse": "Tüm evren",
+    "thisPart": "Bu yapım",
+    "series": "{count, plural, one {# dizi} other {# dizi}}",
+    "parts": "{count, plural, one {# yapım} other {# yapım}}",
+    "order": "İzleme sırası",
+    "byRelease": "Çıkış sırası",
+    "byStory": "Kronolojik",
+    "placeRelease": "Çıkışa göre {n}.",
+    "placeStory": "Kronolojide {n}.",
+    "otherLine": "Başka bir zaman çizgisi",
+    "watched": "{count} yapımdan {watched} izlendi",
+    "next": "Sıradaki",
+    "nextIs": "Sıradaki: {title}",
+    "startIs": "Şununla başla: {title}",
+    "empty": "Bu franchise’ın çocuk profilinde izlenebilecek yapımı yok"
+  },
   "company": {
     "studio": "Stüdyo",
     "network": "Kanal",

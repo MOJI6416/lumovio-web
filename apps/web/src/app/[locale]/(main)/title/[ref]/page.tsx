@@ -267,12 +267,13 @@ async function TitleLower({ d, locale, moreByLoad }: { d: TitleDetails; locale: 
         backdropPath: d.collection.backdropPath ?? d.collection.parts.find((p) => p.id !== d.id && p.backdropPath)?.backdropPath ?? null,
       }
     : null;
-  // Each title once on the page: what the collection shows isn't repeated in the recommendations.
-  const shown = new Set([d.id, ...(collection?.parts.map((p) => p.id) ?? [])]);
+  const franchise = d.franchise ? { data: d.franchise, currentId: d.id } : null;
+  // Each title once on the page: what the collection and the franchise show isn't repeated in the recommendations.
+  const shown = new Set([d.id, ...(collection?.parts.map((p) => p.id) ?? []), ...(d.franchise?.parts.map((p) => p.id) ?? [])]);
   const related = d.related.filter((p) => !shown.has(p.id));
   const relatedOther = d.relatedOther.filter((p) => !shown.has(p.id));
   const moreBy = await moreByLoad;
-  const anyRelated = related.length > 0 || relatedOther.length > 0 || (collection && collection.parts.length > 0) || (moreBy?.items.length ?? 0) > 0;
+  const anyRelated = related.length > 0 || relatedOther.length > 0 || (collection && collection.parts.length > 0) || franchise !== null || (moreBy?.items.length ?? 0) > 0;
   return (
     <>
       {d.videos.length > 0 && (
@@ -282,7 +283,7 @@ async function TitleLower({ d, locale, moreByLoad }: { d: TitleDetails; locale: 
       )}
       {anyRelated && (
         <div id="related" className={SECTION}>
-          <RelatedShelves collection={collection} relations={d.relations} related={related} relatedOther={relatedOther} moreBy={moreBy} />
+          <RelatedShelves collection={collection} franchise={franchise} relations={d.relations} related={related} relatedOther={relatedOther} moreBy={moreBy} />
         </div>
       )}
       {(d.cast.length > 0 || d.crew.length > 0 || d.creators.length > 0) && (
