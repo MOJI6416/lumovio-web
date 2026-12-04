@@ -1,7 +1,7 @@
 import type { TitleDetails } from "@lumovio/contracts";
 import { clsx } from "clsx";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { TitleLogo } from "@/components/media/TitleLogo";
 import { FanartBackdrop } from "@/components/title/FanartBackdrop";
 import { AgeRating } from "@/components/ui/AgeRating";
@@ -33,8 +33,8 @@ const ENDED = new Set(["Ended", "Canceled"]);
  * TV's — "Series · 2008–2013 · 5 seasons · Drama · Crime" and the age rating; the ratings with the profile's own one
  * at their end; the overview in three lines with "More"; the actions (the main button, "+", "•••") and the line of
  * where it plays from. Who made it and who is in it stand apart, at the foot of the right side on a computer, as Apple
- * TV's, under the overview on a phone — the names are links to their pages. The genres as links, the dates and the
- * rest are in "Details" below.
+ * TV's, under the overview on a phone — their faces beside their names, the names links to their pages. The genres,
+ * the dates and the rest are in "Details" below.
  *
  * The art is a stage: dark in either theme, text on its scrims, a straight edge where a light page begins. The picture
  * is never cut across (TMDB's backdrops are composed around their middle): from md on a screen no
@@ -68,33 +68,59 @@ export async function TitleHero({ details: d, core }: { details: TitleDetails; c
   ].filter((x): x is string => Boolean(x));
 
   const makers = d.kind === "movie" ? d.crew.filter((c) => c.job === "Director").slice(0, 2) : d.creators.slice(0, 2);
-  const cast = d.cast.slice(0, 3);
-  // Each name whole with its comma; the line wraps between names, never inside one. A phone shows `phone` of them: a
-  // third name there takes a 44 px line of its own, and the whole cast is a shelf further down anyway.
-  const names = (people: { id: number; name: string }[], phone = people.length) =>
+  const cast = d.cast.slice(0, 2);
+  // Their faces beside the names, overlapping: the cast's first five with a photo, the director's or creators'. A face
+  // is a link to the person for a mouse; the name is the link for the keyboard and screen readers, and on a phone the
+  // only one — overlapped faces there would take the presses meant for each other.
+  const faces = (people: { id: number; name: string; profilePath: string | null; code?: string }[]) => {
+    const shown = people.filter((p) => p.profilePath);
+    if (!shown.length) return null;
+    return (
+      <span aria-hidden className="flex shrink-0">
+        {shown.map((p, i) => (
+          <Link
+            key={p.id}
+            href={personHref(p)}
+            tabIndex={-1}
+            className={clsx(
+              "block size-9 shrink-0 overflow-hidden rounded-full bg-surface-2 ring-2 ring-bg max-md:pointer-events-none lg:size-11",
+              i > 0 && "-ms-2.5 lg:-ms-3",
+              i > 3 && "max-lg:hidden",
+            )}
+          >
+            <img src={tmdbImage(p.profilePath, "w185") ?? undefined} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+          </Link>
+        ))}
+      </span>
+    );
+  };
+  // Each name whole with its comma; the line wraps between names, never inside one. Two of the cast by name (a third
+  // took a 44 px line of its own on a phone): the faces show more, and the whole cast is a shelf further down.
+  const names = (people: { id: number; name: string }[]) =>
     people.map((p, i) => (
-      <span key={p.id} className={clsx("inline-flex items-center whitespace-nowrap", i >= phone && "max-sm:hidden")}>
+      <span key={p.id} className="inline-flex items-center whitespace-nowrap">
         {/* A name TMDB has only in Latin letters on a ru/uk page is marked with its language. */}
         <Link href={personHref(p)} className={CREDIT} lang={latinLang(p.name, locale)}>
           {p.name}
         </Link>
-        {i < people.length - 1 && <span className={clsx(i === phone - 1 && "max-sm:hidden")}>,</span>}
+        {i < people.length - 1 && ","}
       </span>
     ));
+  // A line of people: their faces, then what they did and their names — from a laptop, at the foot of the right side,
+  // the other way round: the words over the names, aligned to the end, the faces after them.
+  const group = (label: string, people: { id: number; name: string }[], face: ReactNode) => (
+    <div className="flex items-center gap-3 lg:flex-row-reverse">
+      {face}
+      <p className="flex min-w-0 flex-wrap items-center gap-x-1 lg:flex-col lg:items-end lg:text-end">
+        <span>{label}</span>
+        <span className="flex flex-wrap items-center gap-x-1 max-lg:contents lg:justify-end">{names(people)}</span>
+      </p>
+    </div>
+  );
   const credits = (cast.length > 0 || makers.length > 0) && (
-    <div data-credits className="mt-2 flex flex-col text-body-s text-text-2 md:mt-3 lg:mt-0">
-      {cast.length > 0 && (
-        <p className="flex flex-wrap items-center gap-x-1">
-          <span>{t("title.cast")}</span>
-          {names(cast, 2)}
-        </p>
-      )}
-      {makers.length > 0 && (
-        <p className="flex flex-wrap items-center gap-x-1">
-          <span>{d.kind === "movie" ? t("title.directedBy") : t("title.createdBy")}</span>
-          {names(makers)}
-        </p>
-      )}
+    <div data-credits className="mt-3 flex flex-col gap-2 text-body-s text-text-2 md:mt-4 lg:mt-0 lg:items-end lg:gap-3.5">
+      {cast.length > 0 && group(t("title.cast"), cast, faces(d.cast.slice(0, 5)))}
+      {makers.length > 0 && group(d.kind === "movie" ? t("title.directedBy") : t("title.createdBy"), makers, faces(makers))}
     </div>
   );
 
@@ -158,7 +184,7 @@ export async function TitleHero({ details: d, core }: { details: TitleDetails; c
         )}
       >
         {/* The text on the left; the credits at the foot of the right side from a laptop, under the text below that. */}
-        <div className="grid animate-fade-up lg:grid-cols-[minmax(0,40rem)_minmax(0,22rem)] lg:items-end lg:justify-between lg:gap-x-12">
+        <div className="grid animate-fade-up grid-cols-1 lg:grid-cols-[minmax(0,40rem)_minmax(0,28rem)] lg:items-end lg:justify-between lg:gap-x-12">
           <div className="flex max-w-160 flex-col">
             <h1 className="text-balance">
               {d.logo ? (

@@ -18,7 +18,7 @@ export type ButtonLayout = "inline" | "stacked";
 // per button; never on a TV.
 // Disabled is pale, not see-through: the veil at 6 % and --text-3. A busy button is disabled too but keeps its colours
 // (`aria-busy`). The confirming `danger` is one deep red with white text in both themes (4.9:1).
-const GLASS = "in-[.stage]:backdrop-blur-xl in-[.stage]:backdrop-saturate-180 in-data-[tv=1]:backdrop-blur-none";
+export const GLASS = "in-[.stage]:backdrop-blur-xl in-[.stage]:backdrop-saturate-180 in-data-[tv=1]:backdrop-blur-none";
 const PALE = "disabled:not-aria-busy:bg-text-1/6 disabled:not-aria-busy:text-text-3 disabled:shadow-none";
 const PALE_TEXT = "disabled:not-aria-busy:text-text-3";
 const VARIANTS: Record<ButtonVariant, string> = {

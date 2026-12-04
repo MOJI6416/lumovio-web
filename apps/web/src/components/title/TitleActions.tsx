@@ -9,6 +9,7 @@ import { useSession } from "@/components/providers/Providers";
 import { GuestGate, takeGuestIntent } from "@/components/shell/GuestGate";
 import { copyMarks, QualityBadges, QualityLine, resolutionBesideMarks, SLOT, Slotted } from "@/components/sources/QualityBadges";
 import { Button, buttonClass } from "@/components/ui/Button";
+import { GLASS } from "@/components/ui/button-class";
 import { cn } from "@/components/ui/cn";
 import { IconButton } from "@/components/ui/IconButton";
 import { Link as ActionLink, linkClass } from "@/components/ui/Link";
@@ -19,6 +20,7 @@ import { toast } from "@/components/ui/Toast";
 import { useTitleAvailability } from "@/hooks/useAvailability";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { tmdbImage } from "@/lib/images";
 import { orderedSources } from "@/lib/media/source-order";
 import { seasonCopies } from "@/lib/media/packs";
 import { titleCopies } from "@/lib/watch-state";
@@ -28,7 +30,7 @@ import { isOngoing, notOutYet, resumable, sourcesHref, startEpisode, type TitleC
 import { heroPlan, type Primary, type Summary, type TorrentState } from "./hero-plan";
 import { setRateOpen } from "./rate-open";
 import { scrollToSection } from "./section-link";
-import { serviceOf } from "./services";
+import { type ServiceOffer, serviceOf, serviceOffers } from "./services";
 import type { CopyFace } from "./CopyProbe";
 import type { ProbeResult } from "./TorrentProbe";
 import { TrailerDialog } from "./TrailerDialog";
@@ -126,6 +128,8 @@ export function TitleActions({ title: d }: { title: TitleCore }) {
   const offers = (d.watchProviders?.providers ?? []).filter((p) => p.kind === "flatrate" || p.kind === "free" || p.kind === "ads");
   // A service once, its plan with ads folded in ("Netflix", not "Netflix, Netflix Standard with Ads").
   const offerNames = [...new Set((offers.length ? offers : (d.watchProviders?.providers ?? [])).map((p) => serviceOf(p.name).name))].slice(0, 3);
+  // The same services with their logos, for the pill that says only where it streams.
+  const offerRows = serviceOffers(d.watchProviders?.providers ?? [], offers.length ? ["flatrate", "free", "ads"] : ["rent", "buy"]);
   const p = state?.progress;
   const plan = heroPlan({
     signedIn,
@@ -244,7 +248,7 @@ export function TitleActions({ title: d }: { title: TitleCore }) {
       ) : (
         plan.summary &&
         plan.summary.kind !== "upcoming" && (
-          <AvailabilityLine summary={plan.summary} kids={kids} onRetry={() => void avail.refetch()} retrying={avail.isFetching} onSignIn={() => actions.requireAuth("watch")} />
+          <AvailabilityLine summary={plan.summary} offerRows={offerRows} kids={kids} onRetry={() => void avail.refetch()} retrying={avail.isFetching} onSignIn={() => actions.requireAuth("watch")} />
         )
       )}
       {/* A series on air: its next season or episode, under where it plays from. */}
@@ -329,12 +333,14 @@ function UpcomingLine({ title: d, upcoming, today, className }: { title: TitleCo
  */
 function AvailabilityLine({
   summary: s,
+  offerRows,
   kids,
   onRetry,
   retrying,
   onSignIn,
 }: {
   summary: Exclude<NonNullable<Summary>, { kind: "upcoming" }>;
+  offerRows: ServiceOffer[];
   kids: boolean;
   onRetry: () => void;
   retrying: boolean;
@@ -343,6 +349,7 @@ function AvailabilityLine({
   const t = useTranslations("titlePage");
   const tt = useTranslations("title");
   const tm = useTranslations("common");
+  if (s.kind === "offers" && offerRows.length > 0) return <OffersPill rows={offerRows} />;
   const where = (
     // biome-ignore lint/a11y/useValidAnchor: a link to the section (opened in a new tab, it lands there); a press scrolls to it smoothly, without a step in the history
     <a
@@ -462,6 +469,52 @@ function AvailabilityLine({
       </p>
       {next}
     </div>
+  );
+}
+
+// How a service offers the title, as "Where to watch" groups it: in a subscription, free (with ads), for money.
+const OFFER_KIND = { flatrate: "title.offerFlatrate", free: "title.offerFree", ads: "title.offerAds", rent: "title.offersPaid", buy: "title.offersPaid" } as const;
+
+/**
+ * Where it streams and nothing else to say: a pill of glass under the actions — the services' logos overlapping, the
+ * first one's name, how many more and how they offer it ("HBO Max and 2 more · Subscription"; the way is left out when
+ * they differ), and a chevron: it brings "Where to watch" up on this page (a jump, not a step in the history).
+ */
+function OffersPill({ rows }: { rows: ServiceOffer[] }) {
+  const t = useTranslations();
+  const [first] = rows;
+  const ways = [...new Set(rows.flatMap((r) => r.kinds.map((k) => OFFER_KIND[k])))];
+  const way = ways.length === 1 && ways[0] ? t(ways[0]) : null;
+  if (!first) return null;
+  return (
+    // biome-ignore lint/a11y/useValidAnchor: a link to the section (opened in a new tab, it lands there); a press scrolls to it smoothly, without a step in the history
+    <a
+      href="#watch"
+      onClick={(e) => {
+        e.preventDefault();
+        scrollToSection("watch");
+      }}
+      className={cn(
+        "mt-4 inline-flex h-12 max-w-full items-center gap-3 rounded-full bg-(--glass) ps-1.5 pe-3.5 text-body text-text-1 transition-colors duration-base ease-base hover:bg-(--glass-hover) active:bg-(--glass-press)",
+        GLASS,
+      )}
+    >
+      <span aria-hidden className="flex shrink-0">
+        {rows.slice(0, 3).map(({ provider: p, name }, i) => (
+          <span key={name} className={cn("grid size-9 place-items-center overflow-hidden rounded-sm bg-surface-2 text-text-2 ring-2 ring-bg", i > 0 && "-ms-2.5")}>
+            {p.logoPath ? <img src={tmdbImage(p.logoPath, "w92") ?? undefined} alt="" className="size-full object-cover" /> : <Tv className="size-4" />}
+          </span>
+        ))}
+      </span>
+      {/* A long name gives way first; how many more and how they offer it stay whole (how — from `sm`: a phone keeps the name). */}
+      <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">
+        <span className="truncate font-semibold">{first.name}</span>
+        {rows.length > 1 && <span className="shrink-0">{t("personPage.seenMore", { count: rows.length - 1 })}</span>}
+        {way && <span className="shrink-0 text-text-2 max-sm:hidden">{`· ${way}`}</span>}
+        <span className="sr-only">{` · ${t("title.availability")}`}</span>
+      </span>
+      <ChevronDown aria-hidden className="size-4 shrink-0 text-text-2" />
+    </a>
   );
 }
 

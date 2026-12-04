@@ -1,26 +1,21 @@
 "use client";
 
 import type { MediaKind } from "@lumovio/contracts";
-import { ExternalLink } from "lucide-react";
 import { BRAND_NAMES, type Brand } from "@/components/media/BrandMark";
 import { useHydrated } from "./hydrated";
 import { useTitleExternal } from "./ratings";
+import { SiteTile } from "./SiteTile";
 
-/** Cross-links to other film databases (Letterboxd, Kinopoisk, MyAnimeList…) found via Wikidata, beside TMDB's own. */
-export function ExternalLinks({ kind, tmdbId, exclude, className }: { kind: MediaKind; tmdbId: number | string; exclude: string[]; className: string }) {
+/** Cross-links to other film databases (Letterboxd, Kinopoisk, MyAnimeList…) found via Wikidata, beside TMDB's own: tiles. */
+export function ExternalLinks({ kind, tmdbId, exclude }: { kind: MediaKind; tmdbId: number | string; exclude: string[] }) {
   const q = useTitleExternal(kind, tmdbId);
   const hydrated = useHydrated();
   const links = hydrated ? (q.data?.links ?? []).filter((l) => !exclude.includes(l.source)) : [];
   return (
     <>
-      {links.map((l) => (
-        <li key={l.url}>
-          <a href={l.url} target="_blank" rel="noreferrer noopener" className={className}>
-            {BRAND_NAMES[l.source as Brand] ?? l.source}
-            <ExternalLink aria-hidden className="size-4" />
-          </a>
-        </li>
-      ))}
+      {links.map((l) =>
+        l.source in BRAND_NAMES ? <SiteTile key={l.url} href={l.url} brand={l.source as Brand} /> : <SiteTile key={l.url} href={l.url} label={l.source} />,
+      )}
     </>
   );
 }
