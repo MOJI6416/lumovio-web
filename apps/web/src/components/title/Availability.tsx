@@ -392,11 +392,11 @@ function Streaming({ title: d, locale }: { title: TitleCore; locale: string }) {
               </ul>
             </section>
           ))}
-          {/* TMDB's page of every offer in the region (the data's sources are credited on the Credits page). */}
+          {/* The page of every offer in the region (the data's sources are credited on the Credits page). */}
           {wp?.link && (
             <p className="text-caption text-text-3">
               <a href={wp.link} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-6 items-center gap-1 underline underline-offset-3 hover:text-text-1 max-sm:min-h-11">
-                {tp("allOffersTmdb")}
+                {tp("allOffers")}
                 <ExternalLink aria-hidden className="size-3.5" />
               </a>
             </p>
