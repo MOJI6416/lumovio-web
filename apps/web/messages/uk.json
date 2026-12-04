@@ -3292,8 +3292,7 @@
     "watched": "Переглянуто {watched} з {count}",
     "next": "Далі",
     "nextIs": "Далі — «{title}»",
-    "startIs": "Почати з «{title}»",
-    "empty": "Частин цієї франшизи, доступних у дитячому профілі, немає"
+    "startIs": "Почати з «{title}»"
   },
   "company": {
     "studio": "Студія",

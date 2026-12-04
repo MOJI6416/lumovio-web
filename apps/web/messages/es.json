@@ -2937,8 +2937,7 @@
     "watched": "{watched} de {count} vistos",
     "next": "Siguiente",
     "nextIs": "Siguiente: {title}",
-    "startIs": "Empieza por {title}",
-    "empty": "No hay títulos de esta franquicia disponibles para el perfil infantil"
+    "startIs": "Empieza por {title}"
   },
   "company": {
     "studio": "Estudio",

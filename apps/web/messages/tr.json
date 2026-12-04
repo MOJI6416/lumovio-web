@@ -2937,8 +2937,7 @@
     "watched": "{count} yapımdan {watched} izlendi",
     "next": "Sıradaki",
     "nextIs": "Sıradaki: {title}",
-    "startIs": "Şununla başla: {title}",
-    "empty": "Bu franchise’ın çocuk profilinde izlenebilecek yapımı yok"
+    "startIs": "Şununla başla: {title}"
   },
   "company": {
     "studio": "Stüdyo",

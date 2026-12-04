@@ -3295,8 +3295,7 @@
     "watched": "{watched} of {count} watched",
     "next": "Next",
     "nextIs": "Next: {title}",
-    "startIs": "Start with {title}",
-    "empty": "No titles of this franchise are available in the kids profile"
+    "startIs": "Start with {title}"
   },
   "company": {
     "studio": "Studio",

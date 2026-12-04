@@ -3295,8 +3295,7 @@
     "watched": "Просмотрено {watched} из {count}",
     "next": "Дальше",
     "nextIs": "Дальше — «{title}»",
-    "startIs": "Начать с «{title}»",
-    "empty": "Частей этой франшизы, доступных в детском профиле, нет"
+    "startIs": "Начать с «{title}»"
   },
   "company": {
     "studio": "Студия",

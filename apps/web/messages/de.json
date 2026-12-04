@@ -2937,8 +2937,7 @@
     "watched": "{watched} von {count} gesehen",
     "next": "Als Nächstes",
     "nextIs": "Als Nächstes: {title}",
-    "startIs": "Beginne mit {title}",
-    "empty": "Im Kinderprofil ist kein Titel dieses Franchise verfügbar"
+    "startIs": "Beginne mit {title}"
   },
   "company": {
     "studio": "Studio",

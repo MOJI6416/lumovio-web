@@ -82,18 +82,17 @@ export function CollectionParts({ parts, hasStory }: { parts: Part[]; hasStory: 
           )}
           {watched && (
             <div className="flex w-full min-w-0 flex-col gap-2 sm:w-80">
-              <p className="text-body-s text-text-2 tabular-nums">
-                {t("franchise.watched", { watched: seen, count: parts.length })}
-                {next && (
-                  <>
-                    <span aria-hidden> · </span>
-                    <Link href={titleHref(next)} className="text-text-1 hover:underline">
-                      {t(seen ? "franchise.nextIs" : "franchise.startIs", { title: next.title })}
-                    </Link>
-                  </>
-                )}
-              </p>
+              <p className="text-body-s text-text-2 tabular-nums">{t("franchise.watched", { watched: seen, count: parts.length })}</p>
               <Progress value={parts.length ? (seen / parts.length) * 100 : 0} label={t("franchise.watched", { watched: seen, count: parts.length })} />
+              {next && (
+                // Its own line, as tall as a target needs to be.
+                <Link
+                  href={titleHref(next)}
+                  className="-my-1 inline-flex min-h-11 w-fit max-w-full items-center text-body-s font-semibold text-text-1 transition-colors duration-fast ease-fast hover:text-text-2 sm:min-h-8"
+                >
+                  <span className="truncate">{t(seen ? "franchise.nextIs" : "franchise.startIs", { title: next.title })}</span>
+                </Link>
+              )}
             </div>
           )}
         </div>

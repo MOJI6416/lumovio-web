@@ -2937,8 +2937,7 @@
     "watched": "Obejrzane: {watched} z {count}",
     "next": "Następny",
     "nextIs": "Następny: {title}",
-    "startIs": "Zacznij od: {title}",
-    "empty": "Brak tytułów z tej franczyzy dostępnych w profilu dziecka"
+    "startIs": "Zacznij od: {title}"
   },
   "company": {
     "studio": "Studio",
