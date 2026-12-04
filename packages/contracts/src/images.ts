@@ -15,6 +15,8 @@ export interface ImageSourceSetting {
   base: string;
   /** The segment of the address for a size the site asks for: TMDB's size names (w92 … w1920, h632, original) or `preview`. */
   segment: (size: string) => string;
+  /** The size's segment comes after the path, not before it (Yandex's CDN). */
+  sizeLast?: true;
 }
 
 const widthOf = (size: string) => {
@@ -29,6 +31,12 @@ export const IMAGE_SOURCES = {
   fanart: { base: "https://assets.fanart.tv", segment: (size: string) => (size === "preview" || widthOf(size) <= 400 ? "bigpreview" : "fanart") },
   /** TVmaze's CDN: an episode's still in its original size. */
   tvmaze: { base: "https://static.tvmaze.com/uploads/images", segment: () => "original_untouched" },
+  /** Kinopoisk's posters on Yandex's CDN: 300×450 for small slots, else 600×900. */
+  kinopoisk: {
+    base: "https://avatars.mds.yandex.net/get-kinopoisk-image",
+    segment: (size: string) => (size === "preview" || widthOf(size) <= 300 ? "300x450" : "600x900"),
+    sizeLast: true,
+  },
 } as const satisfies Record<string, ImageSourceSetting>;
 
 export type ImageSource = keyof typeof IMAGE_SOURCES;
@@ -48,7 +56,7 @@ export function parseImageRef(ref: string): { source: ImageSource; path: string 
 /** The address of a source's file in a size. */
 export const sourceUrl = (source: ImageSource, path: string, size: string): string => {
   const s: ImageSourceSetting = IMAGE_SOURCES[source];
-  return `${s.base}/${s.segment(size)}${path}`;
+  return s.sizeLast ? `${s.base}${path}/${s.segment(size)}` : `${s.base}/${s.segment(size)}${path}`;
 };
 
 /** The address of a picture (see above) in a size; null without one. */

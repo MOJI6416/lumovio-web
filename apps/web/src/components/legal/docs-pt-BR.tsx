@@ -84,6 +84,7 @@ export const DOCS_PT_BR: Record<LegalDoc, () => ReactNode> = {
           "MDBList, OMDb, Wikidata, TVmaze e AniList — notas e links cruzados dos títulos e horários de exibição dos episódios (TVmaze); nosso servidor consulta apenas pelo identificador do título, sem dados pessoais.",
           "fanart.tv — logos e fundos: nosso servidor consulta pelo identificador do título; depois seu navegador carrega as imagens da CDN do fanart.tv, assim como as do TMDB.",
           "TVmaze — imagens de episódios e pôsteres de séries que o TMDB não tem: seu navegador as carrega da CDN do TVmaze, assim como as do TMDB.",
+          "Kinopoisk (via kinopoisk.dev) — pôsteres de títulos para os quais nenhuma outra fonte tem um: nosso servidor consulta pelo identificador do título e seu navegador os carrega da CDN do Yandex, assim como os do TMDB.",
           "MusicBrainz e Wikidata — álbuns de trilhas sonoras, consultados pelo nosso servidor pelo identificador do título; as capas dos álbuns são carregadas no seu navegador a partir do Cover Art Archive (archive.org).",
           "Spotify — somente se você tocar em “Ouvir no Spotify” na página de um título: então o player do próprio Spotify é carregado do Spotify, sob os termos e a política de privacidade do Spotify. Antes disso, nada é carregado do Spotify.",
           "MDBList — para as listas que você segue, nosso servidor busca essa lista pública pelo endereço dela uma vez por dia; nada sobre você é enviado. Deixe de seguir na página da lista; os títulos dela continuam.",
