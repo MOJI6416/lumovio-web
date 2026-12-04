@@ -12,7 +12,7 @@ export type StateVariant = "page" | "section" | "inline";
 const ICON: Record<StateVariant, string> = { page: "size-12", section: "size-8", inline: "size-5" };
 
 /**
- * The one layout of every state: a bare glyph, what happened in a few words, and one way on —
+ * The one layout of every state: a bare glyph (or, in a few empty places, a drawing), what happened in a few words, and one way on —
  * nothing else in sight. Why, and what comes after, is `about`: said by a screen reader after the heading, never shown
  * (the site keeps no explaining paragraphs). `note` is the rare visible line for a limit the person can't guess —
  * a kids profile, an age limit, a title taken down — and the search's own query. Not for a failed load — that is
@@ -20,6 +20,7 @@ const ICON: Record<StateVariant, string> = { page: "size-12", section: "size-8",
  */
 export function EmptyState({
   icon: Icon,
+  art,
   title,
   about,
   note,
@@ -32,6 +33,8 @@ export function EmptyState({
   className,
 }: {
   icon?: LucideIcon;
+  /** A drawing in place of the glyph (`page` and `section`): an empty calendar's month, the 404's mark, a search's posters. Decorative. */
+  art?: ReactNode;
   title: string;
   /** For a screen reader: why it is so, what the action does. Never shown. */
   about?: ReactNode;
@@ -78,8 +81,12 @@ export function EmptyState({
         className,
       )}
     >
-      {Icon && (
-        <Icon aria-hidden strokeWidth={variant === "page" ? 1.5 : 1.75} className={cn(ICON[variant], "mb-4 text-text-3")} />
+      {art ? (
+        <div aria-hidden className="mb-6">
+          {art}
+        </div>
+      ) : (
+        Icon && <Icon aria-hidden strokeWidth={variant === "page" ? 1.5 : 1.75} className={cn(ICON[variant], "mb-4 text-text-3")} />
       )}
       <H className={cn("max-w-md text-balance text-text-1", variant === "page" ? "text-h2" : "text-h3")}>{heading}</H>
       {about && <p className="sr-only">{about}</p>}

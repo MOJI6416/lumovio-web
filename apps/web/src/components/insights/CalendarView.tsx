@@ -2,7 +2,7 @@
 
 import type { CalendarEvent } from "@lumovio/contracts";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Tv } from "lucide-react";
+import { Tv } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { lazy, Suspense, useEffect } from "react";
 import { Artwork } from "@/components/media/Artwork";
@@ -61,7 +61,7 @@ export function CalendarView() {
       isEmpty={(d) => d.events.length === 0}
       empty={
         <EmptyState
-          icon={CalendarDays}
+          art={<MonthArt />}
           title={t("empty")}
           about={t("emptyHint")}
           action={
@@ -76,6 +76,18 @@ export function CalendarView() {
     >
       {(d) => <Timeline events={d.events} today={today} zone={zone} />}
     </QueryState>
+  );
+}
+
+/** The empty calendar's drawing: a month of blank days, one of them ringed. */
+function MonthArt() {
+  return (
+    <span className="grid w-56 grid-cols-7 gap-1.5 md:w-64">
+      {Array.from({ length: 35 }, (_, d) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing of blank days
+        <span key={d} className={d === 17 ? "h-7 rounded-sm ring-2 ring-progress ring-inset" : "h-7 rounded-sm bg-text-1/6"} />
+      ))}
+    </span>
   );
 }
 

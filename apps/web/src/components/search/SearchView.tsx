@@ -17,6 +17,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadMore } from "@/components/ui/LoadMore";
 import { Progress } from "@/components/ui/Progress";
 import { api } from "@/lib/api";
+import { tmdbImage } from "@/lib/images";
 import { AI_MAX, AI_MIN, AiPanel, useAiSearch } from "./AiSearch";
 import { recentSearches } from "./recent-searches";
 import { BestMatchBlock, PageGroup, PeopleGrid, ResultGrid, ResultGroups, ResultsSkeleton } from "./SearchResults";
@@ -183,6 +184,8 @@ export function SearchView({
     select: (d) => popularOf(d.rows),
   });
   const popular = popularProp.length > 0 ? popularProp : (popularQuery.data ?? []);
+  // Nothing found: three of what's popular, fanned out, stand for the empty result.
+  const fan = popular.flatMap((x) => (x.posterPath ? [x.posterPath] : [])).slice(0, 3);
   const tiles = tilesFor(allTiles, kids);
 
   const focusField = () => requestAnimationFrame(() => inputRef.current?.focus());
@@ -331,6 +334,7 @@ export function SearchView({
         <div className="mt-8" onClickCapture={rememberOnOpen}>
           <EmptyState
             icon={Search}
+            art={fan.length === 3 && <PosterFan posters={fan} />}
             title={t("noResults", { q: debounced })}
             // A kids profile whose search found only what it can't open is told so: a limit, in sight.
             note={data?.hidden ? t("hiddenAllForKids") : undefined}
@@ -424,5 +428,18 @@ export function SearchView({
         </div>
       )}
     </div>
+  );
+}
+
+/** The empty search's drawing: three posters fanned out, dimmed, the middle one raised. */
+function PosterFan({ posters }: { posters: string[] }) {
+  const tilt = ["-rotate-6 translate-y-1", "-translate-y-1.5", "rotate-6 translate-y-1"];
+  return (
+    <span className="flex gap-2">
+      {posters.map((p, i) => (
+        // biome-ignore lint/performance/noImgElement: a small decorative thumbnail
+        <img key={p} src={tmdbImage(p, "w185") ?? undefined} alt="" loading="lazy" className={cn("aspect-2/3 w-16 rounded-md bg-surface-2 object-cover opacity-55", tilt[i])} />
+      ))}
+    </span>
   );
 }

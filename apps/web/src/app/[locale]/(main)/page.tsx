@@ -1,10 +1,12 @@
 import type { CatalogPage, CatalogRow, ContinueWatchingItem, Genre, Recommendations, SetupState, TitleSummary } from "@lumovio/contracts";
 import { clsx } from "clsx";
-import { Clapperboard, MonitorSmartphone, Server } from "lucide-react";
+import { Laptop, Smartphone, Tv } from "lucide-react";
 import { headers } from "next/headers";
 import { userAgent } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ServerMark } from "@/components/connections/ServerMark";
 import { Billboard } from "@/components/media/Billboard";
+import { BrandMark } from "@/components/media/BrandMark";
 import { cardRow, cardShelf, forCard } from "@/components/media/card-data";
 import { ContinueRow } from "@/components/media/ContinueRow";
 import { PersonalShelf } from "@/components/media/ForYouRow";
@@ -148,7 +150,8 @@ async function Home({ params }: { params: Promise<{ locale: string }> }) {
       {featured && <Billboard items={home.featured} genres={[...movieGenres.genres, ...tvGenres.genres]} />}
       {guest && (
         // What Lumovio is, on the billboard's stage in the first screen: the tagline and the way in (GuestGate), and —
-        // for someone who came for the first time — three short lines of what it does and a link to the page that says
+        // for someone who came for the first time — three tiles of what it does, each with the marks of what it means
+        // (the servers it plays from, the ratings it shows, the screens it follows), and a link to the page that says
         // more. On a phone the buttons come right under the tagline, so the way in stays in the first screen above the
         // bottom bar; from sm they stand beside it.
         <section
@@ -164,17 +167,26 @@ async function Home({ params }: { params: Promise<{ locale: string }> }) {
           <div className="flex shrink-0 flex-wrap gap-3">
             <GuestGateLinks lead="signUp" />
           </div>
-          <ul className="grid gap-3 sm:col-span-2 md:grid-cols-3 md:gap-8">
+          <ul className="grid gap-2.5 sm:col-span-2 md:grid-cols-3 md:gap-4">
             {(
               [
-                [Clapperboard, "home.guestFact1"],
-                [MonitorSmartphone, "home.guestFact2"],
-                [Server, "home.guestFact3"],
+                [
+                  "home.guestFact3",
+                  (["jellyfin", "plex", "torrserver"] as const).map((k) => (
+                    <span key={k} className="flex size-8 items-center justify-center">
+                      <ServerMark kind={k} />
+                    </span>
+                  )),
+                ],
+                ["home.guestFact1", (["imdb", "rotten_tomatoes", "letterboxd"] as const).map((b) => <BrandMark key={b} brand={b} />)],
+                ["home.guestFact2", ([["phone", Smartphone], ["laptop", Laptop], ["tv", Tv]] as const).map(([k, Icon]) => <Icon key={k} className="size-6 text-text-1" />)],
               ] as const
-            ).map(([Icon, key]) => (
-              <li key={key} className="flex items-start gap-3 text-body-s text-text-2">
-                <Icon aria-hidden className="mt-px size-5 shrink-0 text-text-1" />
-                {t(key)}
+            ).map(([key, marks]) => (
+              <li key={key} className="flex flex-col gap-3 rounded-lg bg-surface-1 p-4 md:p-5">
+                <span aria-hidden className="flex h-8 items-center gap-3 text-h3">
+                  {marks}
+                </span>
+                <span className="text-body-s text-text-2">{t(key)}</span>
               </li>
             ))}
           </ul>
