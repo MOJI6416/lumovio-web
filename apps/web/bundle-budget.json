@@ -272,8 +272,8 @@
       "jsChunks": 13
     },
     "/[locale]/tvui/watch/[ref]": {
-      "jsGzip": 537452,
-      "cssGzip": 22279,
+      "jsGzip": 553584,
+      "cssGzip": 29838,
       "jsChunks": 23
     },
     "/[locale]/u/[handle]": {

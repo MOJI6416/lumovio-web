@@ -82,6 +82,7 @@ export async function TitleHero({ details: d, core }: { details: TitleDetails; c
             key={p.id}
             href={personHref(p)}
             tabIndex={-1}
+            aria-label={p.name}
             className={clsx(
               "block size-9 shrink-0 overflow-hidden rounded-full bg-surface-2 ring-2 ring-bg max-md:pointer-events-none lg:size-11",
               i > 0 && "-ms-2.5 lg:-ms-3",
