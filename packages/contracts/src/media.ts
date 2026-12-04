@@ -223,6 +223,8 @@ export interface AwardPicture {
   width: number;
   height: number;
   kind: "logo" | "statuette";
+  /** How it is drawn in one colour, as a studio's logo (a statuette on a clear ground: its outline, `mono`). */
+  tone: LogoTone;
 }
 
 /** A title's or a person's nominations for one award (the Academy Awards): how many won, the lines the wins first. */
@@ -230,7 +232,7 @@ export interface AwardGroup {
   /** The award's own code. */
   code: string;
   name: string;
-  /** Its mark beside its name: its logo where it fits a square (not wider than 2:1), else its statuette; none — none. */
+  /** Its mark beside its name: its logo, else its statuette, where one reads in one colour; none — none. */
   picture?: AwardPicture | null;
   wins: number;
   nominations: number;
@@ -434,7 +436,7 @@ export type AwardTitle = TitleSummary & {
 export interface AwardPage {
   code: string;
   name: string;
-  /** Its logo, else its statuette; none — no picture. */
+  /** Its logo, else its statuette, where one reads in one colour; none — no picture. */
   picture?: AwardPicture | null;
   /** The section most of its nominated titles are in (the page's way back). */
   section: "movie" | "tv";
@@ -454,6 +456,8 @@ export interface AwardPage {
 export interface AwardCeremonyPage {
   code: string;
   name: string;
+  /** The award's mark, as on its page. */
+  picture?: AwardPicture | null;
   /** The ceremony's year (not the films'). */
   year: number;
   section: "movie" | "tv";

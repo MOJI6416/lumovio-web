@@ -3,8 +3,8 @@ import { tmdbImage } from "@/lib/images";
 import { cn } from "./cn";
 
 /*
- * A studio's or a network's mark in place of its name (a country's flag is ui/Flag.tsx). Plain markup — no script — so
- * it sits in server pages and client islands alike.
+ * A studio's, a network's or an award's mark in place of its name (a country's flag is ui/Flag.tsx). Plain markup — no
+ * script — so it sits in server pages and client islands alike.
  */
 
 /*
@@ -59,6 +59,8 @@ export interface MarkProps {
   /** The logo as API answers carry it; without it, or without a known tone, the name is shown in words. */
   logoPath: string | null | undefined;
   logoTone: LogoTone | null | undefined;
+  /** Lumovio's own copy of the picture (an award's), in place of a source's logo. */
+  src?: string;
   /** Its name: the picture's text, and the words shown without one. */
   name: string;
   size: MarkSize;
@@ -75,9 +77,9 @@ export interface MarkProps {
  * The logo in the text's one colour (white on dark and on a stage, black on light), by how it is drawn: a one-colour
  * logo's shape; a colour one's dark parts or light parts. Without a logo or a known tone: the name.
  */
-export function Mark({ logoPath, logoTone, name, size, className, nameClassName, decorative, eager }: MarkProps) {
+export function Mark({ logoPath, logoTone, src: own, name, size, className, nameClassName, decorative, eager }: MarkProps) {
   const s = SIZES[size];
-  const src = logoTone ? tmdbImage(logoPath, s.file) : null;
+  const src = logoTone ? (own ?? tmdbImage(logoPath, s.file)) : null;
   if (!src) return decorative ? null : <span className={nameClassName}>{name}</span>;
   return (
     <img

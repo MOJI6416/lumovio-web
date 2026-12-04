@@ -5,6 +5,7 @@ import { awardOf, nameIn } from "@/components/award/award-data";
 import { AwardTitles } from "@/components/award/AwardTitles";
 import { LinkChip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Mark } from "@/components/ui/Mark";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Link } from "@/i18n/navigation";
 import { awardHref, sectionHref } from "@/lib/hub-href";
@@ -69,7 +70,13 @@ export default async function AwardRoute({ params }: { params: Params }) {
     <div className="page-x mx-auto max-w-media">
       <PageHeader
         back={{ href: sectionHref(a.section), label: a.section === "tv" ? t("browse.titleSeries") : t("browse.titleMovies") }}
-        title={a.name}
+        title={
+          <>
+            {/* Its mark in one colour over its name, as a company's; none where it has none that reads so. */}
+            {a.picture && <Mark src={a.picture.url} logoPath={null} logoTone={a.picture.tone} name={a.name} size="lg" decorative eager className="mb-3 block" />}
+            {a.name}
+          </>
+        }
         description={<span className="tabular-nums">{facts.join(" · ")}</span>}
       />
       <div className="flex flex-col gap-12">

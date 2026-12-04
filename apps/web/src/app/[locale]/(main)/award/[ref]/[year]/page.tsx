@@ -8,6 +8,7 @@ import { Tag } from "@/components/ui/Badge";
 import { LinkChip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Link } from "@/components/ui/Link";
+import { Mark } from "@/components/ui/Mark";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { awardHref } from "@/lib/hub-href";
 import { breadcrumbJsonLd, collectionPageJsonLd } from "@/lib/json-ld";
@@ -116,7 +117,13 @@ export default async function CeremonyRoute({ params }: { params: Params }) {
     <div className="page-x mx-auto max-w-media">
       <PageHeader
         back={{ href: award, label: c.name }}
-        title={title}
+        title={
+          <>
+            {/* The award's mark over the ceremony's name, as on the award's page. */}
+            {c.picture && <Mark src={c.picture.url} logoPath={null} logoTone={c.picture.tone} name={c.name} size="lg" decorative eager className="mb-3 block" />}
+            {title}
+          </>
+        }
         description={<span className="tabular-nums">{[t("awards.categories", { count: c.categories.length }), t("awards.nominations", { count: c.nominations })].join(" · ")}</span>}
       />
       <div className="flex flex-col gap-12">
