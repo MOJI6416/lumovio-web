@@ -473,7 +473,7 @@ function AvailabilityLine({
 }
 
 // How a service offers the title, as "Where to watch" groups it: in a subscription, free (with ads), for money.
-const OFFER_KIND = { flatrate: "title.offerFlatrate", free: "title.offerFree", ads: "title.offerAds", rent: "title.offersPaid", buy: "title.offersPaid" } as const;
+const OFFER_KIND = { flatrate: "title.offerFlatrate", free: "title.offerFree", ads: "title.offerAds", rent: "title.offerRent", buy: "title.offerBuy" } as const;
 
 /**
  * Where it streams and nothing else to say: a pill of glass under the actions — the services' logos overlapping, the
@@ -483,7 +483,9 @@ const OFFER_KIND = { flatrate: "title.offerFlatrate", free: "title.offerFree", a
 function OffersPill({ rows }: { rows: ServiceOffer[] }) {
   const t = useTranslations();
   const [first] = rows;
-  const ways = [...new Set(rows.flatMap((r) => r.kinds.map((k) => OFFER_KIND[k])))];
+  const found = [...new Set(rows.flatMap((r) => r.kinds.map((k) => OFFER_KIND[k])))];
+  // Rent and buy together are one way: "Rent or buy".
+  const ways = found.length === 2 && found.includes("title.offerRent") && found.includes("title.offerBuy") ? (["title.offersPaid"] as const) : found;
   const way = ways.length === 1 && ways[0] ? t(ways[0]) : null;
   if (!first) return null;
   return (
