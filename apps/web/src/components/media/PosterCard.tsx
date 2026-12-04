@@ -4,6 +4,7 @@ import type { TitleSummary } from "@lumovio/contracts";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
+import { useHydrated } from "@/components/title/hydrated";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useCardFact } from "@/hooks/useCardFact";
 import { useLibraryState } from "@/hooks/useLibraryState";
@@ -19,9 +20,15 @@ import { CardRating, ratingText } from "./CardRating";
 import { POSTER_SIZES } from "./card-sizes";
 import { useDismissed } from "./shelf-context";
 
-/** The card's one personal mark: "Watched" outranks "Watchlist". */
+/**
+ * The card's one personal mark: "Watched" outranks "Watchlist". None while the server's HTML is hydrated, as the server
+ * drew none: the library state of a title may already be in the cache by then (another card of it higher on the page
+ * asked first), and a mark only the client draws would make React throw the page's HTML away. It shows right after.
+ */
 export function useCardMark(title: Pick<TitleSummary, "id" | "kind">, enabled = true) {
-  const { data: state } = useLibraryState(title.id, enabled);
+  const hydrated = useHydrated();
+  const { data } = useLibraryState(title.id, enabled);
+  const state = hydrated ? data : undefined;
   const watched = state ? state.watchedCount > 0 || Boolean(state.progress?.completed && title.kind === "movie") : false;
   const mark: PersonalMark = watched ? "watched" : state?.inWatchlist ? "watchlist" : null;
   return { state, mark };
