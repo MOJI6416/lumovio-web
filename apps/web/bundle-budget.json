@@ -72,9 +72,9 @@
       "jsChunks": 14
     },
     "/[locale]/dev/ui": {
-      "jsGzip": 253563,
-      "cssGzip": 20624,
-      "jsChunks": 19
+      "jsGzip": 261294,
+      "cssGzip": 29762,
+      "jsChunks": 20
     },
     "/[locale]/import": {
       "jsGzip": 204124,
@@ -112,9 +112,9 @@
       "jsChunks": 12
     },
     "/[locale]/person/[slug]": {
-      "jsGzip": 204110,
-      "cssGzip": 20624,
-      "jsChunks": 14
+      "jsGzip": 210321,
+      "cssGzip": 29762,
+      "jsChunks": 16
     },
     "/[locale]/profiles": {
       "jsGzip": 187690,
@@ -207,9 +207,9 @@
       "jsChunks": 14
     },
     "/[locale]/title/[ref]": {
-      "jsGzip": 220364,
-      "cssGzip": 20624,
-      "jsChunks": 16
+      "jsGzip": 227278,
+      "cssGzip": 29762,
+      "jsChunks": 18
     },
     "/[locale]/tvui": {
       "jsGzip": 208141,
@@ -282,9 +282,9 @@
       "jsChunks": 14
     },
     "/[locale]/watch/[ref]": {
-      "jsGzip": 527290,
-      "cssGzip": 20624,
-      "jsChunks": 22
+      "jsGzip": 543489,
+      "cssGzip": 29762,
+      "jsChunks": 23
     },
     "/[locale]/anime/[facet]/[value]": {
       "jsGzip": 215945,

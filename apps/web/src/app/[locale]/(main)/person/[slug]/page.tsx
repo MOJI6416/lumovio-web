@@ -12,11 +12,13 @@ import { PersonCard } from "@/components/media/PersonCard";
 import { PosterCard } from "@/components/media/PosterCard";
 import { Row } from "@/components/media/Row";
 import { Bio } from "@/components/person/Bio";
-import { age, character, countGroups, GROUPS, type Group, knownFor, mainGroup, type RowCredit } from "@/components/person/credits";
+import { age, character, countGroups, GROUPS, type Group, groupsOf, knownFor, mainGroup, type RowCredit } from "@/components/person/credits";
 import { Filmography } from "@/components/person/Filmography";
 import { PersonMuteSlot } from "@/components/person/PersonMuteSlot";
 import { ReportMistake } from "@/components/report/ReportMistake";
 import { BelowFold } from "@/components/shell/BelowFold";
+import { GLASS } from "@/components/ui/button-class";
+import { Mark } from "@/components/ui/Mark";
 import { PendingDetails } from "@/components/ui/PendingDetails";
 import { commonsFile } from "@/lib/commons";
 import { MaturityBlocked } from "@/components/title/MaturityBlocked";
@@ -24,7 +26,7 @@ import { Link } from "@/i18n/navigation";
 import { ApiRequestError } from "@/lib/api";
 import { OG_IMAGE } from "@/lib/brand";
 import { formatDate, latinLang } from "@/lib/format";
-import { tmdbImage } from "@/lib/images";
+import { BACKDROP_SIZES, backdropSrcSet, tmdbImage } from "@/lib/images";
 import { optional } from "@/lib/optional";
 import { personJsonLd } from "@/lib/json-ld";
 import { canonicalLocale, localizedPath, ogBase, seoAlternates } from "@/lib/seo";
@@ -60,6 +62,9 @@ const LINK = "inline-flex min-h-8 items-center gap-1 text-body text-text-1 under
 
 const known = (p: PersonDetails) => knownFor(p.credits, mainGroup(p, countGroups(p.credits)));
 
+// A figure of the stage on glass (blurred over the art; a veil on a plain page).
+const FIGURE = `flex min-w-32 flex-col gap-0.5 rounded-lg bg-(--glass) px-4 py-3 ${GLASS}`;
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug } = await params;
   // Metadata only: a page that fails to load says so itself.
@@ -90,10 +95,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 /**
  * A person's page: it answers "what else is there with them".
- * At the top who they are — the photo in a circle, as everywhere a person is (their card, Search's best match), what they
- * do in words ("Actor · Producer · Director", "Actress" for a woman), the name, the birth date with the age and the place,
- * the biography in three lines with "More" (none without one) and, for a signed-in profile, "Don't show in
- * recommendations". Then "Known for", a shelf of the best-known titles in what they are known for (an actor's real
+ * At the top who they are, on a stage when one of their best-known works has a frame: the frame on the end side, as a
+ * title's hero, their photo as a portrait (a circle under a band of the frame on a phone), what they do in words ("Actor ·
+ * Producer · Director", "Actress" for a woman), the name, the birth date with the age and the place, and figures on
+ * glass — how many works in each profession and over which years, the award they have most. Without such a frame the
+ * photo is a circle beside the name, as everywhere a person is. Then the biography in three lines with "More" (none
+ * without one) and, for a signed-in profile, "Don't show in recommendations". Then "Known for", a shelf of the best-known titles in what they are known for (an actor's real
  * roles, the character under the poster), and the filmography, one profession at a time, by year. Last, the person on
  * other sites. A kids profile sees only the titles it may open; data TMDB gives only in English is marked `lang="en"`.
  */
@@ -160,100 +167,203 @@ export default async function PersonPage({ params }: { params: Params }) {
   // tooltip — not a line on the page; the site's Credits page says where such photos come from.
   const commons = !p.profilePath && p.photo ? { ...p.photo, file: commonsFile(p.photo.path) } : null;
   const commonsTitle = commons ? [commons.author, commons.license, "Wikimedia Commons"].filter(Boolean).join(" · ") : undefined;
+  // The stage's frame: from the best-known work that has one.
+  const frame = best.find((c) => c.backdropPath)?.backdropPath ?? null;
+  const photo = commons ? commons.file.thumb(500) : tmdbImage(p.profilePath, "h632");
+  const photoSet = p.profilePath
+    ? `${tmdbImage(p.profilePath, "w185")} 185w, ${tmdbImage(p.profilePath, "h632")} 421w`
+    : commons
+      ? `${commons.file.thumb(250)} 250w, ${commons.file.thumb(500)} 500w`
+      : undefined;
+  // The figures: works in each of their professions (what they are known for first) with the years they span, and the
+  // award they have most — its mark, its wins or nominations — which leads to "Awards" below.
+  // A series' year is its first season's (a guest role in 2008 counts from 1990), so the films' years where there are any.
+  const span = (g: Group) => {
+    const all = p.credits.filter((c) => c.year && groupsOf(c).includes(g));
+    const films = all.filter((c) => c.kind === "movie");
+    const ys = (films.length ? films : all).map((c) => c.year as number);
+    if (!ys.length) return null;
+    const [from, to] = [Math.min(...ys), Math.max(...ys)];
+    return from === to ? String(from) : `${from}–${to}`;
+  };
+  const figures = [...(main && main !== "self" ? [main] : []), ...others]
+    .slice(0, 3)
+    .flatMap((g) => {
+      const label = word(g);
+      return label && counts[g] > 0 ? [{ key: g, value: counts[g], label: [label, span(g)].filter(Boolean).join(" · ") }] : [];
+    });
+  const award = p.awards?.[0];
+  const stats = (figures.length > 0 || award) && (
+    <div className="mt-5 flex flex-wrap gap-2.5 md:gap-3">
+      {figures.map((f) => (
+        <div key={f.key} className={FIGURE}>
+          <span className="text-h2 font-bold tabular-nums text-text-1">{f.value}</span>
+          <span className="text-body-s text-text-2">{f.label}</span>
+        </div>
+      ))}
+      {award && (
+        <a href="#awards" className={clsx(FIGURE, "transition-colors duration-base ease-base hover:bg-(--glass-hover)")}>
+          <span className="flex h-8 items-center text-body font-semibold text-text-1">
+            {award.picture ? <Mark logoPath={null} src={award.picture.url} logoTone={award.picture.tone} name={award.name} size="sm" /> : award.name}
+          </span>
+          <span className="text-body-s text-text-2">
+            {award.wins > 0 ? t("awards.wins", { count: award.wins }) : t("awards.nominations", { count: award.nominations })}
+          </span>
+        </a>
+      )}
+    </div>
+  );
+
+  // Who they are: what they do, the name, the dates and the place, and the titles of theirs the profile has seen.
+  const who = (
+    <>
+      {professions.length > 0 && <p className="text-body-s font-semibold text-text-2">{professions.join(" · ")}</p>}
+      <h1 className={clsx("mt-1 text-balance text-text-1", frame ? "text-display" : "text-h1")} lang={lang}>
+        {p.name}
+      </h1>
+      {/* The facts with " · " between them, the label of each for a screen reader; the place as TMDB writes it,
+          in English. */}
+      {(p.birthday || p.deathday || p.placeOfBirth) && (
+        <p className="mt-2 flex flex-wrap gap-x-2 text-body-s text-text-2 md:text-body">
+          {(p.birthday || p.deathday) && (
+            <span className={years !== null || p.placeOfBirth ? "after:ms-2 after:content-['·'_/_'']" : undefined}>
+              {/* Each date whole on its line: "22 January / 2008" broke on a phone. */}
+              {p.birthday && (
+                <span className="whitespace-nowrap">
+                  <span className="sr-only">{t("person.bornLabel")}: </span>
+                  {date(p.birthday)}
+                </span>
+              )}
+              {p.birthday && p.deathday && " – "}
+              {p.deathday && (
+                <span className="whitespace-nowrap">
+                  <span className="sr-only">{t("person.diedLabel")}: </span>
+                  {date(p.deathday)}
+                </span>
+              )}
+            </span>
+          )}
+          {years !== null && <span className={p.placeOfBirth ? "after:ms-2 after:content-['·'_/_'']" : undefined}>{t("person.age", { count: years })}</span>}
+          {p.placeOfBirth && (
+            <span lang="en">
+              <span className="sr-only">{t("person.placeLabel")}: </span>
+              {p.placeOfBirth}
+            </span>
+          )}
+        </p>
+      )}
+      {/* The person in the profile's own history: «In your history: Breaking Bad, Malcolm and 2 more». */}
+      {p.seenIn && (
+        <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-body-s text-text-2 md:text-body">
+          <span>{t("personPage.seenIn")}:</span>
+          {p.seenIn.titles.map((s, i, all) => (
+            // Each name its own target: 44 px tall on a phone, 32 from a tablet.
+            <span key={s.code} className="inline-flex items-center">
+              <Link href={titleHref({ code: s.code, kind: "movie", tmdbId: 0, title: s.name })} className="inline-flex min-h-11 items-center font-semibold text-text-1 hover:underline md:min-h-8">
+                {s.name}
+              </Link>
+              {i < all.length - 1 && ","}
+            </span>
+          ))}
+          {p.seenIn.total > p.seenIn.titles.length && <span>{t("personPage.seenMore", { count: p.seenIn.total - p.seenIn.titles.length })}</span>}
+        </p>
+      )}
+    </>
+  );
 
   return (
-    <div className="flex flex-col gap-10 pt-20 md:gap-12 md:pt-28">
+    <div className={clsx("flex flex-col gap-10 md:gap-12", !frame && "pt-20 md:pt-28")}>
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      {/* The catalog is loading the person's details: the page asks again and shows them as they come. */}
-      {/* Who: the circle and the name side by side, the biography under them on a phone and beside the circle from md. */}
-      <header className="page-x mx-auto grid w-full max-w-media grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-5 md:grid-cols-[10rem_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:items-start md:gap-x-8 xl:grid-cols-[12rem_minmax(0,1fr)] xl:gap-x-10">
-        <div title={commonsTitle} className="w-full md:row-span-2">{/* ui-lint-ignore title-attr: an extra the Credits page covers, not a name */}
-          <Artwork
-            shape="person"
-            src={commons ? commons.file.thumb(250) : tmdbImage(p.profilePath, "w185")}
-            srcSet={
-              p.profilePath
-                ? `${tmdbImage(p.profilePath, "w185")} 185w, ${tmdbImage(p.profilePath, "h632")} 421w`
-                : commons
-                  ? `${commons.file.thumb(250)} 250w, ${commons.file.thumb(500)} 500w`
-                  : undefined
-            }
-            sizes="(min-width: 1280px) 192px, (min-width: 768px) 160px, 112px"
-            alt={p.name}
-            placeholder="person"
-            priority
-            className="w-full"
-          />
-        </div>
-        {/* Without a biography the name stands by the circle's middle, as it does on a phone. */}
-        <div className={clsx("min-w-0", !bio && "md:row-span-2 md:self-center")}>
-          {professions.length > 0 && <p className="text-body-s font-semibold text-text-2">{professions.join(" · ")}</p>}
-          <h1 className="mt-1 text-h1 text-text-1" lang={lang}>
-            {p.name}
-          </h1>
-          {/* The facts with " · " between them, the label of each for a screen reader; the place as TMDB writes it,
-              in English. */}
-          {(p.birthday || p.deathday || p.placeOfBirth) && (
-            <p className="mt-2 flex flex-wrap gap-x-2 text-body-s text-text-2 md:text-body">
-              {(p.birthday || p.deathday) && (
-                <span className={years !== null || p.placeOfBirth ? "after:ms-2 after:content-['·'_/_'']" : undefined}>
-                  {/* Each date whole on its line: "22 January / 2008" broke on a phone. */}
-                  {p.birthday && (
-                    <span className="whitespace-nowrap">
-                      <span className="sr-only">{t("person.bornLabel")}: </span>
-                      {date(p.birthday)}
-                    </span>
-                  )}
-                  {p.birthday && p.deathday && " – "}
-                  {p.deathday && (
-                    <span className="whitespace-nowrap">
-                      <span className="sr-only">{t("person.diedLabel")}: </span>
-                      {date(p.deathday)}
-                    </span>
-                  )}
-                </span>
-              )}
-              {years !== null && <span className={p.placeOfBirth ? "after:ms-2 after:content-['·'_/_'']" : undefined}>{t("person.age", { count: years })}</span>}
-              {p.placeOfBirth && (
-                <span lang="en">
-                  <span className="sr-only">{t("person.placeLabel")}: </span>
-                  {p.placeOfBirth}
-                </span>
-              )}
-            </p>
+      {frame ? (
+        <>
+          {/* The stage: the frame on the end side from md on a screen no taller than 5:4 (a band under the header
+              otherwise), the portrait and the words on the stage before it, the figures on glass under the name. */}
+          <header data-hero="" className="stage relative isolate -mt-16 overflow-hidden bg-stage">
+            <div className="absolute inset-x-0 top-16 -z-20 aspect-2/1 overflow-hidden art-band:sm:aspect-video art-over:inset-x-auto art-over:end-0 art-over:top-0 art-over:aspect-video art-over:w-4/5 art-over:mask-b-from-75% art-over:ltr:mask-l-from-70% art-over:rtl:mask-r-from-70%">
+              <img src={tmdbImage(frame, "w1280") ?? undefined} srcSet={backdropSrcSet(frame)} sizes={BACKDROP_SIZES} alt="" fetchPriority="high" className="size-full object-cover object-[50%_20%] opacity-80" />
+              <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-stage to-transparent art-over:hidden" />
+            </div>
+            <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-linear-to-b from-stage/70 to-transparent art-band:hidden" />
+            <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-stage/92 via-stage/55 via-45% to-transparent to-75% art-band:hidden rtl:bg-linear-to-l" />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[60%] bg-linear-to-t from-stage via-stage/70 to-transparent art-band:hidden" />
+            <div className="page-x mx-auto w-full max-w-media pt-[calc(4rem+50vw-3.5rem)] pb-2 art-band:sm:pt-[calc(4rem+56.25vw-3.5rem)] art-over:flex art-over:min-h-[min(80svh,46rem)] art-over:items-end art-over:pt-40 art-over:pb-12">
+              <div className="flex animate-fade-up flex-col items-start gap-4 art-over:flex-row art-over:items-end art-over:gap-8">
+                {photo && (
+                  <div title={commonsTitle} className="shrink-0">{/* ui-lint-ignore title-attr: an extra the Credits page covers, not a name */}
+                    <img
+                      src={photo}
+                      srcSet={photoSet}
+                      sizes="(min-width: 48rem) and (min-aspect-ratio: 5/4) 200px, 112px"
+                      alt={p.name}
+                      fetchPriority="high"
+                      className="size-28 rounded-full bg-surface-2 object-cover ring-3 ring-stage art-over:h-67 art-over:w-50 art-over:rounded-lg art-over:shadow-float art-over:ring-0"
+                    />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  {who}
+                  {stats}
+                </div>
+              </div>
+            </div>
+          </header>
+          {(bio || p.pending || p.id > 0) && (
+            <div className="page-x mx-auto w-full max-w-media">
+              <div className="max-w-160">
+                {bio && <Bio text={bio} />}
+                {p.id > 0 && <PersonMuteSlot id={p.id} name={p.name} />}
+                {p.pending && (
+                  <div className={bio ? "mt-2" : undefined}>
+                    {/* The catalog is loading the rest: the page asks again by itself. */}
+                    <PendingDetails />
+                  </div>
+                )}
+              </div>
+            </div>
           )}
-          {/* The person in the profile's own history: «In your history: Breaking Bad, Malcolm and 2 more». */}
-          {p.seenIn && (
-            <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-body-s text-text-2 md:text-body">
-              <span>{t("personPage.seenIn")}:</span>
-              {p.seenIn.titles.map((s, i, all) => (
-                // Each name its own target: 44 px tall on a phone, 32 from a tablet.
-                <span key={s.code} className="inline-flex items-center">
-                  <Link href={titleHref({ code: s.code, kind: "movie", tmdbId: 0, title: s.name })} className="inline-flex min-h-11 items-center font-semibold text-text-1 hover:underline md:min-h-8">
-                    {s.name}
-                  </Link>
-                  {i < all.length - 1 && ","}
-                </span>
-              ))}
-              {p.seenIn.total > p.seenIn.titles.length && <span>{t("personPage.seenMore", { count: p.seenIn.total - p.seenIn.titles.length })}</span>}
-            </p>
+        </>
+      ) : (
+        // Who: the circle and the name side by side, the biography under them on a phone and beside the circle from md.
+        <header className="page-x mx-auto grid w-full max-w-media grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-5 md:grid-cols-[10rem_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:items-start md:gap-x-8 xl:grid-cols-[12rem_minmax(0,1fr)] xl:gap-x-10">
+          <div title={commonsTitle} className="w-full md:row-span-2">{/* ui-lint-ignore title-attr: an extra the Credits page covers, not a name */}
+            <Artwork
+              shape="person"
+              src={commons ? commons.file.thumb(250) : tmdbImage(p.profilePath, "w185")}
+              srcSet={
+                p.profilePath
+                  ? `${tmdbImage(p.profilePath, "w185")} 185w, ${tmdbImage(p.profilePath, "h632")} 421w`
+                  : commons
+                    ? `${commons.file.thumb(250)} 250w, ${commons.file.thumb(500)} 500w`
+                    : undefined
+              }
+              sizes="(min-width: 1280px) 192px, (min-width: 768px) 160px, 112px"
+              alt={p.name}
+              placeholder="person"
+              priority
+              className="w-full"
+            />
+          </div>
+          {/* Without a biography the name stands by the circle's middle, as it does on a phone. */}
+          <div className={clsx("min-w-0", !bio && "md:row-span-2 md:self-center")}>
+            {who}
+            {stats}
+            {!bio && p.id > 0 && <PersonMuteSlot id={p.id} name={p.name} />}
+          </div>
+          {bio && (
+            <div className="col-span-2 mt-4 min-w-0 md:col-span-1 md:col-start-2">
+              <Bio text={bio} />
+              {p.id > 0 && <PersonMuteSlot id={p.id} name={p.name} />}
+            </div>
           )}
-          {!bio && p.id > 0 && <PersonMuteSlot id={p.id} name={p.name} />}
-        </div>
-        {bio && (
-          <div className="col-span-2 mt-4 min-w-0 md:col-span-1 md:col-start-2">
-            <Bio text={bio} />
-            {p.id > 0 && <PersonMuteSlot id={p.id} name={p.name} />}
-          </div>
-        )}
-        {p.pending && (
-          <div className={clsx("col-span-2 min-w-0 md:col-span-1 md:col-start-2", bio ? "mt-2" : "mt-4")}>
-            {/* The catalog is loading the rest: the page asks again by itself. */}
-            <PendingDetails />
-          </div>
-        )}
-      </header>
+          {p.pending && (
+            <div className={clsx("col-span-2 min-w-0 md:col-span-1 md:col-start-2", bio ? "mt-2" : "mt-4")}>
+              {/* The catalog is loading the rest: the page asks again by itself. */}
+              <PendingDetails />
+            </div>
+          )}
+        </header>
+      )}
       {best.length >= 3 && (
         <Row title={t("person.knownFor")} id="known">
           {best.map((c, i) => (
