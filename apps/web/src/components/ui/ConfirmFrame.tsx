@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { PageMessages } from "@/i18n/ScopeMessages";
 import { apiErrorKey } from "@/lib/api-errors";
 import { Button } from "./Button";
 import type { ConfirmOptions, ConfirmRequest, PromptOptions } from "./ConfirmDialog";
@@ -208,7 +209,8 @@ export function ConfirmHost() {
             if (!open) finish();
           }}
           title={options.title}
-          text={options.text}
+          // A question's text may be its page's own: it reads that page's messages.
+          text={options.text && <PageMessages>{options.text}</PageMessages>}
           confirmLabel={options.confirmLabel}
           cancelLabel={options.cancelLabel}
           tone={options.tone ?? (current.kind === "confirm" ? "danger" : "primary")}

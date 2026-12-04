@@ -117,7 +117,7 @@
       "jsChunks": 14
     },
     "/[locale]/profiles": {
-      "jsGzip": 187136,
+      "jsGzip": 187690,
       "cssGzip": 20624,
       "jsChunks": 13
     },
@@ -272,7 +272,7 @@
       "jsChunks": 13
     },
     "/[locale]/tvui/watch/[ref]": {
-      "jsGzip": 537111,
+      "jsGzip": 537452,
       "cssGzip": 22279,
       "jsChunks": 23
     },

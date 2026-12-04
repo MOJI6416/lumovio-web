@@ -13,7 +13,9 @@ import { ThemeSync } from "@/components/shell/ThemeSync";
 import { ThemeScript } from "@/components/shell/ThemeScript";
 import { DragScroll } from "@/components/ui/DragScroll";
 import { MarkFilters } from "@/components/ui/Mark";
+import { CLIENT_MESSAGES } from "@/i18n/client-messages.gen";
 import { localeInfo } from "@/i18n/locales";
+import { pickMessages } from "@/i18n/pick-messages";
 import { BRAND_LIME, OG_IMAGE } from "@/lib/brand";
 import { APPLE_STARTUP_IMAGES } from "@/lib/brand-startup.gen";
 import { ogLocale, SITE_URL } from "@/lib/seo";
@@ -87,9 +89,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const [messages, meState, c, h] = await Promise.all([getMessages(), getMeState(), cookies(), headers()]);
-  // Every page carries the client's messages in its HTML; the design-system showcase's (a tenth of the catalogue) only
-  // its own page does (dev/ui), so the others download and parse less before they respond.
-  const { devUi: _showcase, ...clientMessages } = messages;
+  // Every page carries in its HTML the messages its client components can read: here the ones the shell and every page
+  // need, each part of the site's own in its layout (ClientMessages), so a page downloads and parses a fraction of the
+  // catalogue before it responds.
+  const clientMessages = pickMessages(messages, CLIENT_MESSAGES.root);
   // The API not answering is not "signed out": the header then offers no sign-in either.
   const me = meState === "unavailable" ? null : meState;
   const info = localeInfo(locale);

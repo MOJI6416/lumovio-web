@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { type ComponentProps, useState } from "react";
 import { BrandLoader } from "@/components/ui/BrandMotion";
 import { IconButton } from "@/components/ui/IconButton";
+import { PageMessages } from "@/i18n/ScopeMessages";
 import type { LaunchScene } from "./launch";
 
 /**
@@ -26,12 +27,17 @@ export default function LaunchSceneContent({ scene, since }: { scene: LaunchScen
         <Later at={300} since={since} role="status" aria-live="polite" className="flex max-w-120 flex-col items-center gap-3 text-center">
           <BrandLoader size="lg" />
           <p className="text-body font-semibold text-text-1">{status ?? t("loading")}</p>
-          {detail && <p className="break-words text-body-s text-text-2 tabular-nums">{detail}</p>}
+          {/* The page that began the launch gave these: they read its messages. */}
+          {detail && (
+            <p className="break-words text-body-s text-text-2 tabular-nums">
+              <PageMessages>{detail}</PageMessages>
+            </p>
+          )}
         </Later>
       </div>
       {actions && (
         <Later at={4000} since={since} className="absolute inset-x-0 bottom-[max(2rem,env(safe-area-inset-bottom))] flex flex-wrap justify-center gap-3 px-4 md:bottom-12">
-          {actions}
+          <PageMessages>{actions}</PageMessages>
         </Later>
       )}
     </>

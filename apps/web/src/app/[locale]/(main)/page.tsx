@@ -21,6 +21,7 @@ import { BelowFold } from "@/components/shell/BelowFold";
 import { GuestGateLinks } from "@/components/shell/GuestGate";
 import { ServiceUnavailable } from "@/components/shell/ServiceUnavailable";
 import { Link } from "@/components/ui/Link";
+import { ClientMessages } from "@/i18n/ClientMessages";
 import { meFailure } from "@/lib/me-state";
 import { ON_MY_SERVERS_HREF } from "@/lib/on-my-servers";
 import { optional } from "@/lib/optional";
@@ -49,7 +50,15 @@ const LANDSCAPE_ROWS = new Set(["popular_tv", "on_air", "miniseries"]);
  * when there is something to continue — on a phone, a desktop and a wide screen. No explanatory lines, except for someone
  * new: a guest's welcome says in three short lines what Lumovio is, and links to the page that says more.
  */
-export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+export default function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  return (
+    <ClientMessages scope="home">
+      <Home params={params} />
+    </ClientMessages>
+  );
+}
+
+async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
@@ -62,7 +71,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   }
   const profile = me?.activeProfile ?? null;
   const empty = { items: [] as TitleSummary[], wanted: [] as TitleSummary[] };
-  // A search engine gets the error page's 5xx instead (whole pages for robots, BootBoundary): a 200 saying "unavailable"
+  // A search engine gets the error page's 5xx instead: a 200 saying "unavailable"
   // at the home's address reads as a soft 404 there, a 5xx as "come back later".
   const bot = userAgent({ headers: await headers() }).isBot;
   const [home, movieGenres, tvGenres, cont, onServers, recs, library, setup] = await Promise.all([
