@@ -325,6 +325,7 @@
     "sortCoverage": "{rated, plural, one {# titolo su {of} ha un voto di {source}} many {# di titoli su {of} hanno un voto di {source}} other {# titoli su {of} hanno un voto di {source}}}",
     "sortCoverageRevenue": "{rated, plural, one {# titolo su {of} ha incassi noti} many {# di titoli su {of} hanno incassi noti} other {# titoli su {of} hanno incassi noti}}",
     "sortCoverageAwards": "{rated, plural, one {# titolo su {of} è premiato} many {# di titoli su {of} sono premiati} other {# titoli su {of} sono premiati}}",
+    "sortSourceKinopoisk": "Kinopoisk",
     "genres": "Generi",
     "years": "Anni",
     "from": "Da",

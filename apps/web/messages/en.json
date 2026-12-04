@@ -325,6 +325,7 @@
     "sortCoverage": "{rated, plural, one {# title} other {# titles}} rated on {source} of {of}",
     "sortCoverageRevenue": "{rated, plural, one {# title} other {# titles}} with box office of {of}",
     "sortCoverageAwards": "{rated, plural, one {# title} other {# titles}} with awards of {of}",
+    "sortSourceKinopoisk": "Kinopoisk",
     "genres": "Genres",
     "years": "Years",
     "from": "From",

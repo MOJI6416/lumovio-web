@@ -389,7 +389,6 @@ export function BrowseView({
   const state = browseState((k) => params.get(k), anime);
   const { me } = useSession();
   const tl = useTranslations("library");
-  const tcr = useTranslations("credit");
   // "Save as list" (null) or a smart list's "Edit conditions" (its list, `?editList=`) open the dialog; false — closed.
   const [saving, setSaving] = useState<RulesEdit | null | false>(false);
   const [gate, setGate] = useState(false);
@@ -635,7 +634,7 @@ export function BrowseView({
               ? t("sortCoverageRevenue", { rated: coverage.rated, of: format.number(coverage.of) })
               : state.sort === "awards"
                 ? t("sortCoverageAwards", { rated: coverage.rated, of: format.number(coverage.of) })
-                : t("sortCoverage", { rated: coverage.rated, of: format.number(coverage.of), source: INDEX_SORTS[state.sort] ?? tcr("kinopoisk") })
+                : t("sortCoverage", { rated: coverage.rated, of: format.number(coverage.of), source: INDEX_SORTS[state.sort] ?? t("sortSourceKinopoisk") })
             : first && !first.totalIsEstimate && first.totalResults > 0
               ? countText(first.totalResults)
               : null}

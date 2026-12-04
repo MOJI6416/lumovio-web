@@ -325,6 +325,7 @@
     "sortCoverage": "{rated, plural, one {# тайтл} few {# тайтла} many {# тайтлов} other {# тайтла}} с оценкой {source} из {of}",
     "sortCoverageRevenue": "{rated, plural, one {# тайтл} few {# тайтла} many {# тайтлов} other {# тайтла}} с кассовыми сборами из {of}",
     "sortCoverageAwards": "{rated, plural, one {# тайтл} few {# тайтла} many {# тайтлов} other {# тайтла}} с наградами из {of}",
+    "sortSourceKinopoisk": "Кинопоиска",
     "genres": "Жанры",
     "years": "Годы",
     "from": "С",

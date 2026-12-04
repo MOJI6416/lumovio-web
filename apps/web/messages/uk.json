@@ -325,6 +325,7 @@
     "sortCoverage": "{rated, plural, one {# тайтл} few {# тайтли} many {# тайтлів} other {# тайтлу}} з оцінкою {source} із {of}",
     "sortCoverageRevenue": "{rated, plural, one {# тайтл} few {# тайтли} many {# тайтлів} other {# тайтлу}} з касовими зборами із {of}",
     "sortCoverageAwards": "{rated, plural, one {# тайтл} few {# тайтли} many {# тайтлів} other {# тайтлу}} з нагородами із {of}",
+    "sortSourceKinopoisk": "Кінопошуку",
     "genres": "Жанри",
     "years": "Роки",
     "from": "З",

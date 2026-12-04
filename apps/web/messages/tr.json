@@ -325,6 +325,7 @@
     "sortCoverage": "{rated, plural, one {{of} içerikten # tanesinin {source} puanı var} other {{of} içerikten # tanesinin {source} puanı var}}",
     "sortCoverageRevenue": "{rated, plural, one {{of} içerikten # tanesinin hasılatı biliniyor} other {{of} içerikten # tanesinin hasılatı biliniyor}}",
     "sortCoverageAwards": "{rated, plural, one {{of} içerikten # tanesinin ödülü var} other {{of} içerikten # tanesinin ödülü var}}",
+    "sortSourceKinopoisk": "Kinopoisk",
     "genres": "Türler",
     "years": "Yıllar",
     "from": "Başlangıç",

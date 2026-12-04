@@ -325,6 +325,7 @@
     "sortCoverage": "{rated, plural, one {# título} many {# de títulos} other {# títulos}} de {of} con nota en {source}",
     "sortCoverageRevenue": "{rated, plural, one {# título} many {# de títulos} other {# títulos}} de {of} con taquilla conocida",
     "sortCoverageAwards": "{rated, plural, one {# título} many {# de títulos} other {# títulos}} de {of} con premios",
+    "sortSourceKinopoisk": "Kinopoisk",
     "genres": "Géneros",
     "years": "Años",
     "from": "Desde",
