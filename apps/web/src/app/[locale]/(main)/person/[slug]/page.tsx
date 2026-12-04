@@ -98,7 +98,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
  * At the top who they are, on a stage when one of their best-known works has a frame: the frame on the end side, as a
  * title's hero, their photo as a portrait (a circle under a band of the frame on a phone), what they do in words ("Actor ·
  * Producer · Director", "Actress" for a woman), the name, the birth date with the age and the place, and figures on
- * glass — how many works in each profession and over which years, the award they have most. Without such a frame the
+ * glass — how many works in each profession and over which years, their first award (a major one, else the most won). Without such a frame the
  * photo is a circle beside the name, as everywhere a person is. Then the biography in three lines with "More" (none
  * without one) and, for a signed-in profile, "Don't show in recommendations". Then "Known for", a shelf of the best-known titles in what they are known for (an actor's real
  * roles, the character under the poster), and the filmography, one profession at a time, by year. Last, the person on
@@ -176,7 +176,8 @@ export default async function PersonPage({ params }: { params: Params }) {
       ? `${commons.file.thumb(250)} 250w, ${commons.file.thumb(500)} 500w`
       : undefined;
   // The figures: works in each of their professions (what they are known for first) with the years they span, and the
-  // award they have most — its mark, its wins or nominations — which leads to "Awards" below.
+  // first of their awards (the API puts the major ones first, then the most won) — its mark, its wins or nominations —
+  // which leads to "Awards" below.
   // A series' year is its first season's (a guest role in 2008 counts from 1990), so the films' years where there are any.
   const span = (g: Group) => {
     const all = p.credits.filter((c) => c.year && groupsOf(c).includes(g));
