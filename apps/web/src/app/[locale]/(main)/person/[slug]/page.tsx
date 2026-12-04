@@ -222,8 +222,8 @@ export default async function PersonPage({ params }: { params: Params }) {
       <h1 className={clsx("mt-1 text-balance text-text-1", frame ? "text-display" : "text-h1")} lang={lang}>
         {p.name}
       </h1>
-      {/* The facts with " · " between them, the label of each for a screen reader; the place as TMDB writes it,
-          in English. */}
+      {/* The facts with " · " between them, the label of each for a screen reader; the place in the page's language
+          where the catalog has it, else in English. */}
       {(p.birthday || p.deathday || p.placeOfBirth) && (
         <p className="mt-2 flex flex-wrap gap-x-2 text-body-s text-text-2 md:text-body">
           {(p.birthday || p.deathday) && (
@@ -246,7 +246,7 @@ export default async function PersonPage({ params }: { params: Params }) {
           )}
           {years !== null && <span className={p.placeOfBirth ? "after:ms-2 after:content-['·'_/_'']" : undefined}>{t("person.age", { count: years })}</span>}
           {p.placeOfBirth && (
-            <span lang="en">
+            <span lang={latinLang(p.placeOfBirth, locale)}>
               <span className="sr-only">{t("person.placeLabel")}: </span>
               {p.placeOfBirth}
             </span>
