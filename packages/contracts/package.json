@@ -11,7 +11,8 @@
     "./dubbing": "./src/dubbing.ts",
     "./release-packs": "./src/release-packs.ts",
     "./release-names": "./src/release-names.ts",
-    "./slug": "./src/slug.ts"
+    "./slug": "./src/slug.ts",
+    "./countries": "./src/countries.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

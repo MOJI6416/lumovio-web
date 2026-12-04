@@ -736,7 +736,17 @@ export type SearchQuery = z.infer<typeof SearchQuery>;
 export type SearchPage =
   | { type: "hub"; hub: HubLink }
   | { type: "collection"; code: string; name: string; parts: number; backdropPath: string | null }
-  | { type: "company"; code: string; name: string; roles: ("production" | "network")[]; backdropPath: string | null; logoPath?: string | null; logoTone?: LogoTone | null };
+  | {
+      type: "company";
+      code: string;
+      name: string;
+      roles: ("production" | "network")[];
+      backdropPath: string | null;
+      logoPath?: string | null;
+      logoTone?: LogoTone | null;
+      /** Its country (ISO 3166-1), which tells it from a company of the same name elsewhere. */
+      country?: string | null;
+    };
 
 export interface CatalogSearch {
   titles: Paged<TitleSummary>;
