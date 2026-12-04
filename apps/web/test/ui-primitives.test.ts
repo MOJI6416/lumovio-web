@@ -75,9 +75,11 @@ describe("cn: the minimal tailwind-merge configuration", () => {
 describe("Button variants", () => {
   it("has only the five design variants, none of them redrawn as a stage", () => {
     expect(classes(buttonClass("primary"))).toEqual(expect.arrayContaining(["bg-text-1", "text-bg"]));
-    expect(classes(buttonClass("secondary"))).toEqual(expect.arrayContaining(["bg-surface-2", "border-line-2"]));
+    // The glass: a veil of the text's colour, no border.
+    expect(classes(buttonClass("secondary"))).toEqual(expect.arrayContaining(["bg-(--glass)", "text-text-1"]));
+    expect(classes(buttonClass("secondary")).some((c) => c.startsWith("border"))).toBe(false);
     expect(classes(buttonClass("tertiary"))).toContain("text-text-1");
-    expect(classes(buttonClass("danger"))).toContain("bg-danger");
+    expect(classes(buttonClass("danger"))).toEqual(expect.arrayContaining(["bg-danger-fill", "text-on-danger"]));
     expect(classes(buttonClass("danger-tertiary"))).toContain("text-danger");
     for (const v of ["primary", "secondary", "tertiary", "danger", "danger-tertiary"] as const)
       expect(classes(buttonClass(v))).not.toContain("stage");
@@ -87,10 +89,10 @@ describe("Button variants", () => {
     expect(c).toContain("text-danger");
     expect(c).not.toContain("text-text-1");
   });
-  it("is 32/40/48 px with a 44 px minimum on a phone for sm and md", () => {
-    expect(classes(buttonClass("primary", "sm"))).toEqual(expect.arrayContaining(["h-8", "max-sm:h-11"]));
-    expect(classes(buttonClass("primary", "md"))).toEqual(expect.arrayContaining(["h-10", "max-sm:h-11"]));
-    expect(classes(buttonClass("primary", "lg"))).toContain("h-12");
+  it("is 36/44/52 px with a 44 px minimum on a phone for sm", () => {
+    expect(classes(buttonClass("primary", "sm"))).toEqual(expect.arrayContaining(["h-9", "max-sm:h-11"]));
+    expect(classes(buttonClass("primary", "md"))).toContain("h-11");
+    expect(classes(buttonClass("primary", "lg"))).toContain("h-13");
   });
 });
 
