@@ -1,5 +1,3 @@
-import { FORMER_COUNTRIES } from "@lumovio/contracts/countries";
-
 export function formatRuntime(min: number | null | undefined, t: (k: string, v: Record<string, number>) => string): string | null {
   if (!min) return null;
   if (min < 60) return t("common.minutes", { count: min });
@@ -84,9 +82,6 @@ export function languageName(code: string | null | undefined, locale: string): s
 
 export function regionName(code: string | null | undefined, locale: string): string | null {
   if (!code) return null;
-  // A country that is gone: Intl would call the Soviet Union Russia.
-  const former = FORMER_COUNTRIES[code];
-  if (former) return former[locale] ?? former.en ?? code;
   try {
     return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
   } catch {

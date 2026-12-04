@@ -2,7 +2,7 @@
 
 import type { LogoTone, SearchPage } from "@lumovio/contracts";
 import { useLocale, useTranslations } from "next-intl";
-import { capitalize, regionName } from "@/lib/format";
+import { capitalize } from "@/lib/format";
 import { collectionHref, companyHref, hubHref } from "@/lib/hub-href";
 
 /** A page of the catalog as the search shows it: its address, what it is (above the name), its name, picture and size. */
@@ -30,7 +30,7 @@ export function usePageView(): (p: SearchPage) => PageView {
     if (p.type === "collection") return { href: collectionHref(p), caption: t("search.filmSeries"), name: p.name, art: p.backdropPath, size: t("filmSeries.parts", { count: p.parts }), logo: null };
     const role = p.roles.length > 1 ? t("company.both") : p.roles[0] === "network" ? t("company.network") : t("company.studio");
     // Its country beside what it is, as on its page: HBO the American channel, not HBO Polska.
-    const caption = [role, regionName(p.country, locale)].filter(Boolean).join(" · ");
+    const caption = [role, p.country].filter(Boolean).join(" · ");
     return { href: companyHref(p), caption, name: p.name, art: p.backdropPath, size: null, logo: p.logoPath && p.logoTone ? { path: p.logoPath, tone: p.logoTone } : null };
   };
 }

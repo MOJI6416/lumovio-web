@@ -748,7 +748,7 @@ export type SearchPage =
       backdropPath: string | null;
       logoPath?: string | null;
       logoTone?: LogoTone | null;
-      /** Its country (ISO 3166-1), which tells it from a company of the same name elsewhere. */
+      /** Its country's name in the asked language («США», «СССР»), which tells it from a company of the same name elsewhere. */
       country?: string | null;
     };
 
