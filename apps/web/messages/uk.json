@@ -2012,7 +2012,6 @@
     "votesHead": "Голоси",
     "reviewsHead": "Рецензії",
     "outOf": "{value} з {scale}",
-    "sources": "Оцінки: {sources}",
     "loading": "Завантажуємо оцінки"
   },
   "score": {

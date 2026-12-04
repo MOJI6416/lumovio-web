@@ -2012,7 +2012,6 @@
     "votesHead": "Oylar",
     "reviewsHead": "Yorumlar",
     "outOf": "{scale} üzerinden {value}",
-    "sources": "Puanlar: {sources}",
     "loading": "Puanlar yükleniyor"
   },
   "score": {

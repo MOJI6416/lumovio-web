@@ -2012,7 +2012,6 @@
     "votesHead": "Stimmen",
     "reviewsHead": "Kritiken",
     "outOf": "{value} von {scale}",
-    "sources": "Bewertungen: {sources}",
     "loading": "Lade Bewertungen"
   },
   "score": {

@@ -1,4 +1,4 @@
-import type { BasedOnWork, LogoTone, MoneyFact, TitleDetails } from "@lumovio/contracts";
+import type { BasedOnWork, LogoTone, MediaKind, MoneyFact, TitleDetails } from "@lumovio/contracts";
 import { ExternalLink } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -9,6 +9,7 @@ import { cn } from "@/components/ui/cn";
 import { Flag } from "@/components/ui/Flag";
 import { Mark } from "@/components/ui/Mark";
 import { personHref, titleHref } from "@/lib/slug";
+import { CompanyPeek } from "./CompanyPeek";
 import { ExternalLinks, FactsInfo } from "./parts";
 import { titleKey } from "@/lib/slug";
 
@@ -21,12 +22,13 @@ const SOURCE_LINK = "inline-flex min-h-6 items-center underline-offset-3 hover:u
 // "Elsewhere": quiet links that leave the site (↗), 44 px tall on a phone.
 const LINK = "inline-flex min-h-8 items-center gap-1 text-body text-text-1 underline decoration-1 underline-offset-3 hover:decoration-2 max-sm:min-h-11";
 
-type Named = { key: string; name: string; logoPath: string | null; logoTone?: LogoTone | null; href: string | null };
+// `peek`: the company's code where its link opens the window of its best-known titles under a mouse (./CompanyPeek).
+type Named = { key: string; name: string; logoPath: string | null; logoTone?: LogoTone | null; href: string | null; peek?: string };
 const hasMark = (c: { logoPath: string | null; logoTone?: LogoTone | null }) => Boolean(c.logoPath && c.logoTone);
 
 // Studios or networks as their marks in a row, quiet until pointed at; one without a mark is its name. Each its own
 // target, 44 px tall on a phone and 32 from a tablet.
-const marks = (items: Named[]) => (
+const marks = (items: Named[], kind: MediaKind) => (
   <span className="flex flex-wrap items-center gap-x-6 gap-y-1">
     {items.map((x) => {
       const mark = (
@@ -38,7 +40,11 @@ const marks = (items: Named[]) => (
           className="opacity-80 transition-opacity duration-base ease-base group-hover:opacity-100 group-focus-visible:opacity-100"
         />
       );
-      return x.href ? (
+      return x.href && x.peek ? (
+        <CompanyPeek key={x.key} href={x.href} code={x.peek} kind={kind} className="group inline-flex min-h-11 items-center md:min-h-8">
+          {mark}
+        </CompanyPeek>
+      ) : x.href ? (
         <Link key={x.key} href={x.href} className="group inline-flex min-h-11 items-center md:min-h-8">
           {mark}
         </Link>
@@ -77,11 +83,16 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
     return traits ? null : `/browse/${d.kind}?genres=${g.id}`;
   };
   // Two lines of links never take each other's presses: each its own target, 44 px tall on a phone and 32 from a tablet.
-  const traitLinks = (items: { key: string; name: string; href: string | null; lead?: ReactNode }[]) => (
+  const traitLinks = (items: { key: string; name: string; href: string | null; lead?: ReactNode; peek?: string }[]) => (
     <span className="flex flex-wrap gap-x-1">
       {items.map((x, i) => (
         <span key={x.key} className="inline-flex items-center whitespace-nowrap">
-          {x.href ? (
+          {x.href && x.peek ? (
+            <CompanyPeek href={x.href} code={x.peek} kind={d.kind} className="inline-flex min-h-11 items-center gap-1.5 md:min-h-8">
+              {x.lead}
+              {x.name}
+            </CompanyPeek>
+          ) : x.href ? (
             <Link href={x.href} className="inline-flex min-h-11 items-center gap-1.5 md:min-h-8">
               {x.lead}
               {x.name}
@@ -138,8 +149,8 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
   if (studios.length)
     rows.push(
       studios.some(hasMark)
-        ? [t("studios"), marks(studios.map((c) => ({ key: c.code, name: c.name, logoPath: c.logoPath, logoTone: c.logoTone, href: c.page ? companyHref(c) : null }))), true]
-        : [t("studios"), traitLinks(studios.map((c) => ({ key: c.code, name: c.name, href: c.page ? companyHref(c) : null })))],
+        ? [t("studios"), marks(studios.map((c) => ({ key: c.code, name: c.name, logoPath: c.logoPath, logoTone: c.logoTone, href: c.page ? companyHref(c) : null, peek: c.code })), d.kind), true]
+        : [t("studios"), traitLinks(studios.map((c) => ({ key: c.code, name: c.name, href: c.page ? companyHref(c) : null, peek: c.code })))],
     );
   // What it is based on: the work's name (the catalog's title by its page), under it what it is, its year and authors
   // (their pages where the catalog has them); a title after an author's works names the author, under it what that is.
@@ -217,9 +228,9 @@ export async function TitleFacts({ details: d, locale }: { details: TitleDetails
   if (d.networks.length) {
     const networks = d.networks.map((n) => {
       const page = networkPages.get(n.name);
-      return { key: String(n.id), name: n.name, logoPath: n.logoPath, logoTone: n.logoTone, href: page ? companyHref(page) : null };
+      return { key: String(n.id), name: n.name, logoPath: n.logoPath, logoTone: n.logoTone, href: page ? companyHref(page) : null, peek: page?.code };
     });
-    rows.push(networks.some(hasMark) ? [t("networks"), marks(networks), true] : [t("networks"), traitLinks(networks)]);
+    rows.push(networks.some(hasMark) ? [t("networks"), marks(networks, d.kind), true] : [t("networks"), traitLinks(networks)]);
   }
 
   let homepageHost: string | null = null;

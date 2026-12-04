@@ -12,18 +12,6 @@ import { api } from "@/lib/api";
  * Lumovio Score is Lumovio's own derived number and never stands for any service's score.
  */
 
-export const CREDIT_NAMES: Record<RatingProvider, string> = {
-  imdb: "IMDb",
-  mdblist: "MDBList",
-  omdb: "OMDb",
-  wikidata: "Wikidata",
-  tvmaze: "TVmaze",
-  anilist: "AniList",
-  kinopoisk: "Kinopoisk",
-  trakt: "Trakt",
-  shikimori: "Shikimori",
-};
-
 export function useTitleExternal(kind: MediaKind, tmdbId: number | string) {
   return useQuery({
     queryKey: ["title-external", kind, tmdbId],
@@ -117,7 +105,3 @@ export function useScoreNotes() {
   return (score: TitleScore): string[] =>
     [score.early ? t("early") : null, score.confidence === "low" ? (score.sources === 1 ? t("oneSource") : t("few")) : null].filter((x): x is string => Boolean(x));
 }
-
-/** Who the scores come from, for the foot of "Ratings". */
-/** The ratings' sources in words; TMDB too where the title has TMDB's data (`tmdb`). */
-export const creditLine = (data: TitleExternal | undefined, tmdb = true) => [...(data?.credits ?? []).map((c) => CREDIT_NAMES[c]), ...(tmdb ? ["TMDB"] : [])].join(" · ");

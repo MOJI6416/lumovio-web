@@ -374,6 +374,21 @@ export interface HubPage extends CatalogPage {
   hub: HubInfo;
 }
 
+/** A studio or a network among a section's best known: its tile in the section's «Studios» or «Networks» row. */
+export interface HubCompany {
+  code: string;
+  /** Its name as the catalog has it (its page's address is made of it). */
+  name: string;
+  /** Its name in the page's language where it differs («Мосфильм»). */
+  localName: string | null;
+  logoPath: string | null;
+  logoTone: LogoTone | null;
+  /** A backdrop of one of its best-known titles in the section. */
+  backdropPath: string | null;
+  /** Its notable titles in the section. */
+  n: number;
+}
+
 /** A section's trait pages worth linking, by trait, most titles first. */
 export interface HubList {
   genres: HubLink[];
@@ -382,6 +397,8 @@ export interface HubList {
   countries: HubLink[];
   decades: HubLink[];
   years: HubLink[];
+  /** Its best-known studios (a section of films or anime) or networks (of series), most notable titles first. */
+  companies?: HubCompany[];
 }
 
 /** A film series (a collection of parts), its parts in the order they came out. */

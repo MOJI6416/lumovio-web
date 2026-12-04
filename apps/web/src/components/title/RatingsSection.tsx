@@ -14,7 +14,6 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { formatDate } from "@/lib/format";
 import { useHydrated } from "./hydrated";
 import {
-  creditLine,
   percent,
   RATINGS_ANCHOR,
   type RatingItem,
@@ -263,7 +262,6 @@ function Sources({ items, apart, className }: { items: RatingItem[]; apart: bool
  */
 export function RatingsSection({ kind, tmdbId, tmdbRating, tmdbVotes }: { kind: MediaKind; tmdbId: number | string; tmdbRating: number | null; tmdbVotes: number | null }) {
   const t = useTranslations("titlePage");
-  const tr = useTranslations("ratings");
   const q = useTitleExternal(kind, tmdbId);
   const items = ratingItems(q.data, kind, tmdbId, tmdbRating, tmdbVotes);
   const score = q.data?.score ?? null;
@@ -303,8 +301,6 @@ export function RatingsSection({ kind, tmdbId, tmdbRating, tmdbVotes }: { kind: 
         {score && open && <How score={score} />}
         {items.length > 0 && <Sources items={items} apart={!score} className={score ? "lg:col-start-2 lg:row-start-1" : undefined} />}
       </div>
-      {/* Who delivered the scores, in a quiet line. */}
-      <p className="mt-4 text-caption text-text-3">{tr("sources", { sources: creditLine(q.data, typeof tmdbId === "number") })}</p>
     </section>
   );
 }

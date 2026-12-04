@@ -2012,7 +2012,6 @@
     "votesHead": "Голоса",
     "reviewsHead": "Рецензии",
     "outOf": "{value} из {scale}",
-    "sources": "Оценки: {sources}",
     "loading": "Загружаем оценки"
   },
   "score": {

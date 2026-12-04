@@ -8,13 +8,14 @@ import { cn } from "./cn";
  */
 
 /*
- * A colour logo in one colour: its dark parts as the mark (made for a light ground) or its light parts (made for a dark
- * one), white or black. A pixel keeps alpha by its lightness on a steep ramp — for the dark parts darker than 0.3 is all
- * mark and lighter than 0.7 none, for the light parts lighter than 0.8 all and darker than 0.4 none — so a logo's own
- * ground (white paper, a red plate) goes and its letters stay; a clear pixel stays clear. The theme picks the filter (globals.css, --mark-on-light /
+ * A colour logo in one colour: all but its near-white parts as the mark (made for a light ground) or its light parts
+ * (made for a dark one), white or black. A pixel keeps alpha by its lightness on a steep ramp — for a light ground
+ * darker than 0.6 is all mark and lighter than 0.85 none, so its colours (a blue, a teal, an orange) stay whole and only
+ * white paper and white letters go; for the light parts lighter than 0.8 all and darker than 0.4 none, so a red plate
+ * goes and its letters stay. A clear pixel stays clear. The theme picks the filter (globals.css, --mark-on-light /
  * --mark-on-dark).
  */
-const DARK_PARTS = "-0.5315 -1.788 -0.1805 1.75 0";
+const DARK_PARTS = "-0.8504 -2.8608 -0.2888 3.4 0";
 const LIGHT_PARTS = "0.5315 1.788 0.1805 2.5 -3.5";
 const ink = (c: 0 | 1, alpha: string) => `0 0 0 0 ${c} 0 0 0 0 ${c} 0 0 0 0 ${c} ${alpha}`;
 

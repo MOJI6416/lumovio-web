@@ -2012,7 +2012,6 @@
     "votesHead": "Votes",
     "reviewsHead": "Critiques",
     "outOf": "{value} sur {scale}",
-    "sources": "Notes : {sources}",
     "loading": "Chargement des notes"
   },
   "score": {
