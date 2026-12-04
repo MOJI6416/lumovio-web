@@ -40,7 +40,7 @@ function TitleFacts({ title, genres }: { title: TitleSummary; genres: Record<num
     .filter(Boolean)
     .slice(0, 2)
     .join(", ");
-  const rated = Boolean(title.lumovioScore || title.imdbRating || title.tmdbRating);
+  const rated = Boolean(title.lumovioScore || title.imdbRating);
   const parts = [kind, title.year, names].filter(Boolean);
   // " · " between the facts, never at a line's start: the dot holds on to the fact before it.
   return (

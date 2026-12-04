@@ -30,7 +30,7 @@ export function useCardMark(title: Pick<TitleSummary, "id" | "kind">, enabled = 
 /** The rating in words for a card's accessible name ("IMDb 7,8"), as CardRating draws it. */
 export function useRatingText() {
   const locale = useLocale();
-  return (t: Pick<TitleSummary, "imdbRating" | "tmdbRating" | "lumovioScore" | "sortScore">) => ratingText(t, locale);
+  return (t: Pick<TitleSummary, "imdbRating" | "lumovioScore" | "sortScore">) => ratingText(t, locale);
 }
 
 /**
@@ -93,7 +93,7 @@ export function PosterCard({
   // title lettering, and text laid over it read as text on text and hid up to half of a phone's poster; under it the
   // name is legible in any script and theme and the art is whole.
   if (useDismissed(title.id)) return null;
-  const rating = title.sortScore || title.lumovioScore || title.imdbRating || title.tmdbRating ? <CardRating title={title} /> : null;
+  const rating = title.sortScore || title.lumovioScore || title.imdbRating ? <CardRating title={title} /> : null;
   // A shelf's fact is why the card is here: it takes the line alone, never cut for a rating. Else the
   // rating first, then the year — as the billboard's line — so a narrow card that has room for one keeps the rating.
   const meta = subtitle ? [subtitle] : fact ? [factShown ?? fact] : [rating, title.year];

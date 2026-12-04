@@ -787,11 +787,11 @@ export const DiscoverQuery = z.object({
   kind: MediaKind.default("movie"),
   page: z.coerce.number().int().min(1).max(500).default(1),
   /**
-   * "votes" — most TMDB votes. On Lumovio's own catalog index (`IndexSort`; `GET /api/catalog/sorts` says which are
-   * offered for the filters): "imdb" IMDb rating, "imdb_votes" most IMDb votes, "kinopoisk" Kinopoisk's rating,
-   * "lumovio" Lumovio Score, "rt" Rotten Tomatoes, "metacritic" Metacritic, "revenue" worldwide box office (in US
-   * dollars), "awards" most awards won (then most nominations). "rating" — TMDB's rating once, no longer offered — is
-   * read as "imdb", so older links and clients keep an order.
+   * On Lumovio's own catalog index (`IndexSort`; `GET /api/catalog/sorts` says which are offered for the filters):
+   * "imdb" IMDb rating, "imdb_votes" most IMDb votes, "kinopoisk" Kinopoisk's rating, "lumovio" Lumovio Score, "rt"
+   * Rotten Tomatoes, "metacritic" Metacritic, "revenue" worldwide box office (in US dollars), "awards" most awards won,
+   * each weighed by how known its award is. "rating" and "votes" — TMDB's rating and votes once, no longer offered —
+   * are read as "imdb" and "imdb_votes", so older links and clients keep an order.
    */
   sort: z
     .enum(["popularity", "rating", "release_desc", "release_asc", "title", "votes", "imdb", "imdb_votes", "kinopoisk", "lumovio", "rt", "metacritic", "revenue", "awards"])
@@ -804,7 +804,9 @@ export const DiscoverQuery = z.object({
   withoutGenres: z.string().optional(),
   yearFrom: z.coerce.number().int().min(1870).max(2100).optional(),
   yearTo: z.coerce.number().int().min(1870).max(2100).optional(),
+  /** The lowest IMDb rating (TMDB's once: older links keep the number, now IMDb's). */
   ratingMin: z.coerce.number().min(0).max(10).optional(),
+  /** The fewest TMDB votes: how known a title is, under the grid's chips as "from N votes". */
   votesMin: z.coerce.number().int().min(0).optional(),
   /** Upper bound on the TMDB vote count: "lesser-known" picks. */
   votesMax: z.coerce.number().int().min(1).optional(),

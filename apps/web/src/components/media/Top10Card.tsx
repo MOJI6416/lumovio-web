@@ -28,7 +28,7 @@ export function Top10Card({ title, rank, priority }: { title: TitleSummary; rank
   const press = useLongPress();
   if (useDismissed(title.id)) return null;
   const kindLabel = title.isAnime ? tc("anime") : title.kind === "movie" ? tc("movie") : tc("series");
-  const rating = title.lumovioScore || title.imdbRating || title.tmdbRating ? <CardRating title={title} /> : null;
+  const rating = title.lumovioScore || title.imdbRating ? <CardRating title={title} /> : null;
   // The rating first, as every card's line (PosterCard).
   const meta = [rating, title.year];
   return (

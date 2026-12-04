@@ -372,7 +372,7 @@ export function Billboard({ items, genres, under = "header" }: { items: Featured
             )}
             <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-body-s font-semibold text-text-1 md:mt-5 md:justify-start md:text-body">
               {[
-                item.lumovioScore || item.imdbRating || item.tmdbRating ? <CardRating key="r" title={item} /> : null,
+                item.lumovioScore || item.imdbRating ? <CardRating key="r" title={item} /> : null,
                 item.year,
                 item.isAnime ? t("common.anime") : item.kind === "movie" ? t("common.movie") : t("common.series"),
                 ...item.genreIds.map(genreName).filter(Boolean).slice(0, 2),

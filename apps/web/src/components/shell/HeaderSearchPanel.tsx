@@ -270,7 +270,7 @@ export function HeaderSearchPanel({ onClose }: { onClose: () => void }) {
             </span>
             <span className="flex items-baseline gap-1.5 truncate text-body-s text-text-2">
               {[kindOf(x), x.year].filter(Boolean).join(" · ")}
-              {o.best && (x.lumovioScore || x.imdbRating || x.tmdbRating) && (
+              {o.best && (x.lumovioScore || x.imdbRating) && (
                 <>
                   <span aria-hidden>·</span>
                   <CardRating title={x} />

@@ -66,7 +66,7 @@ export function LandscapeCard({
   const inShelf = Boolean(useShelf());
   if (useDismissed(title.id)) return null;
   const kindLabel = title.isAnime ? t("anime") : title.kind === "movie" ? t("movie") : t("series");
-  const rating = title.lumovioScore || title.imdbRating || title.tmdbRating ? <CardRating title={title} /> : null;
+  const rating = title.lumovioScore || title.imdbRating ? <CardRating title={title} /> : null;
   // A shelf's fact is why the card is here: it takes the line alone, never cut for a rating.
   const meta = metaProp ?? (fact ? [fact] : [rating, title.year, kindLabel]);
   const img = title.backdropPath ?? title.posterPath;

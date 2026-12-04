@@ -11,12 +11,12 @@ import { formatRuntime, languageName } from "@/lib/format";
 
 const SORT_KEY = {
   popularity: "sortPopularity",
-  // TMDB's rating, no longer a sort: a list saved with it is ordered by IMDb's.
+  // TMDB's rating and votes, no longer sorts: a list saved with them is ordered by IMDb's.
   rating: "sortImdb",
   release_desc: "sortNewest",
   release_asc: "sortOldest",
   title: "sortTitle",
-  votes: "sortVotes",
+  votes: "sortImdbVotes",
   imdb: "sortImdb",
   imdb_votes: "sortImdbVotes",
   kinopoisk: "sortKinopoisk",

@@ -94,7 +94,6 @@ export function GridScreen({
     { value: "popularity", label: t("sortPopularity") },
     { value: "release_desc", label: t("sortNewest") },
     { value: "release_asc", label: t("sortOldest") },
-    { value: "votes", label: t("sortVotes") },
     ...indexOption("imdb", t("sortImdb")),
     ...indexOption("imdb_votes", t("sortImdbVotes")),
     ...indexOption("kinopoisk", t("sortKinopoisk")),
