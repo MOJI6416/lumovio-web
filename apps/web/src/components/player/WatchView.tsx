@@ -901,6 +901,15 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
   const here = watchHref(d, season !== null ? { s: season, e: episode } : {});
   // The dubbing chosen for this viewing goes on to the series' other episodes (their files have the same tracks).
   const epHref = (s: number, e: number) => watchHref(d, { s, e, voice: voiceNow.current });
+  /**
+   * Another episode in this player's place. On a TV the controls and an open menu are entries of the history: the shell
+   * closes them first, as one closed after the address changed steps back onto the episode that was playing.
+   */
+  const toEpisode = (s: number, e: number) => {
+    if (tvNav) return tvNav.navigate(epHref(s, e), { replace: true });
+    startLaunch();
+    router.replace(epHref(s, e));
+  };
   // Why there is nothing to play, in the same words as the title page.
   const ws = avail.state;
   const whyNothing =
@@ -1160,10 +1169,7 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
           ? {
               label: [t("episodeLabel", nextEp), nextName].filter(Boolean).join(" · "),
               // The launch's scene from the press (or the countdown's end), as any "Watch".
-              go: () => {
-                if (!tvNav) startLaunch();
-                router.replace(epHref(nextEp.season, nextEp.episode));
-              },
+              go: () => toEpisode(nextEp.season, nextEp.episode),
               still: tmdbImage(nextData?.stillPath, "w300"),
               blur: spoilers.stills && !nextOpen,
             }

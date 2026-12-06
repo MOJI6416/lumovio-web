@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReleaseText } from "@/components/sources/release-text";
+import { type NavApi, useTvNavOptional } from "@/components/tvui/nav/context";
 import { Tag } from "@/components/ui/Badge";
 import { cn } from "@/components/ui/cn";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -128,6 +129,15 @@ export function InfoBody({ prepared, info, bufferedAhead }: { prepared: Prepared
   );
 }
 
+/** ↑ / ↓ on a closed select move the TV shell's focus instead of opening its list (the open list keeps its arrows). */
+function arrowsPast(ev: KeyboardEvent<HTMLElement>, nav: NavApi) {
+  const field = ev.target as HTMLElement;
+  if ((ev.key !== "ArrowDown" && ev.key !== "ArrowUp") || field.getAttribute("role") !== "combobox" || field.getAttribute("aria-expanded") === "true") return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  nav.move(ev.key === "ArrowDown" ? "down" : "up");
+}
+
 /**
  * The episodes of any season, the one playing marked; an episode opens in this player. Spoilers: the
  * stills (and names, if the profile hides them) of unwatched episodes are blurred, with no button — pressing the row
@@ -139,18 +149,23 @@ export function EpisodesBody({ episodes: e, onPick }: { episodes: EpisodesInfo; 
   const locale = useLocale();
   const [season, setSeason] = useState(e.season);
   const prefs = useSpoilerPrefs();
+  const tvNav = useTvNavOptional();
   const open = episodesOpen(useLibraryState(e.titleId).data?.watchedEpisodes);
   // The same query as the title page's season browser, so it's usually already cached.
   const q = useQuery(seasonQuery(e.tmdbId, season, locale));
   return (
     <div className="flex flex-col gap-4">
       {e.seasons.length > 1 && (
-        <Select
-          value={String(season)}
-          onValueChange={(v) => setSeason(Number(v))}
-          options={e.seasons.map((s) => ({ value: String(s.seasonNumber), label: s.seasonNumber === 0 ? s.name : t("seasonOption", { season: s.seasonNumber, count: s.episodeCount }) }))}
-          aria-label={t("seasonPick")}
-        />
+        // On a TV ↑ and ↓ go past the closed field, as everywhere in the shell, and OK opens it: the select's own arrows
+        // would open its list, and the episodes under it would be out of the remote's reach.
+        <div className="contents" onKeyDownCapture={tvNav ? (ev) => arrowsPast(ev, tvNav) : undefined}>
+          <Select
+            value={String(season)}
+            onValueChange={(v) => setSeason(Number(v))}
+            options={e.seasons.map((s) => ({ value: String(s.seasonNumber), label: s.seasonNumber === 0 ? s.name : t("seasonOption", { season: s.seasonNumber, count: s.episodeCount }) }))}
+            aria-label={t("seasonPick")}
+          />
+        </div>
       )}
       {q.isPending ? (
         <div className="flex flex-col gap-3">
@@ -172,7 +187,13 @@ export function EpisodesBody({ episodes: e, onPick }: { episodes: EpisodesInfo; 
                   href={e.href(season, ep.episodeNumber)}
                   replace
                   aria-current={current ? "true" : undefined}
-                  onClick={onPick}
+                  onClick={(ev) => {
+                    // On a TV this menu and the controls under it are entries of the history: the shell closes them
+                    // before the address changes, as a menu closed after it would step back onto the episode playing.
+                    if (!tvNav) return onPick();
+                    ev.preventDefault();
+                    tvNav.navigate(e.href(season, ep.episodeNumber), { replace: true });
+                  }}
                   className="flex gap-3 rounded-sm p-2 transition-colors duration-fast ease-fast hover:bg-surface-2 aria-[current=true]:bg-surface-3"
                 >
                   <span className="relative aspect-video w-32 shrink-0 overflow-hidden rounded-xs bg-surface-2">
