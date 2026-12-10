@@ -6,7 +6,6 @@ import { clsx } from "clsx";
 import { ArrowLeft, Captions, FastForward, Layers, ListVideo, Pause, Play, RotateCcw, RotateCw, Settings2, SkipBack, SkipForward, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type CSSProperties, type PointerEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
-import { BrandLoader } from "@/components/ui/BrandMotion";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { Link } from "@/i18n/navigation";
@@ -18,6 +17,7 @@ import { type EndInfo, Marked } from "./EndScreen";
 import { PlayerPanels, type TvAnchors } from "./PlayerPanels";
 import type { PlayerProps, TorrentStats } from "./LumovioPlayer";
 import { type PlayerPanel, useSignedSeconds } from "./player-parts";
+import { TvLoader } from "./tv-loader";
 
 const TIME_KEY = "lumovio.player.remaining";
 
@@ -117,24 +117,24 @@ export function TvChrome(v: TvChromeProps) {
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-stage/90 to-transparent" />
       </Controls.Backdrop>
 
+      {/* Before the first frame it goes on from the launch's scene (tvui/sources/TvLaunch): the same loader, in its place. */}
       {v.buffering && (
-        <div className="pointer-events-none absolute inset-0 grid place-items-center" role="status" aria-live="polite">
-          <div className="flex flex-col items-center gap-3 rounded-md bg-stage/50 px-5 py-4 backdrop-blur in-data-[tv=1]:backdrop-blur-none">
-            <BrandLoader size="lg" />
-            <p className="text-body-s font-semibold text-text-1">{started ? t("buffering", { percent: Math.min(99, Math.round((v.bufferedAhead / 10) * 100)) }) : t("loading")}</p>
-            {v.torrent && (v.torrent.peers !== null || v.torrent.speedBps !== null) && (
-              <p className="text-caption text-text-2">
-                {[
+        <TvLoader
+          // A dark box under the words over a picture; before the first frame the screen is dark, as the launch's was.
+          veil={started && currentTime > 0}
+          status={started ? t("buffering", { percent: Math.min(99, Math.round((v.bufferedAhead / 10) * 100)) }) : t("loading")}
+          detail={
+            v.torrent && (v.torrent.peers !== null || v.torrent.speedBps !== null)
+              ? [
                   v.torrent.peers !== null ? t("torrentPeers", { count: v.torrent.peers }) : null,
                   v.torrent.speedBps !== null ? t("torrentSpeed", { speed: formatSize(v.torrent.speedBps, locale) ?? "0" }) : null,
                   v.torrent.preloadedBytes ? t("torrentLoaded", { size: formatSize(v.torrent.preloadedBytes, locale) ?? "" }) : null,
                 ]
                   .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            )}
-          </div>
-        </div>
+                  .join(" · ")
+              : null
+          }
+        />
       )}
 
       {/* A touch screen: back, play and forward in the middle; the bar then has no second set. */}

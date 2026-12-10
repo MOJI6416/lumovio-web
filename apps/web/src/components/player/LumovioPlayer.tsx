@@ -1014,7 +1014,11 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const a = document.activeElement;
-        setInControls(Boolean(a && a !== container && container.contains(a)));
+        // The focus fallen to the page for a moment is not a step out of the controls: a select's list that closes
+        // gives it back to its field a task later (the season in "Episodes"). Taken for one, the controls' entry —
+        // under the open menu's — was stepped back from, and the menu closed with the season just picked.
+        if (!a || a === document.body) return;
+        setInControls(a !== container && container.contains(a));
       });
     };
     document.addEventListener("focusin", update);

@@ -3,6 +3,7 @@
 import { Check, ChevronDown } from "lucide-react";
 import { Select as S } from "radix-ui";
 import { useRef, useState } from "react";
+import { BACK_KEYCODES } from "@/lib/tv";
 import { cn } from "./cn";
 import { focusBack } from "./layers";
 import { useOnStage, usePortalContainer } from "./portal";
@@ -69,6 +70,15 @@ export function SelectRadix<V extends string>({
           onCloseAutoFocus={(e) => {
             e.preventDefault();
             if (trigger.current) focusBack(trigger.current);
+          }}
+          // A TV remote's Back (Tizen's Return, webOS's Back, the TV app's GoBack) closes the list, as Escape does,
+          // and not the menu or screen it was opened from.
+          onKeyDown={(e) => {
+            if (document.documentElement.dataset.tv !== "1" || e.key === "Escape") return;
+            if (!BACK_KEYCODES.has(e.keyCode) && e.key !== "GoBack" && e.key !== "BrowserBack") return;
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(false);
           }}
           className={cn(
             listPanel,

@@ -1432,7 +1432,37 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
         ? [{ label: t("openExternal"), icon: ExternalLink, run: () => setPhase({ kind: "external", candidate: p.candidate!, prepared: p.prepared!, reason: reasonText(p.prepared!.methodNote) }) }]
         : []),
     ];
-    const listed = phase.kind === "choose" || phase.kind === "error" || phase.kind === "external";
+    // Kept under the launch's scene too: Cancel and "Another source" come back to the copy's own row.
+    const listed = phase.kind === "choose" || phase.kind === "error" || phase.kind === "external" || phase.kind === "preparing";
+    // The launch's scene, from "Watch" (the page's loading, unless it was opened to choose) through the preparation;
+    // the player's own loader goes on from it in the same place until the first frame.
+    const prep = phase.kind === "preparing" ? phase : null;
+    const tvLaunch =
+      prep || (phase.kind === "loading" && !picking)
+        ? {
+            title: d.title,
+            subtitle,
+            status: prepNow ? (prepNow === "file" && season !== null && episode !== null ? t("stage_episode", { season, episode }) : t(`stage_${prepNow}`)) : t("loading"),
+            // The copy as its row says it: its quality marks and words, then its server.
+            detail: prep ? (
+              prep.candidate ? (
+                <>
+                  {titleOf(prep.candidate)} — {prep.candidate.label}
+                </>
+              ) : (
+                prep.label
+              )
+            ) : null,
+            back: prep ? { label: tc("cancel"), run: cancel } : { label: t("backToTitle", { title: d.title }), run: toTitle },
+            cancel: prep ? cancel : null,
+            actions: prep
+              ? [
+                  ...(active ? [{ label: t("backToWatching"), icon: Play, run: () => toWatching.current() }] : []),
+                  ...(alternatives ? [{ label: t("anotherSource"), run: cancel }] : []),
+                ]
+              : [],
+          }
+        : null;
     return (
       <>
         {player}
@@ -1442,8 +1472,8 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
           subtitle={[t("sourcesHeading"), episodeLabel].filter(Boolean).join(" · ")}
           back={{ label: active ? t("backToWatching") : t("backToTitle", { title: d.title }), run: active ? backToPlayer : toTitle }}
           toPlayer={active ? backToPlayer : null}
-          loading={phase.kind === "loading"}
-          preparing={phase.kind === "preparing" ? { label: phase.label, steps: steps(phase.prep, false), cancel } : null}
+          loading={phase.kind === "loading" && picking}
+          launch={tvLaunch}
           error={phase.kind === "error" ? { label: phase.label, steps: steps(phase.prep, true), title: t(phase.gone ? "errorGoneTitle" : "errorTitle"), message: phase.message, actions: errorActions(phase) } : null}
           files={
             phase.kind === "pickFile"
