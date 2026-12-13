@@ -74,7 +74,7 @@ export const DOCS_EN: Record<LegalDoc, () => ReactNode> = {
           "MDBList — for lists you follow, our server fetches that public list by its address once a day; nothing about you is sent. Stop following in the list's page; its titles stay.",
           "Trakt and Simkl — only for a profile you link in Settings → Trakt & Simkl. Our server reads that account's watch history, ratings and watchlist (as you choose) while you use Lumovio. It writes to the service only what you turn on: plays, ratings and watchlist additions made in Lumovio after that, older ones only when you press “Send existing”, and — with scrobbling on — what you start, pause and finish in Lumovio's player (title, episode, progress). Nothing is ever deleted on the service. Disconnecting (or deleting your account or the profile) asks the service to revoke Lumovio's sign-in and erases it here; what was imported stays until you undo the import.",
           "Discord — only if you connect a channel in Settings → Notifications: our server posts the new episodes of the series you follow there (the series, season and episode, the episode's name). Disconnecting erases its address here.",
-          "OpenAI — only when you use AI search: the text of your query (and, if you opt in, titles/genres from your history). Never your e-mail or servers.",
+          "Anthropic and OpenAI — only when you use AI search: the text of your query (and, if you opt in, titles/genres from your history), which our server sends to Anthropic's Claude, or to OpenAI if Claude is unavailable. Never your e-mail or servers.",
           "Our hosting provider (a virtual server) — runs the service and the database; backups go to encrypted object storage (Cloudflare R2).",
         ]}
       />
