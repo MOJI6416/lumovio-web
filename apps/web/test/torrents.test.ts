@@ -159,6 +159,10 @@ describe("the film's file", () => {
 });
 
 describe("skip segments from a file's chapters", () => {
+  it.each(["Previously on The Island...", "Ранее в сериале…", "Пересказ предыдущих серий", "Раніше у серіалі"])("reads the recap chapter %s", (title) => {
+    expect(chapterSegments([{ tags: { title }, start_time: "0", end_time: "60" }])).toEqual([{ kind: "recap", start: 0, end: 60 }]);
+  });
+
   it("takes chapters named intro, recap or credits, in Russian, Ukrainian or English; nothing else", () => {
     const ch = (title: string, start: number, end: number) => ({ start_time: String(start), end_time: String(end), tags: { title } });
     expect(

@@ -1,11 +1,11 @@
 import type { ReleaseFileMarks, SkipMark, SkipTimes } from "@lumovio/contracts";
 import { api } from "@/lib/api";
+import type { MediaSegment } from "./types";
 
 /*
- * Skip times for a file whose chapters name none (and a Jellyfin or Plex item without segments): what Lumovio keeps of
- * the episode — open databases' times, copied by its server — and what devices confirmed in this very file. A
- * database's times are for the cut its contributors timed: a file of another length (a dubbing studio's intro before
- * the episode moves everything) gets them only once its own sound has placed them (`aligned`).
+ * Fill missing skip times using the episode's cut in the open databases and marks confirmed in this file.
+ * A dubbing studio's intro or a different edit can shift the times. The opening, identified by a chapter
+ * or by its sound, can place the recap even when the runtime differs.
  */
 
 /** A file's length that tells it is the database's cut: within two seconds. */
@@ -84,6 +84,52 @@ export function fittingTimes(t: SkipTimes | null, duration: number, { studio = 0
 
 /** A database's cut moved onto a file by more than this (seconds) is another cut. */
 const MAX_SHIFT = 60;
+
+/** Supplement a partial set of chapters. The stretch before an intro may contain story, so only
+ * use an explicit recap. A studio logo and different credits can shift the two ends independently. */
+export function missingRecap(times: SkipTimes | null, own: readonly MediaSegment[], duration: number): SkipMark[] {
+  if (!times || own.some((s) => s.kind === "recap")) return [];
+  const intro = own.find((s) => s.kind === "intro");
+  const fits = (m: SkipMark) =>
+    m.kind === "recap" && m.start >= 0 && m.end <= duration / 2 && m.end - m.start >= 3 &&
+    !own.some((s) => s.start < m.end && s.end > m.start);
+  const confirmed = times.file?.find(fits);
+  if (confirmed) return [confirmed];
+  let fallback: SkipMark | undefined;
+  for (const cut of times.episode) {
+    const recap = cut.marks.find((m) => m.kind === "recap");
+    if (!recap) continue;
+    const opening = cut.marks.find((m) => m.kind === "intro");
+    if (!intro || !opening) {
+      if (cut.durationSec !== null && Math.abs(cut.durationSec - duration) <= SAME_LENGTH && fits(recap)) return [recap];
+      continue;
+    }
+
+    const shift = intro.start - opening.start;
+    const lengthError = Math.abs(opening.end + shift - intro.end);
+    const gap = opening.start - recap.end;
+    const aligned = Math.abs(shift) <= MAX_SHIFT && lengthError <= SAME_LENGTH &&
+      (cut.durationSec === null ? Math.abs(shift) <= 15 : Math.abs(cut.durationSec + shift - duration) <= 5);
+
+    // A recap at the very beginning can be anchored locally, even if the final credits differ.
+    // Require a similar theme near the same time and a recap immediately preceding it.
+    const atStart = recap.start <= SAME_LENGTH && gap >= -SAME_LENGTH && gap <= 20 &&
+      Math.abs(shift) <= 15 && lengthError <= Math.min(10, (intro.end - intro.start) * 0.1) &&
+      (cut.durationSec === null || Math.abs(cut.durationSec - duration) <= 15);
+    if (!aligned && !atStart) continue;
+
+    const mark = {
+      ...recap,
+      start: aligned ? Math.max(0, recap.start + shift) : 0,
+      end: Math.abs(gap) <= SAME_LENGTH ? intro.start : intro.start - gap,
+    };
+    if (!fits(mark)) continue;
+    // Prefer a confirmed chapter boundary. If a source leaves room for a scene, keep that gap.
+    if (mark.end === intro.start) return [mark];
+    fallback ??= mark;
+  }
+  return fallback ? [fallback] : [];
+}
 
 /**
  * A database's times placed on a file by the intro its sound found (`intro`, in the file's seconds). The sound's intro

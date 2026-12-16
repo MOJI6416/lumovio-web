@@ -1,7 +1,7 @@
 import type { SkipTimes } from "@lumovio/contracts";
 import { describe, expect, it } from "vitest";
 import { locate, Printer, SLOT, sharedStretches } from "../src/lib/media/audio-print";
-import { alignedTimes, asSegments, fittingTimes } from "../src/lib/media/skip-times";
+import { alignedTimes, asSegments, fittingTimes, missingRecap } from "../src/lib/media/skip-times";
 
 // The sound's prints of two episodes that share a stretch (their intro), from made-up band levels: a random walk
 // per band, the shared part the same sound with a little noise of the analyser.
@@ -81,6 +81,43 @@ const times = (durationSec: number | null): SkipTimes => ({
 });
 
 describe("a database's times on a file", () => {
+  it("supplements a partial set of chapters with the recap alone, including a shifted cut", () => {
+    const opening = { kind: "intro" as const, start: 290, end: 396 };
+    expect(missingRecap(times(3211), [opening], 3218)).toEqual([{ kind: "recap", start: 7, end: 290 }]);
+    expect(missingRecap(times(null), [opening], 3218)).toEqual([{ kind: "recap", start: 7, end: 290 }]);
+    expect(missingRecap(times(3211), [{ ...opening, end: 409 }], 3218)).toEqual([]);
+    expect(missingRecap(times(3211), [opening], 3300)).toEqual([]);
+    expect(missingRecap(null, [opening], 3218)).toEqual([]);
+  });
+
+  it("keeps the file's own marks and refuses to skip into another chapter", () => {
+    const recap = { kind: "recap" as const, start: 0, end: 120 };
+    const credits = { kind: "outro" as const, start: 3140, end: 3211 };
+    expect(missingRecap(times(3211), [recap], 3211)).toEqual([]);
+    expect(missingRecap(times(3211), [credits], 3211)).toEqual([{ kind: "recap", start: 0, end: 283 }]);
+    expect(missingRecap({ ...times(3211), file: [recap] }, [credits], 3211)).toEqual([recap]);
+    expect(missingRecap({ episode: [], file: [recap] }, [{ kind: "intro", start: 95, end: 175 }], 3211)).toEqual([]);
+  });
+
+  it("uses the chapter boundary for a matching opening even when the credits differ, preserving story gaps", () => {
+    const own = [{ kind: "intro" as const, start: 110, end: 214 }];
+    const db: SkipTimes = {
+      file: null,
+      episode: [{
+        source: "theintrodb", durationSec: 3214,
+        marks: [{ kind: "recap", start: 0, end: 97 }, { kind: "intro", start: 107, end: 213 }],
+      }],
+    };
+    expect(missingRecap(db, own, 3200)).toEqual([{ kind: "recap", start: 0, end: 100 }]);
+    db.episode.push({
+      source: "introdb", durationSec: null,
+      marks: [{ kind: "recap", start: 1, end: 106 }, { kind: "intro", start: 105, end: 215 }],
+    });
+    expect(missingRecap(db, own, 3200)).toEqual([{ kind: "recap", start: 0, end: 110 }]);
+    expect(missingRecap(db, [{ kind: "intro", start: 210, end: 314 }], 3200)).toEqual([]);
+    expect(missingRecap(db, [{ kind: "intro", start: 110, end: 140 }], 3200)).toEqual([]);
+  });
+
   it("fit as they are only a file of their cut's length", () => {
     expect(fittingTimes(times(3211), 3212.5)).toHaveLength(3);
     expect(fittingTimes(times(3211), 3221)).toEqual([]);

@@ -636,7 +636,7 @@ function SettingsLevel({
       </>
     );
   return (
-    <div role="menu" aria-label={t("settings")} className="flex flex-col">
+    <div role="menu" aria-label={t("settings")} className="flex flex-col group-data-turn/player:grid group-data-turn/player:grid-cols-2">
       <SettingRow label={t("quality")} value={quality ?? undefined} onOpen={renditions.length > 1 ? () => onLevel("quality") : undefined} />
       <SettingRow label={t("speed")} value={speedName(rate)} onOpen={() => onLevel("speed")} />
       {sound.available && <SettingRow label={t("sound")} value={t(`sound_${sound.mode}`)} onOpen={() => onLevel("sound")} />}

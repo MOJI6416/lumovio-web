@@ -799,6 +799,36 @@ body:has([data-own-screen]) div:has(> #main) {
 [data-player] video::cue {
   font-size: calc(4.4vh * var(--sub-scale, 1));
 }
+/* Inline landscape while the phone's viewport stays in portrait. Keep the cutout and
+   home indicator outside the controls, including the sheets mounted inside the player. */
+[data-player][data-turn] {
+  inset: 50% auto auto 50%;
+  width: 100dvh;
+  height: 100dvw;
+  transform: translate(-50%, -50%) rotate(90deg);
+  --turn-start: max(1rem, env(safe-area-inset-top));
+  --turn-end: max(1rem, env(safe-area-inset-bottom));
+}
+[data-player][data-turn="-90"] {
+  transform: translate(-50%, -50%) rotate(-90deg);
+  --turn-start: max(1rem, env(safe-area-inset-bottom));
+  --turn-end: max(1rem, env(safe-area-inset-top));
+}
+[data-player][data-turn] [data-player-bar] {
+  padding-inline: var(--turn-start) var(--turn-end);
+  padding-bottom: 0.5rem;
+}
+[data-player][data-turn] [data-player-title] {
+  max-width: calc(50dvh - var(--turn-start) - 9.25rem);
+}
+[data-player][data-turn] video::cue {
+  font-size: calc(4.4dvw * var(--sub-scale, 1));
+}
+[data-player][data-turn] [role="dialog"] {
+  max-height: 92dvw;
+  padding-bottom: 0;
+  padding-inline: var(--turn-start) var(--turn-end);
+}
 :root[data-tv="1"] [data-player] video::cue {
   font-size: calc(5.4vh * var(--sub-scale, 1));
 }

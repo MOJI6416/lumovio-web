@@ -13,7 +13,7 @@ export interface ProbeChapter {
 
 const CHAPTER_KIND: [MediaSegment["kind"], RegExp][] = [
   ["intro", /^(?:intro|opening|op|opening credits|заставка|вступление|опенинг|начальные титры|заставка серии)(?:\s*\d*)?$/iu],
-  ["recap", /^(?:recap|previously(?: on)?|ранее|в предыдущих сериях|у попередніх серіях|раніше)(?:\s*\d*)?$/iu],
+  ["recap", /^(?:recap|previously(?: on(?:\s+.+)?)?|пересказ(?: предыдущих серий)?|ранее(?: в .+)?|в предыдущих сериях|у попередніх серіях|раніше(?: (?:в|у) .+)?)(?:\s*\d*)?[.…:]*$/iu],
   ["outro", /^(?:credits|end credits|ending|outro|ed|титры|финальные титры|эндинг|кінцеві титри|титри)(?:\s*\d*)?$/iu],
   ["preview", /^(?:preview|next episode|анонс|превью|в следующей серии)(?:\s*\d*)?$/iu],
 ];

@@ -1,7 +1,7 @@
 "use client";
 
 import type { SubtitleStyle, TitleLogoArt } from "@lumovio/contracts";
-import { Container, Controls, Gesture, Hotkey, TimeSlider, useContainer } from "@videojs/react";
+import { Container, Controls, Gesture, Hotkey, TimeSlider, useContainer, useDoubleTapGesture } from "@videojs/react";
 import { I18nProvider } from "@videojs/react/i18n";
 import { HlsJsVideo } from "@videojs/react/media/hlsjs-video";
 import { usePlayer, Video, VideoPlayer } from "@videojs/react/video";
@@ -22,8 +22,12 @@ import {
   Pause,
   PictureInPicture2,
   Play,
+  RefreshCw,
   RotateCcw,
+  RotateCcwSquare,
   RotateCw,
+  RotateCwSquare,
+  Smartphone,
   Settings,
   Shrink,
   SkipBack,
@@ -56,6 +60,7 @@ import type { RemuxHandle } from "@/lib/media/remux";
 import type { AudioOption, MediaSegment, PreparedPlayback, TrickplayInfo } from "@/lib/media/types";
 import { EndScreen, type EndInfo } from "./EndScreen";
 import { AmbientLight } from "./ambient";
+import { type Rotation, rotatedFraction, usePlayerRotation } from "./rotation";
 import { castable } from "./cast";
 import { useMediaSession } from "./media-session";
 import { markAutoStart, pressed, SleepCard, type SleepControl, StillWatchingCard, startEpisode, stillWatchingDue, useSleepTimer } from "./sleep";
@@ -85,6 +90,8 @@ export interface PlayerEvents {
 
 export interface PlayerProps extends PlayerEvents {
   prepared: PreparedPlayback;
+  /** The inline orientation goes on to the next episode, until the viewer leaves the player. */
+  rotationMemory?: RefObject<Rotation>;
   /**
    * The site's launch (./launch): until the first frame — or a press the browser waits for — the launch's scene covers
    * the player and says what it does; `detail` is a torrent's peers, speed and what is loaded. Not on a TV.
@@ -188,6 +195,7 @@ export function LumovioPlayer(props: PlayerProps) {
   // A torrent has no frames of its own for the timeline: this device takes them from what it plays.
   const frames = useTimelineFrames(videoRef, prepared);
   const tvShell = useTvNavOptional();
+  const rotation = usePlayerRotation(!tvShell && !props.hidden, props.rotationMemory);
   // Intro, recap and credits: the file's chapters, else what is known of the episode and found in the file's sound.
   const segments = useSkipTimes(videoRef, prepared, props.skipEpisode ?? null, !tvShell);
   const caps = detectCapabilities();
@@ -229,6 +237,7 @@ export function LumovioPlayer(props: PlayerProps) {
           data-nav-trap={props.hidden ? undefined : true}
           data-player={props.hidden ? undefined : true}
           // The profile's subtitle look for text cues (globals.css).
+          data-turn={rotation.angle || undefined}
           data-sub-size={look.style.size}
           data-sub-color={look.style.color}
           data-sub-edge={look.style.edge}
@@ -244,7 +253,7 @@ export function LumovioPlayer(props: PlayerProps) {
               {tracks}
             </Video>
           )}
-          <Chrome {...props} {...(remux ?? {})} onAudioChange={picked} subtitleMeta={subtitleMeta} look={look} frames={frames} view={view} segments={segments} />
+          <Chrome {...props} {...(remux ?? {})} onAudioChange={picked} subtitleMeta={subtitleMeta} look={look} frames={frames} view={view} rotation={rotation} segments={segments} />
         </Container>
       </VideoPlayer>
     </I18nProvider>
@@ -572,7 +581,7 @@ function ScrubPreview({ to, duration, tp, width }: { to: number; duration: numbe
  * - before the first frame only the poster, the loader and the way out; with autoplay refused, one large Play;
  * - every seek, volume step, mute and the subtitles' key said in the middle of the frame for a moment.
  */
-function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: SubtitleLook; frames: TrickplayInfo | null; view: PlayerView; segments: MediaSegment[] }) {
+function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: SubtitleLook; frames: TrickplayInfo | null; view: PlayerView; rotation: ReturnType<typeof usePlayerRotation>; segments: MediaSegment[] }) {
   const t = useTranslations("player");
   const tc = useTranslations("common");
   const ts = useTranslations("subtitles");
@@ -960,6 +969,8 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
         currentTime < s.end - 1,
     );
     if (!auto || (auto.kind !== "recap" && auto.kind !== "preview")) return;
+    // Seeking back by hand is also a request to watch it. Never trap the playhead in a skip loop.
+    kept.current.add(auto.kind);
     const toEnd = duration > 0 && auto.end >= duration - 1;
     void store.seek(toEnd ? Math.max(0, duration - 0.2) : auto.end);
     if (!toEnd) setUndo({ kind: auto.kind, to: auto.start });
@@ -971,7 +982,6 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
   }, [undo]);
   const undoSkip = () => {
     if (!undo) return;
-    kept.current.add(undo.kind);
     void store.seek(undo.to);
     setUndo(null);
   };
@@ -1506,7 +1516,9 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
   })();
   // On a short screen of the site (a phone held sideways) the next episode's card takes the screen while it counts:
   // there is no height for it over the controls. "Watch the credits" gives the controls back.
-  const short = useShortScreen();
+  const { rotation } = props;
+  const angle = rotation.angle;
+  const short = useShortScreen() || Boolean(angle);
   const cardOwns = !tvNav && short && Boolean(props.next) && nextCountdown !== null && !hidden && !layerOpen;
   // An open menu stands over its button in the bar (on a TV too): the bar stays while it is open.
   const showChrome = (controlsVisible || paused || !started || layerOpen || scrubTo !== null) && !endShown && !cardOwns && !locked;
@@ -1531,7 +1543,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
     const liftCanvases = () => {
       const bar = container?.querySelector<HTMLElement>("[data-player-bar]");
       for (const c of container?.querySelectorAll<HTMLElement>("canvas.JASSUB, canvas[data-subtitles]") ?? []) {
-        const under = showChrome && bar && container ? c.offsetTop + c.offsetHeight - (bar.getBoundingClientRect().top - container.getBoundingClientRect().top) : 0;
+        const under = showChrome && bar && container ? c.offsetTop + c.offsetHeight - (container.clientHeight - bar.offsetHeight) : 0;
         c.style.transition = "translate var(--dur-slow) var(--ease-base)";
         c.style.translate = under > 0 ? `0 ${-Math.round(under)}px` : "";
       }
@@ -1576,7 +1588,30 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
     if (getComputedStyle(e.currentTarget).direction === "rtl") f = 1 - f;
     setHoverTime(Math.max(0, Math.min(1, f)) * duration);
   };
+  // Video.js uses viewport X for gestures. A sideways inline player uses viewport Y instead.
   const off = inputOff;
+  useDoubleTapGesture((e) => {
+    if (!angle || !container) return;
+    const f = rotatedFraction(angle, e.clientY, container.getBoundingClientRect());
+    void store.seek(Math.min(duration, Math.max(0, currentTime + (f < 0.5 ? -10 : 10))));
+  }, { pointer: "touch", disabled: !angle || off || locked });
+  const turnScrub = (e: PointerEvent<HTMLElement>) => {
+    if (!angle || !e.isPrimary || duration <= 0) return;
+    const el = e.currentTarget;
+    if (e.type === "pointerdown") {
+      scrubbing.current = true;
+      cancelScrub();
+      el.setPointerCapture(e.pointerId);
+    } else if (!el.hasPointerCapture(e.pointerId)) return;
+    e.stopPropagation();
+    const f = rotatedFraction(angle, e.clientY, el.getBoundingClientRect());
+    const target = (getComputedStyle(el).direction === "rtl" ? 1 - f : f) * duration;
+    if (e.type === "pointerup" || e.type === "pointercancel") {
+      scrubbing.current = false;
+      setScrubTo(null);
+      if (e.type === "pointerup") void store.seek(target);
+    } else setScrubTo(target);
+  };
   const replay = () => {
     setCreditsOn(false);
     void store.seek(0);
@@ -1616,8 +1651,8 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
       <Hotkey keys="0-9" action="seekToPercent" target="document" disabled={off} />
       <Gesture type="tap" action="togglePaused" pointer="mouse" disabled={off || locked} />
       <Gesture type="doubletap" action="toggleFullscreen" pointer="mouse" region="center" disabled={off || locked} />
-      <Gesture type="doubletap" action="seekStep" value={-10} pointer="touch" region="left" disabled={off || locked} />
-      <Gesture type="doubletap" action="seekStep" value={10} pointer="touch" region="right" disabled={off || locked} />
+      <Gesture type="doubletap" action="seekStep" value={-10} pointer="touch" region="left" disabled={off || locked || Boolean(angle)} />
+      <Gesture type="doubletap" action="seekStep" value={10} pointer="touch" region="right" disabled={off || locked || Boolean(angle)} />
     </>
   );
 
@@ -1683,6 +1718,26 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
       ? { icon: Captions, text: ts("timingHint", { value: t("seconds", { value: signedSeconds.format(offsetHint) }) }) }
       : noteHint;
   const corner = cornerBottom(showChrome);
+  const rotateButton = <IconButton icon={rotation.suggestion === -90 ? RotateCcwSquare : RotateCwSquare} label={t("rotatePlayer")} variant="stage" onClick={rotation.turn} />;
+  const offerRestart = startOver === "show" && !showSkip && !undo && nextCountdown === null && !cornerCard;
+  const actionSize = short || rotation.portrait ? "md" : "lg";
+  const actions = !endShown && !layerOpen && !locked && (showSkip || undo || offerRestart) ? (
+    <div data-over-video data-player-actions className="pointer-events-auto flex shrink-0 flex-col items-end gap-2">
+      {undo && undoLabel && (
+        <Button variant="secondary" size={actionSize} icon={SkipBack} onClick={undoSkip}>{undoLabel}</Button>
+      )}
+      {showSkip && toScene && <p className="text-body-s text-text-2">{t("afterCreditsScene")}</p>}
+      {showSkip && (
+        <Button variant="secondary" size={actionSize} icon={FastForward} onClick={skip}>{skipLabel}</Button>
+      )}
+      {offerRestart && (
+        <Button variant="secondary" size={actionSize} icon={SkipBack} onClick={() => {
+          setStartOver("gone");
+          void store.seek(0);
+        }}>{t("startOver")}</Button>
+      )}
+    </div>
+  ) : null;
   // Until the credits where they are known: that's when it ends.
   const leftSec = known ? Math.max(0, (credits && currentTime < credits.start ? credits.start : duration) - currentTime) : 0;
 
@@ -1727,14 +1782,20 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
         )}
 
         <Controls.Content className={clsx("pointer-events-none absolute inset-0 transition-opacity duration-slow", showChrome ? "opacity-100" : "opacity-0")}>
-          <Controls.Group className={clsx(hit, "absolute start-4 top-[max(1rem,env(safe-area-inset-top))] md:start-8 md:top-8")}>
+          <Controls.Group className={clsx(hit, "absolute", angle ? "start-(--turn-start) top-4" : "start-4 top-[max(1rem,env(safe-area-inset-top))] md:start-8 md:top-8")}>
             <IconButton icon={ArrowLeft} label={tc("back")} variant="stage" size="lg" onClick={props.onBack} className="[&_svg]:rtl:-scale-x-100" />
           </Controls.Group>
           {/* "Watch on TV" at the top end, where streaming apps keep it (YouTube, Netflix): the bar stays as it is. A touch
               screen's lock last, beside it. */}
           {started && (
-            <Controls.Group className={clsx(hit, "absolute end-4 top-[max(1rem,env(safe-area-inset-top))] flex items-center gap-1 md:end-8 md:top-8")}>
+            <Controls.Group className={clsx(hit, "absolute flex items-center gap-1", angle ? "end-(--turn-end) top-4" : "end-4 top-[max(1rem,env(safe-area-inset-top))] md:end-8 md:top-8")}>
               {props.castButton?.({ position: currentTime, audio: props.prepared.audio.find((a) => a.isDefault)?.index ?? null, pause: () => void store.pause() })}
+              {rotation.portrait && (angle ? (
+                <>
+                  <IconButton icon={RefreshCw} label={t("flipPlayer")} variant="stage" onClick={rotation.flip} />
+                  <IconButton icon={Smartphone} label={t("restorePortrait")} variant="stage" onClick={rotation.restore} />
+                </>
+              ) : rotateButton)}
               <IconButton icon={Lock} label={t("lockScreen")} variant="stage" size="lg" onClick={lock} className="hidden pointer-coarse:inline-flex" />
             </Controls.Group>
           )}
@@ -1742,13 +1803,16 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
           {/* Only its rows of controls take taps: the block's free space and its words pass them to what is under them. */}
           <Controls.Group data-player-bar className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-1 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:px-10 md:tall:gap-2 md:tall:pb-6">
             {props.footerNote}
-            <TitleLine
-              title={props.title}
-              subtitle={props.subtitle}
-              logo={props.logo ?? null}
-              resting={resting}
-              left={known && resting ? t("pauseLeft", { left: formatRuntime(Math.max(1, Math.ceil(leftSec / 60)), (k, v) => tc(k.replace("common.", "") as "minutes", v)) ?? "", at: new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(Date.now() + (leftSec * 1000) / (rate || 1)) }) : null}
-            />
+            <div className={clsx("flex items-end justify-between gap-2", !angle && "max-sm:flex-col max-sm:items-stretch")}>
+              <TitleLine
+                title={props.title}
+                subtitle={props.subtitle}
+                logo={props.logo ?? null}
+                resting={resting}
+                left={known && resting ? t("pauseLeft", { left: formatRuntime(Math.max(1, Math.ceil(leftSec / 60)), (k, v) => tc(k.replace("common.", "") as "minutes", v)) ?? "", at: new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(Date.now() + (leftSec * 1000) / (rate || 1)) }) : null}
+              />
+              {showChrome && actions}
+            </div>
             {started && (
               <div className={clsx(hit, "flex items-center gap-3 md:gap-4")}>
                 <span className="min-w-10 text-body-s font-semibold text-text-1 tabular-nums">{known ? formatClock(currentTime) : "--:--"}</span>
@@ -1757,6 +1821,10 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
                   label={t("timeline")}
                   data-player-timeline
                   data-scrub={scrubTo !== null || undefined}
+                  onPointerDownCapture={turnScrub}
+                  onPointerMoveCapture={turnScrub}
+                  onPointerUpCapture={turnScrub}
+                  onPointerCancelCapture={turnScrub}
                   onPointerDown={() => {
                     scrubbing.current = true;
                     cancelScrub();
@@ -1770,9 +1838,7 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
                   </TimeSlider.Track>
                   {/* The intro and the credits as cuts in the line (where they start and end), not as another fill. */}
                   {known &&
-                    segments
-                      .filter((s) => s.kind !== "preview")
-                      .flatMap((s) => [s.start, s.end])
+                    [...new Set(segments.filter((s) => s.kind !== "preview").flatMap((s) => [s.start, s.end]))]
                       .filter((at) => at > 1 && at < duration - 1)
                       .map((at) => <span key={at} aria-hidden className="pointer-events-none absolute top-1/2 h-2 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-stage rtl:translate-x-1/2" style={{ insetInlineStart: `${(at / duration) * 100}%` }} />)}
                   {/* The knob is the slider's focus stop: it shows, with the focus ring, while it has the keyboard's focus. */}
@@ -1848,6 +1914,12 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
           </Controls.Group>
         </Controls.Content>
 
+        {/* A touch normally reveals the bar on pointerup. Keep the floating action mounted through
+            its click instead of replacing it with the bar's button under the finger. */}
+        {!showChrome && actions && <div className={CORNER} style={corner} onPointerUpCapture={(e) => e.stopPropagation()}>{actions}</div>}
+        {started && rotation.portrait && rotation.suggestion && !angle && !showChrome && !locked && !layerOpen && !endShown && !cardOwns ? (
+          <div className="pointer-events-auto absolute end-4 top-[max(1rem,env(safe-area-inset-top))] animate-fade-up" onPointerUpCapture={(e) => e.stopPropagation()}>{rotateButton}</div>
+        ) : null}
         {hint && (
           // A key's or a double tap's result, said where the eye is.
           // (On a touch screen above the middle, where back / play / forward stand.)
@@ -1888,39 +1960,6 @@ function Chrome(props: PlayerProps & { subtitleMeta: SubtitleMeta; look: Subtitl
           </div>
         )}
 
-        {((showSkip && segment) || undo) && !endShown && !layerOpen && !locked && (
-          <div className={clsx(CORNER, "flex flex-col items-end gap-2")} style={corner} data-over-video>
-            {undo && undoLabel && (
-              <Button variant="secondary" size="lg" icon={SkipBack} onClick={undoSkip}>
-                {undoLabel}
-              </Button>
-            )}
-            {showSkip && segment && toScene && <p className="text-body-s text-text-2">{t("afterCreditsScene")}</p>}
-            {showSkip && segment && (
-              <Button variant="secondary" size="lg" icon={FastForward} onClick={skip}>
-                {skipLabel}
-              </Button>
-            )}
-          </div>
-        )}
-
-        {startOver === "show" && !showSkip && !undo && nextCountdown === null && !layerOpen && !locked && !cornerCard && (
-          <Button
-            variant="secondary"
-            size="lg"
-            icon={SkipBack}
-            data-over-video
-            onClick={() => {
-              setStartOver("gone");
-              void store.seek(0);
-            }}
-            className={CORNER}
-            style={corner}
-          >
-            {t("startOver")}
-          </Button>
-        )}
-
         {still && props.next && !hidden && <StillWatchingCard next={props.next.label} tv={false} style={corner} onContinue={props.next.go} />}
         {!still && sleep.soon !== null && !hidden && !layerOpen && <SleepCard seconds={sleep.soon} tv={false} style={corner} onMore={sleepMore} onCancel={() => sleep.setTimer(null)} />}
 
@@ -1942,7 +1981,7 @@ const SUB_SCALE: Record<string, number> = { s: 0.8, m: 1, l: 1.25, xl: 1.5 };
 /** Play in the middle, larger than the rest (72 against 48: the main action shows by its size). */
 const BIG_PLAY = "size-18 [&_svg]:size-9 [&_svg]:fill-current [&>span]:size-18";
 
-/** The skip / start-over buttons and the next episode's card: above the block of controls, lower when it fades. */
+/** Floating actions when the bar fades. Larger cards also use this corner above the visible bar. */
 const CORNER = "pointer-events-auto absolute end-4 z-10 animate-fade-up transition-[bottom] duration-slow ease-slow md:end-10";
 function cornerBottom(chrome: boolean) {
   // The block's height is measured once by CSS: `--player-bar` on the player (globals.css), set by ResizeObserver below.
@@ -1969,7 +2008,7 @@ function fullscreen(request: () => Promise<void>) {
 function TitleLine({ title, subtitle, logo, resting, left }: { title: string; subtitle: string | null; logo: TitleLogoArt | null; resting: boolean; left: string | null }) {
   // A short touch screen keeps the words before the middle's −10 · Play · +10 (half their 264 px, and a gap).
   return (
-    <div className="mb-1 flex min-w-0 flex-col items-start gap-1 pointer-coarse:not-tall:max-w-[calc(50%-9.25rem)] md:tall:mb-2">
+    <div data-player-title className="mb-1 flex min-w-0 flex-col items-start gap-1 pointer-coarse:not-tall:max-w-[calc(50%-9.25rem)] md:tall:mb-2">
       {resting && logo ? (
         <TitleLogo logo={logo} alt={title} className="mb-1 max-w-[min(70vw,24rem,100%)] animate-fade-up [--logo-h:3.5rem] md:tall:[--logo-h:6rem]">
           <p className="max-w-full truncate text-h2 md:tall:text-h1">{title}</p>
@@ -2003,7 +2042,7 @@ function NextCard({ next, seconds, total, ended, onDismiss, style }: { next: Non
     >
       {/* A short screen (a phone held sideways) has no height for the still: the card is its words and buttons. */}
       {next.still && (
-        <div className="relative aspect-video overflow-hidden bg-surface-2 not-tall:hidden">
+        <div className="relative aspect-video overflow-hidden bg-surface-2 not-tall:hidden group-data-turn/player:hidden">
           <img src={next.still} alt="" className={cn("size-full object-cover", next.blur && "scale-110 blur-lg")} />
         </div>
       )}

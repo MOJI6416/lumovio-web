@@ -3,7 +3,7 @@
 import type { Availability, CastFailure, ConnectionSummary, PlaybackProgress, ReleaseQuality, TitleDetails, TorrentBindResult } from "@lumovio/contracts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, FileVideo, Link2Off, Play, RefreshCw, Settings2 } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -66,6 +66,7 @@ import { randomId } from "@/lib/random-id";
 import { ExternalPlayerPanel } from "./ExternalPlayerPanel";
 import { launchSince, startLaunch, useLaunch } from "./launch";
 import { LumovioPlayer } from "./LumovioPlayer";
+import type { Rotation } from "./rotation";
 import type { FinderPick, FinderProps } from "./finder";
 import { TorrentFinder } from "./TorrentFinder";
 
@@ -150,12 +151,25 @@ const sameCopy = (a: Candidate | null | undefined, b: Candidate) =>
   (a!.key === b.key ||
     (a!.provider === "torrserver" && b.provider === "torrserver" && a!.server.connectionId === b.server.connectionId && hashOf(a!.server.externalId).toLowerCase() === hashOf(b.server.externalId).toLowerCase()));
 
-/** Another episode is another playback: fresh state, its own file, its own progress session. */
+type FinishedEpisode = { profile: string; title: string; season: number; episode: number; at: number };
+
+/** Another episode is another playback. Keep the last completion across the switch: the write
+ * can still be in flight when the next episode reads progress. */
 export function WatchView({ details }: { details: TitleDetails }) {
   useTitleMemoryMove();
   const params = useSearchParams();
+  const [recent, setRecent] = useState<FinishedEpisode | null>(null);
+  const rotation = useRef<Rotation>(0);
   // A viewing sent from a phone ("Watch on TV") is a new one too, even of the same episode.
-  return <WatchSession key={`${params.get("s") ?? ""}:${params.get("e") ?? ""}:${params.get("cast") ?? ""}`} details={details} />;
+  return (
+    <WatchSession
+      key={`${params.get("s") ?? ""}:${params.get("e") ?? ""}:${params.get("cast") ?? ""}`}
+      details={details}
+      recent={recent}
+      onFinished={setRecent}
+      rotation={rotation}
+    />
+  );
 }
 
 /**
@@ -164,7 +178,12 @@ export function WatchView({ details }: { details: TitleDetails }) {
  * preparing with "Cancel", a failure with "Retry" and "Another source" back at the same row. The
  * player opens it over itself without stopping: kept paused out of sight, it goes on from where it was.
  */
-function WatchSession({ details: d }: { details: TitleDetails }) {
+function WatchSession({ details: d, recent, onFinished, rotation }: {
+  details: TitleDetails;
+  recent: FinishedEpisode | null;
+  onFinished: (episode: FinishedEpisode) => void;
+  rotation: RefObject<Rotation>;
+}) {
   const t = useTranslations("player");
   const tt = useTranslations("title");
   const tc = useTranslations("common");
@@ -277,9 +296,10 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
     enabled: signedIn && !isKids,
   });
   const progress = useQuery({
-    queryKey: ["progress", d.id],
+    queryKey: ["progress", d.id, me?.activeProfile?.id],
     queryFn: () => api<{ progress: PlaybackProgress[] }>(`/api/progress/${d.id}`),
     enabled: signedIn,
+    staleTime: 0,
   });
 
   const candidates = useMemo<Candidate[]>(() => {
@@ -826,6 +846,9 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
   const complete = (pos: number, dur: number | null) => {
     if (finished.current) return;
     finished.current = true;
+    if (season !== null && episode !== null && me?.activeProfile) {
+      onFinished({ profile: me.activeProfile.id, title: d.id, season, episode, at: Date.now() });
+    }
     const sent = report("complete", pos, dur);
     if (!sent) return;
     setMarked("pending");
@@ -871,9 +894,12 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
         const prev = d.seasons.find((s) => s.seasonNumber === season - 1 && s.episodeCount > 0);
         return prev ? { season: prev.seasonNumber, episode: prev.episodeCount } : null;
       })();
-    const row = before ? progress.data?.progress.find((p) => p.season === before.season && p.episode === before.episode) : undefined;
-    return Boolean(row?.completed && Date.now() - Date.parse(row.updatedAt) < 2 * 3_600_000);
-  }, [season, episode, d.seasons, progress.data]);
+    if (!before || season < 1 || before.season < 1) return false;
+    const since = Date.now() - 2 * 3_600_000;
+    if (recent && recent.profile === me?.activeProfile?.id && recent.title === d.id && recent.season === before.season && recent.episode === before.episode && recent.at > since) return true;
+    const row = progress.data?.progress.find((p) => p.season === before.season && p.episode === before.episode);
+    return Boolean(row?.completed && Date.parse(row.updatedAt) > since);
+  }, [season, episode, d.id, d.seasons, progress.data, recent, me?.activeProfile?.id]);
   /** A progress report in the background: the next beat carries the position again. */
   const send = (...args: Parameters<typeof report>) => {
     const p = report(...args);
@@ -1130,6 +1156,7 @@ function WatchSession({ details: d }: { details: TitleDetails }) {
       }}
       key={`${active.prepared.url}|${active.prepared.type}|${active.prepared.remuxAudio ?? ""}`}
       prepared={active.prepared}
+      rotationMemory={rotation}
       hidden={phase.kind !== "playing"}
       title={d.title}
       subtitle={subtitle}

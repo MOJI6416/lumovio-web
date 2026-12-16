@@ -22,14 +22,14 @@ const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 /**
  * The intro, recap and credits the player offers to skip. The file's own chapters (or the server's segments) when it
- * has them — nothing else then. Otherwise, for an episode: what devices confirmed in this very file, the open
+ * has them, supplemented only with a missing recap. Otherwise, for an episode: what devices confirmed in this very file, the open
  * databases' times when the file is their cut (its length), and — for a torrent's file whose sound this browser hands
  * over (`listen`) — what its sound says against the season's other files this device played (`skip-prints`): the
  * databases' times placed by an intro found so, the intro and credits found so. What its sound confirmed is shared as
  * numbers, by the file, for the next viewer of it.
  */
 export function useSkipTimes(ref: RefObject<HTMLVideoElement | null>, prepared: PreparedPlayback, episode: SkipEpisode | null, listen: boolean): MediaSegment[] {
-  const own = prepared.segments ?? [];
+  const own = prepared.segments;
   const [found, setFound] = useState<{ marks: SkipMark[]; duration: number | null }>({ marks: [], duration: null });
   const hash = prepared.torrentFile?.hash;
   const file = prepared.torrentFile?.file;
@@ -37,12 +37,13 @@ export function useSkipTimes(ref: RefObject<HTMLVideoElement | null>, prepared: 
   const season = episode?.season;
   const number = episode?.episode;
   const sharing = episode?.share ?? false;
-  const hasOwn = own.length > 0;
+  const hasOwn = Boolean(own?.length);
 
   useEffect(() => {
     const video = ref.current;
-    if (hasOwn || !video || title === undefined || season === undefined || number === undefined) return;
+    if (!video || title === undefined || season === undefined || number === undefined) return;
     const film = season === null || number === null;
+    if (hasOwn && (film || own?.some((s) => s.kind === "recap"))) return;
     let stopped = false;
     const ctl = new AbortController();
     let times: SkipTimes | null = null;
@@ -61,12 +62,16 @@ export function useSkipTimes(ref: RefObject<HTMLVideoElement | null>, prepared: 
     // file, then what this device found.
     const current = (): SkipMark[] => {
       const d = duration();
+      if (hasOwn && own) return d && lib ? lib.missingRecap(times, own, d) : [];
       // A studio's intro the file is known to start with moves a database's cut onto it.
       const known = withKinds(times?.file ?? [], row?.marks ?? []);
       const studio = known.find((m) => m.kind === "studio")?.end ?? 0;
       let marks: SkipMark[] = d && lib ? lib.fittingTimes(times, d, { studio, film }) : [];
       marks = withKinds(marks, times?.file ?? []);
       if (row) marks = withKinds(marks, row.marks);
+      if (!film && d && lib && !marks.some((m) => m.kind === "recap")) {
+        marks = withKinds(marks, lib.missingRecap(times, marks, d));
+      }
       return marks;
     };
     const show = () => {
@@ -115,7 +120,7 @@ export function useSkipTimes(ref: RefObject<HTMLVideoElement | null>, prepared: 
       if (stopped) return;
       show();
       // The sound is printed for a torrent's episode (the print is kept by the file), where the browser hands it over.
-      if (!listen || film || !digest || file === undefined || season === null || number === null) return;
+      if (hasOwn || !listen || film || !digest || file === undefined || season === null || number === null) return;
       const d = duration();
       if (!d || d < 300) return;
       const key = `${digest}:${file}`;
@@ -133,8 +138,14 @@ export function useSkipTimes(ref: RefObject<HTMLVideoElement | null>, prepared: 
       show();
     };
     const go = () => void begin().catch(() => {}); // ui-lint-ignore swallowed-error: no skip times known is the button not shown, not an error
-    if (Number.isFinite(video.duration) || prepared.durationSec) go();
+    if (duration()) go();
     else video.addEventListener("loadedmetadata", go, { once: true });
+    const stopLookup = () => {
+      stopped = true;
+      ctl.abort();
+      video.removeEventListener("loadedmetadata", go);
+    };
+    if (hasOwn || film || !listen || !hash || file === undefined) return stopLookup;
 
     // What plays, ten frames a second — at normal speed only (another speed stretches the sound).
     // The copy of the sound is taken once the element plays something this browser hands over (a rebuild's source is
@@ -177,18 +188,17 @@ export function useSkipTimes(ref: RefObject<HTMLVideoElement | null>, prepared: 
     video.addEventListener("pause", onPause);
     window.addEventListener("pagehide", onHide);
     return () => {
-      stopped = true;
-      ctl.abort();
+      stopLookup();
       window.clearInterval(frames);
       window.clearInterval(checks);
-      video.removeEventListener("loadedmetadata", go);
       video.removeEventListener("pause", onPause);
       window.removeEventListener("pagehide", onHide);
       tap?.close();
       // Kept first (the next episode reads it), then searched once more.
       void save().then(discover).then(save).catch(() => {}); // ui-lint-ignore swallowed-error: the player is gone; an unsaved print is taken again next time
     };
-  }, [ref, hash, file, title, season, number, sharing, hasOwn, listen, prepared.durationSec]);
+  }, [ref, hash, file, title, season, number, sharing, own, hasOwn, listen, prepared.durationSec]);
 
-  return hasOwn ? own : asSegments(found.marks, found.duration);
+  const extra = asSegments(found.marks, found.duration);
+  return hasOwn && own ? [...own, ...extra].sort((a, b) => a.start - b.start) : extra;
 }
