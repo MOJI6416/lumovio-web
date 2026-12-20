@@ -12,7 +12,8 @@
     "./release-packs": "./src/release-packs.ts",
     "./release-names": "./src/release-names.ts",
     "./slug": "./src/slug.ts",
-    "./countries": "./src/countries.ts"
+    "./countries": "./src/countries.ts",
+    "./landing-tags": "./src/landing-tags.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

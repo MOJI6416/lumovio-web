@@ -1,4 +1,4 @@
-import { type LandingTags, landingKey, landingTags } from "@lumovio/contracts";
+import { type LandingTagValues, landingKey, landingTags } from "@lumovio/contracts/landing-tags";
 import { background } from "./optional";
 
 /**
@@ -13,7 +13,7 @@ const KEEP_MS = 30 * 86_400_000;
 /** An account older than this claims nothing (the API asks for its first day; a device's clock may be off). */
 const NEW_ACCOUNT_MS = 2 * 86_400_000;
 
-type Kept = LandingTags & { at: number };
+type Kept = LandingTagValues & { at: number };
 
 const optedOut = () =>
   typeof navigator === "undefined" || navigator.doNotTrack === "1" || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;

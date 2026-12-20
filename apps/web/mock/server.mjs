@@ -1111,6 +1111,9 @@ on("POST", "/api/playback/diagnostics", async () => ({ ok: true }));
 on("POST", "/api/client-errors", async () => ({ ok: true }));
 on("POST", "/api/reports", async () => ({ ok: true }));
 on("POST", "/api/rights-notice", async () => ({ ok: true }));
+// A visit by a tagged link is counted by the real backend only; here it's taken and dropped.
+on("POST", "/api/landing", async () => ({ ok: true }));
+on("POST", "/api/me/landing", async () => ({ kept: false }));
 
 /* ── Server ────────────────────────────────────────────────────────────── */
 
