@@ -2,6 +2,7 @@ export * from "./account";
 export * from "./ai";
 export * from "./imports";
 export * from "./integrations";
+export * from "./landing";
 export * from "./library";
 export * from "./media";
 export * from "./providers";

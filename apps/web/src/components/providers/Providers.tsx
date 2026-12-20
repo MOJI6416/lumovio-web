@@ -66,6 +66,22 @@ function AccountDeletedNotice() {
   return null;
 }
 
+/** A page opened by a tagged link (lib/landing), once the page is idle; a new account claims its first landing. */
+function LandingNote({ accountCreatedAt }: { accountCreatedAt: string | null }) {
+  useEffect(() => {
+    const run = () =>
+      void import("@/lib/landing")
+        .then((m) => {
+          m.noteLanding(location.search);
+          if (accountCreatedAt) m.claimLanding(accountCreatedAt);
+        })
+        .catch(() => {}); // ui-lint-ignore swallowed-error: a visit's source; one not counted is lost, unsaid
+    if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 4000 });
+    else setTimeout(run, 2000);
+  }, [accountCreatedAt]);
+  return null;
+}
+
 interface Session {
   me: Me | null;
   /** /api/me didn't answer (network, timeout, 5xx): `me` is unknown, not "signed out". */
@@ -132,6 +148,7 @@ export function Providers({ children, me, apiDown = false, locale, tv }: { child
         {!tv && <LazyShareHost />}
         <PerfGate tv={tv} />
         {!tv && <AccountDeletedNotice />}
+        {!tv && <LandingNote accountCreatedAt={me?.user.createdAt ?? null} />}
         {!tv && <BackCover />}
         {!tv && me?.activeProfile && !me.activeProfile.isKids && <TorrentSweep profileId={me.activeProfile.id} client={client} />}
       </QueryClientProvider>
