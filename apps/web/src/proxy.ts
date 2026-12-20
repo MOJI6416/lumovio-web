@@ -4,6 +4,7 @@ import { interfaceAcceptLanguage, LOCALE_CODES, pickInterfaceLocale, removedLoca
 import { routing } from "./i18n/routing";
 import { isCode } from "./lib/address-read";
 import { legacyAddress } from "./lib/legacy-address";
+import { malformedPath } from "./lib/malformed-path";
 import { ON_MY_SERVERS_HREF } from "./lib/on-my-servers";
 import { scriptedBrowser } from "./lib/scripted-browser";
 import { titleHref } from "./lib/slug";
@@ -270,6 +271,14 @@ async function route(req: NextRequest) {
   const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(":")[0]!.toLowerCase();
   if (CANONICAL && REDIRECT_HOSTS.has(host)) {
     return NextResponse.redirect(new URL(`${req.nextUrl.pathname}${req.nextUrl.search}`, CANONICAL), 308);
+  }
+  // Escapes that aren't UTF-8 break the routing itself, a rewrite too (lib/malformed-path.ts): answered here.
+  const malformed = malformedPath(req.nextUrl.pathname, LOCALE_CODES);
+  if (malformed === "bad") return new NextResponse("Bad Request", { status: 400, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  if (malformed) {
+    const url = req.nextUrl.clone();
+    url.pathname = malformed.to;
+    return NextResponse.redirect(url, 301);
   }
   // Every page of the site shows the maintenance page at its own address while maintenance is on.
   if (await inMaintenance()) {
